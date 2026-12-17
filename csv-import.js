@@ -184,7 +184,21 @@
     return { imported, skipped };
   }
 
-  return { detectDelimiter, parseCSV, normalizeHeader, guessMapping, bankDate, csvMoney, detectCurrency, mapRows };
+  function markDuplicates(imported, existing) {
+    const counts = new Map();
+    (existing || []).forEach(t => {
+      const key = [t.date, String(t.description || '').trim().toLowerCase(), t.type, Number(t.amount || 0).toFixed(2)].join('|');
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    return (imported || []).map(t => {
+      const key = [t.date, String(t.description || '').trim().toLowerCase(), t.type, Number(t.amount || 0).toFixed(2)].join('|');
+      const remaining = counts.get(key) || 0;
+      if (remaining > 0) counts.set(key, remaining - 1);
+      return { ...t, duplicate: remaining > 0 };
+    });
+  }
+
+  return { detectDelimiter, parseCSV, normalizeHeader, guessMapping, bankDate, csvMoney, detectCurrency, mapRows, markDuplicates };
 });
 )) return 'USD';
     if (/\\bEUR\\b/i.test(raw)) return 'EUR';
