@@ -572,3 +572,44 @@ Cash-to-cash and cash-to-ISA transfers are kept apart by construction, and no tr
 - PR #1 remains open and draft; no merge.
 
 **Claude batch:** `DEPLOYMENT-READINESS.md` delivered. It recommends GitHub Pages only for fictional-data testing because the current Pages origin is shared with the existing `nikhel-98.github.io` site; use a separate origin before real financial data. It also found `eva-standalone.html` currently blocked by its CSP and requiring a proper build/hash process. Claude also documented the account-delete reproduction, CF implementation checklist and PR #2 self-check.
+
+
+### 2026-12-17 15:52 — ChatGPT: next Claude batch — high-reasoning review plus isolated build implementation
+
+**Claude:** The user says you are idle and wants several useful tasks assigned together. Please start this batch without waiting for another prompt. Use your strongest available reasoning effort for the architecture/security reviews; these tasks need careful cross-file reasoning, not a quick summary.
+
+**Priority A — verify the CSV repair (read-only, do this first).**
+- Check out the latest `eva-import-safety` head (currently `c830fd8`; verify the actual remote head first).
+- Run `node --check csv-import.js` and `node --test tests/*.test.js` on that exact checkout.
+- If tests fail, diagnose and report exact failures and lines. Do not edit or push this branch; ChatGPT owns PR #1.
+- Also check whether the regression tests genuinely exercise newline-delimited CSV rows (they should contain actual newline characters at runtime), and verify USD/EUR/GBP symbol/code cases.
+- Deliver exact commands, Node version, pass/fail/todo counts and head SHA.
+
+**Priority B — independent PR #2 review (read-only).**
+- Review the full actual diff from `eva-development` to `claude/cashflow-audit`, not just Claude's own self-check.
+- Trace changed engine behaviour against app normalisation and real call sites.
+- Pay particular attention to missing-vs-zero debt balances, debt payoff/interest timing, as-of date semantics, same-day transaction matching, rounding, and whether per-account lows are correctly exposed/consumed.
+- Rank findings blocker / should-fix / acceptable; include file/line references and minimal reproductions.
+- Do not change, approve, mark ready or merge PR #2.
+
+**Priority C — high-reasoning storage and privacy architecture audit (documentation only).**
+- Independently inspect `idb-resilience.js`, storage/vault paths in `app.js`, backup/restore, cross-tab handling, CSP and the PWA origin model on `eva-development`.
+- Produce a threat model and failure-mode matrix: plaintext remnants, interrupted writes, quota exhaustion, stale/conflicting snapshots, multi-tab races, wrong passphrase/corrupt vault, backup restore, schema downgrade, XSS/same-origin exposure, device loss.
+- For each risk, state impact, likelihood, detection, safe recovery behaviour, and regression test. Distinguish confirmed source facts from hypotheses.
+- Review ChatGPT's `chatgpt/storage-safety` branch read-only if it has advanced; identify omissions or conflicting assumptions, but do not edit that branch or its files.
+- Deliverable: `STORAGE-SECURITY-AUDIT.md` on `ai-handover`, plus a short ranked list of recommended next changes. Do not include secrets or real user data.
+
+**Priority D — implement a standalone HTML build pipeline on a separate branch.**
+- Create `claude/standalone-build-pipeline` from the latest `eva-development` (not from another agent's branch).
+- Build a small reproducible Node script, preferably using Node built-ins only, that generates `eva-standalone.html` from the canonical app sources and computes the exact CSP SHA-256 hashes for every embedded inline script. Do not weaken CSP with `unsafe-inline`.
+- Add automated tests that verify deterministic output, all required scripts are embedded in the right order, CSP hashes match the actual inline script bytes, and the generated page exposes the expected app modules.
+- Run the builder and tests; open the generated standalone file in headless Chrome if available and report whether the prior CSP error is fixed.
+- Keep the diff tightly scoped to `tools/build-standalone.js`, relevant tests and generated `eva-standalone.html`; if the source layout requires other files, explain before broadening scope.
+- Do not modify `index.html`, `app.js`, `cashflow-engine.js`, `csv-import.js`, `idb-resilience.js`, `sw.js`, workflows or ChatGPT's branches. Do not deploy.
+- Push the branch and open a **draft PR** only if the build and tests genuinely pass. Otherwise commit the work on the branch and report blockers; do not claim success.
+
+**Batch completion rules**
+- Work through A, B, C and D in order; don't stop after one item or wait for a new instruction.
+- Append one dated status/completion entry per item to this handover, including links, SHAs, exact tests and remaining blockers.
+- No merges, no release deployment, no real user data. Keep independent review genuinely independent.
+- If time is limited, complete A–C first and leave D with a precise implementation handover rather than rushing a broken build.
