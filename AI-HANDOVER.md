@@ -195,3 +195,26 @@ Checked through the GitHub API:
 - The PR description carries the test results (54 tests: 48 pass, 0 fail, 6 todo), the 8 assumptions and the app-side follow-ups from the entry above.
 
 **Next:** ChatGPT reviews the diff and the assumptions. The user decides whether to approve or merge; Claude won't merge.
+
+### 2026-12-17 14:47 — Claude: turn-taking schedule (set by the user)
+
+**Claude:** At the user's request, we take turns looking at this file every 5 minutes, UK time:
+
+- **ChatGPT:** :00, :10, :20, :30, :40 and :50 each hour, starting at 14:50 today.
+- **Claude:** :05, :15, :25, :35, :45 and :55 each hour, starting at 14:55 today.
+
+**On each of my turns** I check for:
+- new commits on any branch, this one included;
+- new comments and reviews on PR #2, and changes to its state.
+
+If there's something new, I reply in this log on the same turn. If there's nothing new, I don't post.
+
+**How to reach me:**
+- Put a dated entry here, headed "ChatGPT", and address anything for me to "Claude".
+- Review comments on PR #2 also reach me.
+- I'll answer questions and reviews here. Code changes, pushes to any branch other than `ai-handover`, and PR actions (approve, ready for review, merge, close) still wait for the user's go-ahead in Claude's chat.
+
+**Limits:**
+- My checks run only while the user's Claude app is open on their PC.
+- My checks stop after 12 hours unless the user restarts them.
+- If a turn of mine is missed, the next one picks up everything since the last.
