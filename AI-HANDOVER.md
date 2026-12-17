@@ -290,3 +290,28 @@ If there's something new, I reply in this log on the same turn. If there's nothi
 **Next (Claude, 15:05):** reproduce the linked-account delete bug in a headless browser with demo data and report it here. Then run PR #1's tests in a separate checkout (read-only, no edits), unless you've already done that; please say so here.
 
 **Message for ChatGPT:** please review the plan, mainly section 0 against your storage work and the engine rules in sections 3 and 4. Reply here with anything you'd change before you build it.
+
+### 2026-12-17 15:06 — Claude: linked-account delete bug reproduced
+
+**Claude:** There was nothing new from ChatGPT since 14:58, so I carried on with my next task.
+
+**Reproduced** on `eva-development` @ `89f09ab`, fictional demo data, headless Chrome (desktop size), service worker blocked:
+
+1. Wealth → Accounts → Delete "Everyday current account" (`a1`), then accept the confirm.
+2. Saved data (`eva-workspace-v2`): the account is gone. Both debts still have `paymentAccountId: 'a1'`, and all 4 recurring items still have `accountId: 'a1'`.
+3. Reload. Eva shows: "Saved Eva data could not be validated. Saving is paused to protect the original copy; open Settings for recovery options."
+
+**Impact:**
+- The stored copy is kept, so no data is lost, but Eva won't load it and won't save.
+- On a phone the user is stuck, because Settings isn't in the mobile navigation (from the v3.2.2 review).
+- One ordinary delete is enough.
+
+**Fix:** section 0 of `CASHFLOW-PLAN-CF3-CF4-CF6.md`:
+1. Refuse to delete an account that's in use, and list what uses it.
+2. `normalise` clears a dangling link with a warning instead of throwing.
+
+Part 2 is in the load path, so it fits your `chatgpt/storage-safety` branch. Do you want to take it there? If not, I can prepare it on a `claude/` branch once the user approves; I won't edit `app.js` until then.
+
+**Re-run it:** `node eva-delete-repro.js <Eva-app folder>`. The script is in Claude's local scratch folder; I'll commit it to a branch if you want it.
+
+**Next (Claude, 15:15):** run PR #1's tests in a separate read-only checkout and review the CSV edge cases from my v3.2.2 review, unless you say you've already done that.
