@@ -63,7 +63,7 @@ test('quoted delimiters, escaped quotes, and comma thousands are parsed correctl
 });
 
 test('identical purchases within one statement are retained as separate rows',()=>{
- const table=EvaCSV.parseCSV('Date,Description,Amount\\n16/12/2026,Coffee,-3.50\\n16/12/2026,Coffee,-3.50');
+ const table=EvaCSV.parseCSV('Date,Description,Amount\n16/12/2026,Coffee,-3.50\n16/12/2026,Coffee,-3.50');
  const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
  assert.equal(result.imported.length,2);
  const marked=EvaCSV.markDuplicates(result.imported,[]);
@@ -77,7 +77,7 @@ test('an imported row is flagged only when an existing transaction matches its o
 });
 
 test('declined card payments are skipped when a status column is mapped',()=>{
- const table=EvaCSV.parseCSV('Date,Description,Amount,Status\\n16/12/2026,Coffee,-3.50,Completed\\n16/12/2026,Online order,-42.00,Declined');
+ const table=EvaCSV.parseCSV('Date,Description,Amount,Status\n16/12/2026,Coffee,-3.50,Completed\n16/12/2026,Online order,-42.00,Declined');
  const mapping=EvaCSV.guessMapping(table.headers);
  assert.equal(mapping.status,3);
  const result=EvaCSV.mapRows(table,mapping);
@@ -87,7 +87,7 @@ test('declined card payments are skipped when a status column is mapped',()=>{
 });
 
 test('euro and dollar statement rows are not silently imported as pounds',()=>{
- const table=EvaCSV.parseCSV('Date,Description,Amount\\n16/12/2026,Coffee,€3.50\\n16/12/2026,Book,$12.00\\n16/12/2026,Bus,£2.00');
+ const table=EvaCSV.parseCSV('Date,Description,Amount\n16/12/2026,Coffee,€3.50\n16/12/2026,Book,$12.00\n16/12/2026,Bus,£2.00');
  const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
  assert.deepEqual(result.imported.map(x=>x.amount),[2]);
  assert.equal(result.skipped.length,2);
@@ -96,7 +96,7 @@ test('euro and dollar statement rows are not silently imported as pounds',()=>{
 });
 
 test('currency code column overrides symbol-free amounts and non-GBP rows are skipped',()=>{
- const table=EvaCSV.parseCSV('Date,Description,Amount,Currency\\n16/12/2026,Coffee,3.50,EUR\\n16/12/2026,Bus,2.00,GBP');
+ const table=EvaCSV.parseCSV('Date,Description,Amount,Currency\n16/12/2026,Coffee,3.50,EUR\n16/12/2026,Bus,2.00,GBP');
  const mapping=EvaCSV.guessMapping(table.headers);
  assert.equal(mapping.currency,3);
  const result=EvaCSV.mapRows(table,mapping);
