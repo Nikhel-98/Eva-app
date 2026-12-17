@@ -132,7 +132,13 @@
     }
     const raw = String(amountValue ?? '');
     if (raw.includes('€') || /\\bEUR\\b/i.test(raw)) return 'EUR';
-    if (raw.includes('
+    if (raw.includes(String.fromCharCode(36)) || /\\bUSD\\b/i.test(raw)) return 'USD';
+    if (raw.includes('£') || /\\bGBP\\b/i.test(raw)) return 'GBP';
+    return 'GBP';
+  }
+
+  function classifyDirection(value, signedAmount, signMode) {
+    const raw = normalizeHeader(value);
     if (/^(income|credit|deposit|paid in|money in|in)$/.test(raw)) return 'income';
     if (/^(expense|debit|payment|purchase|withdrawal|paid out|money out|out)$/.test(raw)) return 'expense';
     if (signMode === 'positive-expense') return signedAmount >= 0 ? 'expense' : 'income';
