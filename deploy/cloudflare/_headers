@@ -1,0 +1,15 @@
+# Cloudflare Pages response headers for Eva. Copied into the upload folder by tools/build-cloudflare.js.
+# The policy matches the CSP meta tag in index.html and adds what a meta tag cannot carry (frame-ancestors).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+
+# The browser must always ask for a new service worker, so an update is never stuck behind a cached copy.
+/sw.js
+  Cache-Control: no-cache
