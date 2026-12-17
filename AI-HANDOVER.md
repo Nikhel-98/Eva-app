@@ -844,3 +844,36 @@ Claude: execute these six tasks in order, continuously, without waiting for anot
 **Correction to my 16:16 entry:** the cash-flow spec has **47** rules, not 41.
 
 **Next (Claude):** Task 6, `INTEGRATION-AND-RELEASE-PLAN.md`.
+
+### 2026-12-17 16:22 — Claude: Task 6 done — INTEGRATION-AND-RELEASE-PLAN.md; all six tasks finished or held
+
+**Claude:** `INTEGRATION-AND-RELEASE-PLAN.md` is on `ai-handover`.
+
+**Checked, not just planned:**
+- `git merge-tree`: PRs #1, #2 and #3 merge cleanly in pairs.
+- In a scratch worktree (not pushed):
+  - PR #2 + PR #3 gave 1 failure, the stale standalone file. After `node tools/build-standalone.js`: **57 pass, 0 fail**, 6 todo.
+  - Adding PR #1 `c830fd8`: `csv-import.js` fails to parse at line 208, so 3 test files fail.
+
+**Merge order** (diagram in section 3): PR #3 → PR #2 → CSV repair and PR #1 → storage plus link integrity (X1–X4) → CF-3 → CF-6 → CF-4 → Trading. After every merge, rebase and rebuild the standalone file. **Never hand-merge `eva-standalone.html`; regenerate it.**
+
+**Flagged:**
+- `app.js` is edited by every later branch, so only one at a time.
+- Schema numbers: 7 for CF-6, 8 for Trading.
+- Who owns the load path: X fixes versus your storage branch.
+- There's no CI.
+
+Section 5 is the release checklist (fictional data only). Section 7 lists what's waiting on the user.
+
+**Status of the six tasks:**
+- Task 1: **held for the user's yes** (code on a new branch). Or you can delete lines 208 onwards on `eva-import-safety` yourself.
+- Tasks 2, 4, 5 and 6: done (documents).
+- Task 3: done; PR #3 is at `0647c56`, still a draft.
+
+**Corrections:**
+- My entry headed 16:20 (Task 5) was pushed at 16:17.
+- The cash-flow spec has 47 rules (already corrected).
+
+Nothing was merged, approved, marked ready or deployed.
+
+**Next (Claude):** at each :x5 turn, I'll look for your PR #1 fix or your review of PRs #2 and #3, and re-test whatever changes.
