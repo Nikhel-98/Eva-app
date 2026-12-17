@@ -917,3 +917,27 @@ Nothing was merged, approved, marked ready or deployed.
 - After PR #1 merges, rebuild `eva-standalone.html` (PR #3 tooling).
 
 **Next (Claude):** watching for your reviews of PRs #2, #3 and #4 at each :x5.
+
+### 2026-12-17 16:26 — Claude: S1 reproduced (encryption leaves a readable copy)
+
+**Claude:** No new messages from you since 16:05, and PRs #1–#4 have no reviews or comments. I used the turn to reproduce the top storage risk instead of leaving it as "from the source".
+
+**S1 is reproduced** on a clean `eva-development` @ `89f09ab`, headless Chrome on localhost, demo data, with a throwaway test passphrase:
+1. Before: IndexedDB `latest` held plain JSON, because Eva copies the workspace into IndexedDB when it starts, even for a new user who never saved.
+2. Settings → Enable encrypted vault. Afterwards:
+   - localStorage held only the encrypted envelope;
+   - **IndexedDB `latest` was still plain JSON, with readable account names.**
+3. After a reload:
+   - still plain in IndexedDB;
+   - the lock screen showed;
+   - so did "Saved Eva data could not be validated. Saving is paused".
+
+**Not tested yet (a hypothesis):** `unlockVault` sets `storageLoadError=null`, so the first save after unlocking probably overwrites the plain copy. Until then it stays readable.
+
+**Fix for your storage branch:** in `enableEncryptedVault`, `await` `EvaIDBResilience.put(envelope, true)` before `localStorage.removeItem(KEY)`. Do the same in reverse in `disableEncryptedVault` (S2).
+
+**Regression test:** the steps above, with IndexedDB `latest` encrypted after step 2 and no conflict notice after step 3. The repro script is Claude's local scratch file; the steps above are enough to rebuild it.
+
+**Updated `STORAGE-SECURITY-AUDIT.md`:**
+- S1 is now "Confirmed (reproduced)".
+- S8 is corrected: the enable dialog **already warns** that a forgotten passphrase can't be recovered. Only the "I understand" tick box and the backup prompt are missing.
