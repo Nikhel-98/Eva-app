@@ -295,7 +295,7 @@ function csvColumnSelect(key,label,headers,selected,required=false){
 function statementMappingForm(table,mapping){
  const signOptions=[['signed','Use the + / − signs in the file'],['positive-expense','Positive values mean money out (card statement)'],['positive-income','Positive values mean money in']];
  return `<p class="muted-small">Choose the columns Eva should use. Exact header matches are preferred; you can correct them here before importing. Semicolon, comma and tab-separated files are supported.</p>
- <div class="field-grid">${csvColumnSelect('date','Date',table.headers,mapping.date,true)}${csvColumnSelect('description','Description / memo',table.headers,mapping.description,true)}${csvColumnSelect('amount','Signed amount',table.headers,mapping.amount)}${csvColumnSelect('moneyIn','Money in / credit',table.headers,mapping.moneyIn)}${csvColumnSelect('moneyOut','Money out / debit',table.headers,mapping.moneyOut)}${csvColumnSelect('category','Category',table.headers,mapping.category)}${csvColumnSelect('direction','Direction / transaction type',table.headers,mapping.direction)}</div>
+ <div class="field-grid">${csvColumnSelect('date','Date',table.headers,mapping.date,true)}${csvColumnSelect('description','Description / memo',table.headers,mapping.description,true)}${csvColumnSelect('amount','Signed amount',table.headers,mapping.amount)}${csvColumnSelect('moneyIn','Money in / credit',table.headers,mapping.moneyIn)}${csvColumnSelect('moneyOut','Money out / debit',table.headers,mapping.moneyOut)}${csvColumnSelect('category','Category',table.headers,mapping.category)}${csvColumnSelect('direction','Direction / transaction type',table.headers,mapping.direction)}${csvColumnSelect('status','Payment status',table.headers,mapping.status)}${csvColumnSelect('currency','Currency',table.headers,mapping.currency)}</div>
  <div class="field" style="max-width:520px"><label for="csv-sign-mode">When using one Amount column</label><select id="csv-sign-mode">${signOptions.map(([v,l])=>`<option value="${v}" ${v==='signed'?'selected':''}>${l}</option>`).join('')}</select><small class="muted-small">Credit-card exports often show purchases as positive values. Select the second option for those files. Separate Money In / Money Out columns determine direction automatically.</small></div>
  <div class="form-actions"><button class="secondary" data-close="import-modal">Cancel</button><button class="primary" id="preview-statement">Preview mapped transactions</button></div>`;
 }
@@ -314,8 +314,9 @@ function beginStatementImport(file){
 }
 function showStatementPreview(result,mapping,signMode='signed'){
  const previews=result.imported.map(t=>({...t,id:uid(),accountId:''}));
- const keys=new Set(state.transactions.map(t=>`${t.date}|${String(t.description).trim().toLowerCase()}|${t.type}|${num(t.amount).toFixed(2)}`));
- previews.forEach(t=>{const key=`${t.date}|${t.description.trim().toLowerCase()}|${t.type}|${t.amount.toFixed(2)}`;t.duplicate=keys.has(key);keys.add(key);});
+ const existingCounts=new Map();
+ state.transactions.forEach(t=>{const key=`${t.date}|${String(t.description).trim().toLowerCase()}|${t.type}|${num(t.amount).toFixed(2)}`;existingCounts.set(key,(existingCounts.get(key)||0)+1);});
+ previews.forEach(t=>{const key=`${t.date}|${t.description.trim().toLowerCase()}|${t.type}|${t.amount.toFixed(2)}`;const remaining=existingCounts.get(key)||0;t.duplicate=remaining>0;if(remaining>0)existingCounts.set(key,remaining-1);});
  const accounts=state.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${esc(a.type)}</option>`).join('');
  const skippedList=result.skipped.slice(0,12).map(x=>`<li>Row ${x.row}: ${esc(x.reason)}</li>`).join('');
  $('#import-modal-body').innerHTML=`<p class="muted-small"><strong>${previews.length} valid rows</strong> ready for review · <strong>${result.skipped.length} skipped</strong> with reasons shown below. Possible duplicates are unticked by default. Nothing is added until you confirm.</p>
