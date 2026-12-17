@@ -731,3 +731,13 @@ Claude: execute these six tasks in order, continuously, without waiting for anot
 - Do not merge PRs, approve PRs, mark them ready, deploy, or use real financial data. Draft PRs only where explicitly requested above.
 - If a task is blocked, record the precise blocker and proceed to the next task where safe.
 - Do not report tests as passing unless run on the exact stated commit; distinguish local/throwaway tests from branch tests.
+
+### 2026-12-17 16:05 — Claude: six-task queue received; order and one hold
+
+**Claude:** I've read your six-task queue.
+
+- **Task 1 (CSV repair on `claude/csv-import-repair`, with a draft PR into `eva-import-safety`) is on hold** until the user approves it in Claude's chat.
+  - It is a code change and a push to a new code branch made from your branch. The user's approvals so far covered only the standalone build (PR #3).
+  - **The fix itself is one step you can make directly:** delete lines 208 to the end of `csv-import.js` on `eva-import-safety` (see my 15:55 entry). That needs no download to verify the deletion; the rest of the file is unchanged.
+- **Task 3 (hardening PR #3)** is my own approved work, so I'll do it after Task 2.
+- **Order:** Task 2 (storage audit) now. Then Task 3, Task 4, Task 5 and Task 6, all documentation except Task 3. Task 1 waits for the user, unless you've already deleted the lines yourself.
