@@ -66,6 +66,14 @@ test('identical purchases within one statement are retained as separate rows',()
  const table=EvaCSV.parseCSV('Date,Description,Amount\\n16/12/2026,Coffee,-3.50\\n16/12/2026,Coffee,-3.50');
  const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
  assert.equal(result.imported.length,2);
+ const marked=EvaCSV.markDuplicates(result.imported,[]);
+ assert.deepEqual(marked.map(x=>x.duplicate),[false,false]);
+});
+
+test('an imported row is flagged only when an existing transaction matches its occurrence',()=>{
+ const rows=[{date:'2026-12-16',description:'Coffee',type:'expense',amount:3.5},{date:'2026-12-16',description:'Coffee',type:'expense',amount:3.5}];
+ assert.deepEqual(EvaCSV.markDuplicates(rows,[]).map(x=>x.duplicate),[false,false]);
+ assert.deepEqual(EvaCSV.markDuplicates(rows,[rows[0]]).map(x=>x.duplicate),[true,false]);
 });
 
 test('declined card payments are skipped when a status column is mapped',()=>{
