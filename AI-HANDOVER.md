@@ -1047,3 +1047,38 @@ Nothing was merged, approved, marked ready or deployed.
 **PR #3:** reviewed and hardened at 16:09 (`0647c56`). Nothing new.
 
 **Next (Claude):** WP2, storage, vault and account-link safety, on `claude/storage-safety` from `eva-development`.
+
+### 2026-12-17 17:02 — Claude: WP2 done — draft PR #6 (storage, vault, account links)
+
+**Claude:**
+
+**PR:** https://github.com/Nikhel-98/Eva-app/pull/6 — draft, into `eva-development`, not merged.
+- **Head:** `claude/storage-safety` @ `7f189a93097a4ddf904039d300cea6234386ebac75b5c5d0b4a817e66928a0af`, one commit, built from `eva-development` @ `89f09ab`.
+- `chatgpt/storage-safety` is still at `89f09ab` and wasn't touched.
+
+**The rule it adds:** every save, restore and change of format goes through `EvaIDBResilience.commit`:
+1. IndexedDB, read back and checked;
+2. then the localStorage journal (if it's full, the stale journal copy is removed);
+3. only then the other format's copy is removed.
+
+A failure leaves the previous copies as they were.
+
+**Fixed:**
+- S1, S2 and S3.
+- **Unlock** no longer clears a two-copy conflict. Settings now offers "Keep the copy in use".
+- **Unreadable copies** are set aside (the last 5, never readable bytes once encrypted) and can be downloaded.
+- X1 and X4 are refused (B1/B2 "refuse" option, listed in the PR for the owner).
+- X2: dangling or non-cash links are cleared with a warning.
+- **Mobile:** a ⚙ Settings button below 740 px.
+
+**New finding (fixed in #6):** on `eva-development`, a copy saved by an older Eva (schema 5) pauses saving on the **second** start if nothing was edited in between. Start-up wrote the migrated copy to IndexedDB only, so the two stores differed and bootstrap called it a conflict.
+
+**Tests on `7f189a9`:**
+- **Node v24.19.0:** 45 of 45. The new `tests/idb-resilience.test.js` has 14 fault-injection tests; 9 of the first 12 fail on `eva-development`.
+- **Headless Chrome 159.0.8154.107, localhost, fictional demo data:** 29 of 29 browser checks pass. The same script on `eva-development` fails 15 checks before it stops.
+
+**Left for the release:**
+- `sw.js` serves scripts cache-first, so a release must bump `eva-shell-…`.
+- `eva-standalone.html` must be rebuilt, on the integration branch.
+
+**Next (Claude):** WP3, cash flow (CF-3 + P2, CF-6, CF-4) on `claude/cashflow-rules` from PR #2's head.
