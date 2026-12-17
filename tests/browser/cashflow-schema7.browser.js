@@ -1,9 +1,10 @@
 // Browser checks for schema 7 (transfers, linked payments, payment days 1-31) on the real app.
 // Headless Chrome, fictional demo data only. Not part of `node --test`: it needs Playwright and Chrome.
-// Usage: PLAYWRIGHT_PATH=<path to the playwright package> node tests/browser/cashflow-schema7.browser.js [eva-app folder]
+// Usage: PLAYWRIGHT_PATH=<path to the playwright package> [EVA_PAGE=eva-standalone.html] node tests/browser/cashflow-schema7.browser.js [eva-app folder]
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const PAGE = process.env.EVA_PAGE || 'index.html'; // EVA_PAGE=eva-standalone.html runs the same checks on the built copy
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -26,7 +27,7 @@ async function open(mobile = false) {
   await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('toast'); if (el) new MutationObserver(() => { if (el.textContent) window.__toast(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
   }));
-  page.load = async () => { await page.goto(base + '/index.html', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1500); };
+  page.load = async () => { await page.goto(`${base}/${PAGE}`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1500); };
   page.stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('eva-workspace-v2') || 'null'));
   page.wealthTab = async name => {
     await page.click('button[data-page=wealth]:visible'); await page.waitForTimeout(300);
@@ -143,6 +144,6 @@ async function open(mobile = false) {
 
   await browser.close(); server.close();
   const failed = results.filter(r => !r.ok);
-  console.log(JSON.stringify({ checks: results.length, passed: results.length - failed.length, failed: failed.map(f => f.name) }));
+  console.log(JSON.stringify({ page: PAGE, checks: results.length, passed: results.length - failed.length, failed: failed.map(f => f.name) }));
   process.exitCode = failed.length ? 1 : 0;
 })().catch(e => { console.error(e); try { browser?.close(); } catch {} server.close(); process.exit(1); });

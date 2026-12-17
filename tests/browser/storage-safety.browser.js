@@ -1,9 +1,10 @@
 // Storage, vault and account-link checks on the real app (WP2). Headless Chrome, fictional demo data and a throwaway
 // passphrase only. Not part of `node --test`: it needs Playwright and Chrome.
-// Usage: PLAYWRIGHT_PATH=<path to the playwright package> node tests/browser/storage-safety.browser.js [eva-app folder]
+// Usage: PLAYWRIGHT_PATH=<path to the playwright package> [EVA_PAGE=eva-standalone.html] node tests/browser/storage-safety.browser.js [eva-app folder]
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const PAGE = process.env.EVA_PAGE || 'index.html'; // EVA_PAGE=eva-standalone.html runs the same checks on the built copy
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -38,7 +39,7 @@ async function open({ mobile = false } = {}) {
     const el = document.getElementById('toast'); if (!el) return;
     new MutationObserver(() => { if (el.textContent) window.__toast(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
   }));
-  page.load = async () => { await page.goto(base + '/index.html', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1500); };
+  page.load = async () => { await page.goto(`${base}/${PAGE}`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1500); };
   page.text = () => page.evaluate(() => document.body.innerText);
   page.paused = async () => /could not be validated|Saving is paused|paused saving|Saving stays paused/i.test((await page.text()) + page.toasts.join(' '));
   page.settings = async () => { await page.click('button[data-page=settings]:visible'); await page.waitForTimeout(400); };
@@ -275,6 +276,6 @@ async function demoWorkspace() { // the app's own fictional demo workspace, as s
 
   await browser.close(); server.close();
   const failed = results.filter(r => !r.ok);
-  console.log(JSON.stringify({ checks: results.length, passed: results.length - failed.length, failed: failed.map(f => f.name) }));
+  console.log(JSON.stringify({ page: PAGE, checks: results.length, passed: results.length - failed.length, failed: failed.map(f => f.name) }));
   process.exitCode = failed.length ? 1 : 0;
 })().catch(e => { console.error(e); try { browser?.close(); } catch {} server.close(); process.exit(1); });
