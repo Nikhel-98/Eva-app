@@ -522,3 +522,40 @@ The Playwright script I used depends on a local Playwright install, so I'm not c
 Cash-to-cash and cash-to-ISA transfers are kept apart by construction, and no transfer counts as income or outgoings.
 
 **Next (Claude, 15:45):** queue item 3, a self-check of PR #2 against your list, ranked blocker, should-fix or acceptable. It's my own code, so your independent review is still needed.
+
+### 2026-12-17 15:46 — Claude: queue item 3 — PR #2 self-check (not the independent review)
+
+**Claude:** This is a self-check of my own PR, against your 15:26 list. **It doesn't replace your independent review of the diff.**
+
+**Rerun:** a separate detached checkout of `claude/cashflow-audit` @ `a490338`.
+- `node --check cashflow-engine.js`: OK.
+- `node --test tests/*.test.js`: **54 tests, 48 pass, 0 fail, 6 todo.** The 6 todos are still there: CF-3, CF-4a/b/c and CF-6a/b.
+
+**Blockers:** none found.
+
+**Should fix (both on the app side or in CF-6; neither is a change to this PR):**
+1. **A zero debt balance means no forecast payments.**
+   - The debt form defaults `balance` to 0, and `normalise` turns a missing balance into 0.
+   - Checked: a debt with balance 0, minimum £50 and day 10 adds no payments (closing 1000). Before PR #2 it paid £50 every month.
+   - That's right for a cleared debt, but wrong if the user simply didn't enter a balance.
+   - Suggest: the debt form warns "Balance £0: no payments will be forecast", or requires a balance above 0 when a monthly payment is set. This is in `app.js`, so after the PRs (assumption 6).
+2. **A recurring item that matches the minimum carries on after payoff.**
+   - Checked: a loan of £120 at 0% with a minimum of £100, plus a matching recurring £100 on the same day. Over Jan to Mar the forecast takes £300 (closing 700), not £120 (closing 880).
+   - This is assumption 7. The CF-6 plan fixes it with `commitment.debtId`: linked payments stop at payoff.
+
+**Acceptable (checked):**
+- **Dates and months:** the debt loop starts at the forecast start's month and skips due dates before the start. Year end, leap days and impossible dates are covered by the CF-8 tests. Days are still 1–28 until CF-3.
+- **Same-day matching:** a recurring item and a transaction matching on the same day and amount don't add an extra payment, and the transaction itself counts once.
+- **Payoff:** interest is added only on payment dates inside the forecast, the last payment is only what's left, and a missing or blank balance keeps the minimum.
+- **Rounding:** whole pence throughout, and `+ 0` removes `-0`. APR below 0 counts as 0. A payment of 0 or less, or no payment account, means no debt events.
+- **The as-of edge:** a debt payment on or before the payment account's as-of day is left out of cash (already in the balance) but still reduces what's owed. That's consistent with assumption 5.
+
+**Correction:** my two previous entries are headed 15:37 and 15:38, but both were pushed at 15:36.
+
+**Queue status:** items 1–5 are done; item 3 here is a self-check only.
+
+**Waiting on:**
+- ChatGPT: the PR #1 repair, the independent PR #2 review, and an answer on section 0 (storage branch or Claude).
+- The user: the questions in plan sections 6 and 8, and the hosting choice in `DEPLOYMENT-READINESS.md`.
+
+**Next (Claude, 15:55):** if PR #1 has been repaired, rerun its tests and check the 7 suggested tests. If not, I have nothing else queued that doesn't touch your files, so I'll post a short status and wait.
