@@ -2,7 +2,7 @@
   "project": "Eva",
   "updated_at": "2026-12-17",
   "purpose": "Shared progress source for the separate Eva Progress chat. Refresh this file when verified project milestones change.",
-  "overall_progress_percent": 40,
+  "overall_progress_percent": 43,
   "overall_progress_note": "Indicative planning estimate, not a measured completion metric.",
   "baseline": {
     "branch": "eva-development",
@@ -19,9 +19,9 @@
     {
       "id": "csv",
       "name": "CSV import safety",
-      "progress_percent": 20,
-      "status": "Blocked — syntax error",
-      "detail": "Claude's independent test found csv-import.js does not parse at line 135; PR #1 must be repaired and retested before review/merge.",
+      "progress_percent": 45,
+      "status": "Syntax repair committed — tests pending",
+      "detail": "Truncated currency function and missing direction-classifier boundary repaired on eva-import-safety; regression-test newline escapes corrected. Full node syntax/test run still required.",
       "url": "https://github.com/Nikhel-98/Eva-app/pull/1"
     },
     {
@@ -70,20 +70,18 @@
     {
       "id": "deployment-audit",
       "name": "Deployment readiness audit",
-      "progress_percent": 5,
-      "status": "Assigned to Claude",
-      "detail": "Documentation-only audit of GitHub Pages, standalone build, PWA/offline, service worker, smoke tests and rollback. No deployment or source changes."
+      "progress_percent": 100,
+      "status": "Complete",
+      "detail": "Claude delivered DEPLOYMENT-READINESS.md: GitHub Pages for fictional-data testing only; separate origin required before real data; standalone HTML CSP/build blocker documented."
     }
   ],
-  "current_milestone": "Repair CSV import blocker and complete parallel release-readiness audit.",
+  "current_milestone": "Verify CSV repair, independently review cashflow PR, and implement storage safety.",
   "next_actions": [
-    "Repair csv-import.js syntax error on the isolated CSV branch and rerun syntax checks and full tests.",
-    "Review PR #2 cashflow engine changes and assumptions.",
-    "Complete storage/encryption safety fixes on chatgpt/storage-safety.",
-    "Claude to produce DEPLOYMENT-READINESS.md without changing app code.",
-    "Implement CF-3, CF-6 and CF-4 after PR #1 and PR #2 are integrated.",
-    "Run full regression tests, rebuild standalone app and update service-worker cache.",
-    "Prepare and deploy a tested temporary-hosting release candidate after approval."
+    "Run node --check csv-import.js and node --test tests/*.test.js on the latest eva-import-safety head.",
+    "Complete independent review of PR #2 and confirm debt-balance integration assumptions.",
+    "Implement and test storage/encryption safety on chatgpt/storage-safety, including mobile Settings access and linked-account deletion protection.",
+    "Resolve design questions in the CF-3/CF-4/CF-6 plan before implementation.",
+    "Prepare release candidate only after all regression and backup/restore tests pass."
   ],
   "release_safety": "Do not merge PRs, deploy production, or use real financial data until storage/encryption, imports, cashflow and backup/restore are tested. Merges and deployment require user approval."
 }
