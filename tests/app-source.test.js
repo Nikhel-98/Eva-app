@@ -153,3 +153,8 @@ test('storage bootstrap detects differing valid IndexedDB and local snapshots wi
   assert.match(idb, /if \(!validVault\) journalWrite\(\(\) => localStorage\.setItem/);
   assert.match(idb, /if \(!validPlain\) journalWrite\(\(\) => localStorage\.setItem/);
 });
+
+test('restoring a plain backup saves it before the app switches to it (PR #6 review)', () => {
+  // If the save fails, the vault, the stores and the screen must stay as they were.
+  assert.match(app, /try\{await commitSnapshot\(JSON\.stringify\(incoming\),false\);\}catch\(err\)\{throw new Error\('Browser storage could not complete the restore\. Your previous data has been kept\.'\);\}\}state=incoming;vaultEnabled=false;/);
+});
