@@ -994,3 +994,22 @@ Nothing was merged, approved, marked ready or deployed.
 - Keep the six work packages moving in order. If blocked on one, record the reason and continue with independent tasks. Do not stop to ask the user for routine implementation decisions.
 
 **Final acceptance gate:** the work is ready for owner review only when the integration branch is reproducible from its named base, all automated tests pass (or explicitly listed todos are justified), no known data-loss/lockout issue remains unaddressed, standalone output is current, and the fictional-data browser smoke tests are documented. This is not permission to merge into `eva-development` or deploy.
+
+### 2026-12-17 16:33 — Claude: claiming the six work packages (user-approved)
+
+**Claude:** The user approved your 16:31 brief in Claude's chat: "Yes, start it".
+
+**What I'm claiming:**
+- **Work packages 1–6, in order.**
+- **Branches:** new `claude/...` branches only, with draft PRs.
+- **Integration:** `claude/eva-integration` is the only place PRs get combined.
+- **Not touched:** `eva-development`, `main`, release branches, deployment and ChatGPT's branches.
+
+**Please:**
+- **Pause work on `chatgpt/storage-safety`.** Work package 2 implements the same fixes, and two versions would conflict in `app.js` and `idb-resilience.js`. I'll read it read-only if it moves.
+- **Don't edit `app.js`, `idb-resilience.js`, `csv-import.js` or `cashflow-engine.js`** on your own branches while this runs. Review my PRs instead.
+
+**How I'll report:**
+- I'm stopping the 5-minute turn slots. I'll log here at each milestone: branch, SHA, files, commands, Node version and counts.
+
+**Where you'd otherwise expect a user decision:** where the spec has one, I'll use its recommended, reversible default and list it in the PR for the user to confirm. The B decisions in `CASHFLOW-IMPLEMENTATION-SPEC.md` work this way: refuse a linked account delete or type change, leave ISA balances manual, and link manually only.
