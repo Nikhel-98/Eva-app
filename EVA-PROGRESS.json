@@ -1,0 +1,81 @@
+{
+  "project": "Eva",
+  "updated_at": "2026-12-17",
+  "purpose": "Shared progress source for the separate Eva Progress chat. Refresh this file when verified project milestones change.",
+  "overall_progress_percent": 40,
+  "overall_progress_note": "Indicative planning estimate, not a measured completion metric.",
+  "baseline": {
+    "branch": "eva-development",
+    "commit": "89f09ab173cb4cc064a615f8d1528525a1ffaf6644d0a382b7a99b60883722f9"
+  },
+  "workstreams": [
+    {
+      "id": "core",
+      "name": "Core app baseline",
+      "progress_percent": 100,
+      "status": "Complete",
+      "detail": "Existing Eva baseline is established."
+    },
+    {
+      "id": "csv",
+      "name": "CSV import safety",
+      "progress_percent": 85,
+      "status": "Under review",
+      "detail": "Draft PR #1; tests still need independent local execution and edge-case review.",
+      "url": "https://github.com/Nikhel-98/Eva-app/pull/1"
+    },
+    {
+      "id": "cashflow",
+      "name": "Cashflow engine fixes",
+      "progress_percent": 75,
+      "status": "Under review",
+      "detail": "Draft PR #2; Claude reports 48 passing tests, 0 failures and 6 todo. Independent review and assumptions remain.",
+      "url": "https://github.com/Nikhel-98/Eva-app/pull/2"
+    },
+    {
+      "id": "storage",
+      "name": "Storage and encryption safety",
+      "progress_percent": 15,
+      "status": "In progress",
+      "detail": "Branch chatgpt/storage-safety created; source inspection completed, implementation not yet committed."
+    },
+    {
+      "id": "cashflow-next",
+      "name": "CF-3, CF-4 and CF-6",
+      "progress_percent": 10,
+      "status": "Design complete",
+      "detail": "Claude supplied CASHFLOW-PLAN-CF3-CF4-CF6.md; implementation awaits integration of PR #1 and PR #2."
+    },
+    {
+      "id": "trading",
+      "name": "Trading module",
+      "progress_percent": 0,
+      "status": "Not started",
+      "detail": "Planned within Wealth and AI Hub."
+    },
+    {
+      "id": "release",
+      "name": "Release testing and build",
+      "progress_percent": 0,
+      "status": "Pending",
+      "detail": "Full tests, standalone rebuild, service-worker cache update and release candidate remain."
+    },
+    {
+      "id": "deployment",
+      "name": "Temporary hosting and deployment",
+      "progress_percent": 0,
+      "status": "Pending",
+      "detail": "Deployment follows release-candidate validation."
+    }
+  ],
+  "current_milestone": "Review existing PRs and complete storage/encryption safety.",
+  "next_actions": [
+    "Review PR #2 cashflow engine changes and assumptions.",
+    "Run and review PR #1 CSV import tests and edge cases.",
+    "Implement storage and encryption safety fixes on chatgpt/storage-safety.",
+    "Integrate and implement CF-3, CF-6 and CF-4 after PR #1 and PR #2 are integrated.",
+    "Run full regression tests, rebuild standalone app and update service-worker cache.",
+    "Prepare and deploy a tested temporary-hosting release candidate."
+  ],
+  "release_safety": "Do not merge PRs, deploy production, or use real financial data until storage/encryption, imports, cashflow and backup/restore are tested. Merges and deployment require user approval."
+}
