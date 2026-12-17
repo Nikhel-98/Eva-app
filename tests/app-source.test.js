@@ -32,7 +32,7 @@ test('settings provide persistent-storage and backup-status feedback', () => {
 });
 
 test('v4 account dates and payment links are migrated and validated', () => {
-  assert.match(app, /schemaVersion:6/);
+  assert.match(app, /schemaVersion:7/);
   assert.match(app, /balanceAsOfDate/);
   assert.match(app, /linkRepairs\.push/);
 });
@@ -104,7 +104,7 @@ test('storage bootstrap checks snapshot shape before promoting it over another c
 
 
 test('v3.1 adds backwards-compatible savings goal and holdings records', () => {
-  assert.match(app, /schemaVersion:6/);
+  assert.match(app, /schemaVersion:7/);
   assert.match(app, /\['commitments','netWorthSnapshots','savingsGoals','holdings'\]/);
   assert.match(app, /function wealthGoalsAndHoldings\(\)/);
   assert.match(app, /function currentTaxYear\(/);
@@ -122,7 +122,7 @@ test('wealth goals and holding inputs reject invalid values before saving', () =
 
 test('v3.2 IndexedDB recognises schema v5 and v6 workspaces', () => {
   const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
-  assert.match(idb, /\[2, 3, 4, 5, 6\]\.includes\(Number\(value\.schemaVersion\)\)/);
+  assert.match(idb, /\[2, 3, 4, 5, 6, 7\]\.includes\(Number\(value\.schemaVersion\)\)/);
 });
 
 test('v3.2 records savings contributions and holding valuation history', () => {
@@ -152,4 +152,19 @@ test('storage bootstrap detects differing valid IndexedDB and local snapshots wi
   assert.match(idb, /conflictSources: candidates\.map/);
   assert.match(idb, /if \(!validVault\) journalWrite\(\(\) => localStorage\.setItem/);
   assert.match(idb, /if \(!validPlain\) journalWrite\(\(\) => localStorage\.setItem/);
+});
+
+test('schema 7: transfers, links to recurring items and debts, payment days 1-31', () => {
+  assert.match(app, /\[2,3,4,5,6,7\]\.includes\(Number\(s\.schemaVersion\)\)/);
+  assert.match(app, /\['income','expense','transfer'\]\.includes\(t\.type\)/);
+  assert.match(app, /Math\.min\(31,Math\.round\(Number\(d\.paymentDay\)\)\)/);
+  assert.match(app, /max:name==='paymentDay'\?31/);
+  // Bad links are cleared with a warning (X2, T9, L9, A5), never refused.
+  assert.match(app, /const transferOk=/);
+  assert.match(app, /fix\.commitmentId='';fix\.occurrenceDate=''/);
+  assert.match(app, /if\(t\.debtId&&\(t\.type!=='expense'\|\|!debtIds\.has\(t\.debtId\)\)\)fix\.debtId=''/);
+  // T11: a transfer opens in the transfer dialog. A2: occurrences from start - 31 days. X3: deleting clears links.
+  assert.match(app, /item\.type==='transfer'\?'transfer'/);
+  assert.match(app, /commitmentOccurrences\(c,addDays\(start,-31\),end\)/);
+  assert.match(app, /if\(kind==='commitment'\)state\.transactions\.forEach\(t=>\{if\(t\.commitmentId===id\)/);
 });
