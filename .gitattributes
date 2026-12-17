@@ -1,0 +1,2 @@
+# Cloudflare reads _headers line by line; a carriage return could end up inside a header value.
+deploy/cloudflare/_headers text eol=lf
