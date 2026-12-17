@@ -156,3 +156,40 @@ test('an amount written with a foreign currency code is reported as that currenc
  assert.deepEqual(result.imported.map(x=>x.amount),[2]);
  assert.match(result.skipped[0].reason,/Currency EUR/);
 });
+
+// PR #5 review: a decimal comma used to lose its comma and import 100 times the amount.
+test('decimal-comma amounts are refused with a reason, never imported as 100 times the value', () => {
+  const t = EvaCSV.parseCSV('Date;Description;Amount\n01/12/2026;Coffee;-12,34\n02/12/2026;Pay;1500,00\n03/12/2026;Rent;-1.234,56\n');
+  const r = EvaCSV.mapRows(t, EvaCSV.guessMapping(t.headers), 'signed');
+  assert.equal(r.imported.length, 0);
+  assert.deepEqual(r.skipped.map(s => s.row), [2, 3, 4]);
+  r.skipped.forEach(s => assert.match(s.reason, /decimal comma/));
+});
+
+test('decimal commas in Money In / Money Out are refused too', () => {
+  const t = EvaCSV.parseCSV('Date;Description;Money In;Money Out\n01/12/2026;Refund;12,50;\n');
+  const r = EvaCSV.mapRows(t, EvaCSV.guessMapping(t.headers), 'signed');
+  assert.equal(r.imported.length, 0);
+  assert.match(r.skipped[0].reason, /decimal comma/);
+});
+
+test('comma thousands separators still import, and odd comma groups are refused', () => {
+  const t = EvaCSV.parseCSV('Date,Description,Amount\n01/12/2026,Rent,"-1,234.56"\n02/12/2026,Car,"-12,345"\n03/12/2026,Odd,"-12,3456"\n');
+  const r = EvaCSV.mapRows(t, EvaCSV.guessMapping(t.headers), 'signed');
+  assert.deepEqual(r.imported.map(x => x.amount), [1234.56, 12345]);
+  assert.deepEqual(r.skipped.map(s => s.row), [4]);
+});
+
+test('a preamble line with commas does not hide a semicolon table', () => {
+  const t = EvaCSV.parseCSV('Account: Main, Sort code 00-00-00, fictional\nDate;Description;Amount\n01/12/2026;Coffee;-12.34\n');
+  assert.equal(t.delimiter, ';');
+  assert.equal(t.preambleRows, 1);
+  const r = EvaCSV.mapRows(t, EvaCSV.guessMapping(t.headers), 'signed');
+  assert.deepEqual(r.imported.map(x => [x.amount, x._row]), [[12.34, 3]]);
+});
+
+test('a preamble line with semicolons does not hide a comma table', () => {
+  const t = EvaCSV.parseCSV('Statement; fictional; December\nDate,Description,Amount\n01/12/2026,Coffee,-2.50\n');
+  assert.equal(t.delimiter, ',');
+  assert.equal(EvaCSV.mapRows(t, EvaCSV.guessMapping(t.headers), 'signed').imported.length, 1);
+});

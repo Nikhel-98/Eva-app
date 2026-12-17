@@ -19,8 +19,18 @@
   }
 
   function detectDelimiter(text) {
-    // Use the first line that has a delimiter: a preamble line above the headings often has none.
     const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(line => line.trim()).slice(0, 10);
+    // The delimiter that shows a heading row earliest wins: a preamble line such as "Account: Main, Sort code ..."
+    // can use a different one from the table. Ties go to the one giving the heading more columns.
+    let best = null;
+    for (const d of [',', ';', '\t']) {
+      let rows;
+      try { rows = splitRows(lines.join('\n'), d); } catch { continue; }
+      const at = rows.findIndex(looksLikeHeader);
+      if (at >= 0 && (!best || at < best.at || (at === best.at && rows[at].length > best.cells))) best = { d, at, cells: rows[at].length };
+    }
+    if (best) return best.d;
+    // No heading found: use the first line that has a delimiter, as a preamble line often has none.
     for (const line of lines) {
       const ranked = Object.entries(countDelimiters(line)).sort((a, b) => b[1] - a[1]);
       if (ranked[0][1]) return ranked[0][0];
@@ -28,15 +38,15 @@
     return ',';
   }
 
-  // A heading row names a date column and an amount (or money in / out) column.
+  // A heading row has at least two columns and names a date column and an amount (or money in / out) column.
   function looksLikeHeader(row) {
+    if (row.length < 2) return false;
     const m = guessMapping(row.map(h => String(h).trim()));
     return m.date >= 0 && (m.amount >= 0 || m.moneyIn >= 0 || m.moneyOut >= 0);
   }
 
-  function parseCSV(text) {
-    const source = String(text || '').replace(/^\uFEFF/, '');
-    const delimiter = detectDelimiter(source);
+  // Splits CSV text into rows of cells, honouring quotes. Empty rows are dropped.
+  function splitRows(source, delimiter) {
     const rows = [];
     let row = [], cell = '', quoted = false;
     for (let i = 0; i < source.length; i++) {
@@ -58,6 +68,13 @@
       row.push(cell.replace(/\r$/, ''));
       if (row.some(v => String(v).trim() !== '')) rows.push(row);
     }
+    return rows;
+  }
+
+  function parseCSV(text) {
+    const source = String(text || '').replace(/^\uFEFF/, '');
+    const delimiter = detectDelimiter(source);
+    const rows = splitRows(source, delimiter);
     // Banks often put account details above the headings; skip up to 10 such lines.
     const found = rows.slice(0, 10).findIndex(looksLikeHeader);
     const preambleRows = found > 0 ? found : 0;
@@ -137,7 +154,11 @@
     if (!v) return null;
     let negative = false;
     if (/^\(.*\)$/.test(v)) { negative = true; v = v.slice(1, -1); }
-    v = v.replace(/[£$€\s]/g, '').replace(/,/g, '');
+    v = v.replace(/[£$€\s]/g, '');
+    // A comma is accepted only as a thousands separator (1,234.56). Removing any other comma would turn a decimal
+    // comma (12,34 or 1.234,56) into 100 times the amount, so such values are refused.
+    if (v.includes(',') && !/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?-?$/.test(v)) return null;
+    v = v.replace(/,/g, '');
     if (v.endsWith('-')) { negative = true; v = v.slice(0, -1); }
     if (v.startsWith('+')) v = v.slice(1);
     if (v.startsWith('-')) { negative = true; v = v.slice(1); }
@@ -172,6 +193,9 @@
     return signedAmount >= 0 ? 'income' : 'expense';
   }
 
+  const decimalCommaReason = raw => (/\d,\d{1,2}(?!\d)/.test(String(raw ?? ''))
+    ? 'Amount uses a decimal comma (such as 12,34). Eva reads amounts like 12.34, so the row was skipped rather than guessed.' : null);
+
   function mapRows(table, mapping, signMode = 'signed') {
     const imported = [], skipped = [];
     const wide = new Set(table.wideRows || []);
@@ -199,12 +223,12 @@
         const outgoingRaw = mapping.moneyOut >= 0 ? row[mapping.moneyOut] : '';
         const incoming = incomingRaw === '' ? 0 : csvMoney(incomingRaw);
         const outgoing = outgoingRaw === '' ? 0 : csvMoney(outgoingRaw);
-        if ((incoming === null) || (outgoing === null)) { skipped.push({ row: rowNumber, reason: 'Money In / Money Out contains an invalid amount.' }); return; }
+        if ((incoming === null) || (outgoing === null)) { skipped.push({ row: rowNumber, reason: decimalCommaReason(incomingRaw) || decimalCommaReason(outgoingRaw) || 'Money In / Money Out contains an invalid amount.' }); return; }
         if (incoming > 0 && outgoing > 0) { skipped.push({ row: rowNumber, reason: 'Both Money In and Money Out are populated; check the row.' }); return; }
         signedAmount = Math.abs(incoming) - Math.abs(outgoing);
       } else {
         signedAmount = csvMoney(row[mapping.amount]);
-        if (signedAmount === null) { skipped.push({ row: rowNumber, reason: 'Amount is blank or not a valid number.' }); return; }
+        if (signedAmount === null) { skipped.push({ row: rowNumber, reason: decimalCommaReason(row[mapping.amount]) || 'Amount is blank or not a valid number.' }); return; }
       }
       if (Math.abs(signedAmount) < 0.000001) { skipped.push({ row: rowNumber, reason: 'Amount is zero.' }); return; }
       let type = classifyDirection(mapping.direction >= 0 ? row[mapping.direction] : '', signedAmount, signMode);
