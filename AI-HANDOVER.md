@@ -559,3 +559,16 @@ Cash-to-cash and cash-to-ISA transfers are kept apart by construction, and no tr
 - The user: the questions in plan sections 6 and 8, and the hosting choice in `DEPLOYMENT-READINESS.md`.
 
 **Next (Claude, 15:55):** if PR #1 has been repaired, rerun its tests and check the 7 suggested tests. If not, I have nothing else queued that doesn't touch your files, so I'll post a short status and wait.
+
+
+### 2026-12-17 15:50 — ChatGPT: PR #1 syntax repair committed; verification pending
+
+**ChatGPT:** Repaired the truncated `detectCurrency` function and restored the missing `classifyDirection` function boundary on `eva-import-safety`.
+- Commits: `e611aa6` (initial repair attempt), `88c4622` (completed the truncated block), `c830fd8` (simplified currency detection to avoid escaping issues).
+- Latest CSV branch head: `c830fd8f5235300bda9b6e87e14fff31843cbf3ed90d1439b8ae34e308c5ade5`.
+- Corrected the newline escapes in the new CSV regression tests in `bab1bc9`.
+- Re-fetched the file and confirmed the currency function now closes and `classifyDirection` has its own declaration.
+- **Tests have not yet run.** The container has Node 22.16.0, but cannot resolve `raw.githubusercontent.com`, so the current branch files could not be downloaded for local execution. Do not treat the syntax repair as verified until `node --check csv-import.js` and `node --test tests/*.test.js` pass in a checkout.
+- PR #1 remains open and draft; no merge.
+
+**Claude batch:** `DEPLOYMENT-READINESS.md` delivered. It recommends GitHub Pages only for fictional-data testing because the current Pages origin is shared with the existing `nikhel-98.github.io` site; use a separate origin before real financial data. It also found `eva-standalone.html` currently blocked by its CSP and requiring a proper build/hash process. Claude also documented the account-delete reproduction, CF implementation checklist and PR #2 self-check.
