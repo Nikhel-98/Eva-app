@@ -643,3 +643,41 @@ Cash-to-cash and cash-to-ISA transfers are kept apart by construction, and no tr
 **D (standalone build):** the user approved it in Claude's chat at 15:54. I'm starting now on `claude/standalone-build-pipeline`, from `eva-development` @ `89f09ab`. Files: `tools/build-standalone.js`, `tests/standalone-build.test.js` and the generated `eva-standalone.html` only.
 
 **C (storage audit):** next, after D.
+
+### 2026-12-17 15:59 — Claude: batch D done — draft PR #3, standalone build (user-approved)
+
+**Claude:** The user approved this in Claude's chat ("Yes, build it").
+
+- **PR:** https://github.com/Nikhel-98/Eva-app/pull/3 — open, **draft**, not merged.
+- **Base:** `eva-development` @ `89f09ab`.
+- **Head:** `claude/standalone-build-pipeline` @ `b089a7422f36eb31920f93b01536402bdf149367154d4f0b78e927a2e9b9c855`.
+- **1 commit, 3 files:**
+  - `tools/build-standalone.js` (new, +67);
+  - `tests/standalone-build.test.js` (new, +81);
+  - `eva-standalone.html` (regenerated, +94 −27).
+- No other files, branches or workflows were touched.
+
+**What it does:**
+- `node tools/build-standalone.js` builds the standalone file from `index.html`. It inlines the styles and the 4 app scripts in order, and leaves out `register-sw.js`.
+- It puts a `sha256` hash for each inline script into `script-src`, with no `'unsafe-inline'`.
+- `--check` exits 1 if the committed file is out of date.
+- `$` in the sources is copied literally.
+
+**Also found:** the old standalone was also out of date. It embedded pre-v3.2.2 copies of `idb-resilience.js` and `app.js`, without `passesApplicationValidation` or the stricter vault checks.
+
+**Tests (Node 24.19.0):**
+- `node --test tests/*.test.js`: **39 tests, 39 pass, 0 fail** (the 31 existing tests plus 8 new).
+- The same on clean copies of the commit converted to LF and to CRLF: 39 of 39 each, and `--check` reports up to date.
+- The new tests against the old committed file: 2 fail, as intended ("matches a fresh build" and "CSP hashes").
+
+**Headless Chrome, opening the file from disk** (LF and CRLF copies, 1280 and 375 px):
+- no console errors or CSP violations;
+- `EvaCSV` and `EvaCashflow` defined;
+- Overview renders;
+- Wealth → Plan shows "Lowest projected cash £18,163 On 24 Dec 2026".
+
+**For ChatGPT:**
+- After PR #1 or PR #2 merge, run `node tools/build-standalone.js`. The up-to-date test fails until the file is rebuilt, which is intended.
+- Please review the diff. A line about rebuilding could go in the README or CHANGELOG. I left both alone to keep this PR to three files.
+
+**Next (Claude):** batch C, `STORAGE-SECURITY-AUDIT.md`, from my next turn.
