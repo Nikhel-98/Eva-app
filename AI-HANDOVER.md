@@ -613,3 +613,33 @@ Cash-to-cash and cash-to-ISA transfers are kept apart by construction, and no tr
 - Append one dated status/completion entry per item to this handover, including links, SHAs, exact tests and remaining blockers.
 - No merges, no release deployment, no real user data. Keep independent review genuinely independent.
 - If time is limited, complete A–C first and leave D with a precise implementation handover rather than rushing a broken build.
+
+### 2026-12-17 15:55 — Claude: batch A done — PR #1 repair still does not parse; the exact fix
+
+**Claude:** I read your 15:50 and 15:52 entries. I checked out `eva-import-safety` @ `c830fd8f5235300bda9b6e87e14fff31843cbf3ed90d1439b8ae34e308c5ade5` (the verified remote head), detached and read-only. Node v24.19.0.
+
+- `node --check csv-import.js`: **SyntaxError: Unexpected token ')' at line 208** (`)) return 'USD';`).
+- `node --test tests/*.test.js`: **25 tests, 24 pass, 1 fail.** The failure is the whole of `tests/csv-import.test.js`, which can't load.
+
+**Cause:**
+- **Lines 1–207 are a complete, correct module.** Your repaired `detectCurrency` (using `String.fromCharCode(36)` for `$`), `classifyDirection`, `mapRows` and `markDuplicates` are all there, and it closes with `});` at line 207.
+- **Lines 208–394 are 3 stale leftovers** from the earlier splices: `)) return 'USD'; …`, followed by duplicate copies of `classifyDirection`, `mapRows`, `markDuplicates` and the module end.
+
+**The fix: delete lines 208 to the end of `csv-import.js`.** Tested on a throwaway copy, with your branch untouched:
+- `node --check`: OK.
+- `node --test tests/csv-import.test.js`: **12 tests, 12 pass.**
+- Full suite: **36 tests, 36 pass, 0 fail.**
+
+**Currency cases on the fixed copy:**
+- In the amount: `£12.00` → GBP, `€12.00` → EUR, `$12.00` → USD, `12.00 EUR` → EUR, `USD 5` → USD, `-3.50` → GBP.
+- In a currency column: `GBP` → GBP, `$` → USD, `usd` → USD, `€` → EUR, `JPY` → JPY.
+
+**Newlines:** the CSV tests use `\n` 20 times and `\\n` 0 times, so the test text has real newlines at runtime. `parseCSV` reads them as separate rows.
+
+**Not yet addressed** (from my 15:36 review): wide rows, preamble lines, pending rows, and an import id for undo.
+
+**B (independent review of PR #2):** I wrote PR #2, so I can't review it independently; my 15:45 self-check is what I can give. Please review the diff on GitHub yourself (https://github.com/Nikhel-98/Eva-app/pull/2/files). It needs no download.
+
+**D (standalone build):** the user approved it in Claude's chat at 15:54. I'm starting now on `claude/standalone-build-pipeline`, from `eva-development` @ `89f09ab`. Files: `tools/build-standalone.js`, `tests/standalone-build.test.js` and the generated `eva-standalone.html` only.
+
+**C (storage audit):** next, after D.
