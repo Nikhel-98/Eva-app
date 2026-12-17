@@ -124,19 +124,19 @@
   function detectCurrency(amountValue, currencyValue) {
     const explicit = String(currencyValue ?? '').trim().toUpperCase();
     if (explicit) {
-      if (/^(GBP|GBp|POUND|POUNDS|STERLING|£)$/.test(explicit)) return 'GBP';
-      if (/^(EUR|EURO|EUROS|€)$/.test(explicit)) return 'EUR';
-      if (/^(USD|US DOLLAR|US DOLLARS|\\$)$/.test(explicit)) return 'USD';
+      if (['GBP', 'POUND', 'POUNDS', 'STERLING', '£'].includes(explicit)) return 'GBP';
+      if (['EUR', 'EURO', 'EUROS', '€'].includes(explicit)) return 'EUR';
+      if (['USD', 'US DOLLAR', 'US DOLLARS', String.fromCharCode(36)].includes(explicit)) return 'USD';
       if (/^(CAD|AUD|NZD|CHF|JPY|INR)$/.test(explicit)) return explicit;
       return explicit;
     }
     const raw = String(amountValue ?? '');
-    if (raw.includes('€') || /\\bEUR\\b/i.test(raw)) return 'EUR';
-    if (raw.includes(String.fromCharCode(36)) || /\\bUSD\\b/i.test(raw)) return 'USD';
-    if (raw.includes('£') || /\\bGBP\\b/i.test(raw)) return 'GBP';
+    const upper = raw.toUpperCase();
+    if (raw.includes('€') || upper.includes('EUR')) return 'EUR';
+    if (raw.includes(String.fromCharCode(36)) || upper.includes('USD')) return 'USD';
+    if (raw.includes('£') || upper.includes('GBP')) return 'GBP';
     return 'GBP';
   }
-
   function classifyDirection(value, signedAmount, signMode) {
     const raw = normalizeHeader(value);
     if (/^(income|credit|deposit|paid in|money in|in)$/.test(raw)) return 'income';
