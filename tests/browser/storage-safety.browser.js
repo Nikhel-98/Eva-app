@@ -215,6 +215,51 @@ async function demoWorkspace() { // the app's own fictional demo workspace, as s
   await failingRestore(true);
   await failingRestore(false);
 
+  { // Recovery R1: a damaged journal with a good IndexedDB copy. The good copy loads; the damaged one is kept, not deleted.
+    const { context, page } = await open(); await page.load(); await page.settings();
+    const good = (await stores(page)).idbPayload;
+    await page.seed('not json {', { clearIDB: false }); page.toasts.length = 0; await page.load();
+    const s = await stores(page);
+    check('R1: the good IndexedDB copy loads with saving on', !(await page.paused()) && s.plainRaw === good, page.toasts.join(' | '));
+    check('R1: the damaged copy is set aside, not deleted', s.setAside.includes('local-plain:plain'), JSON.stringify(s.setAside));
+    await page.settings();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#download-set-aside')]);
+    const file = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+    check('R1: Settings downloads the set-aside copy byte for byte', file.type === 'eva-set-aside-copies' && file.copies.some(c => c.payload === 'not json {'));
+    await context.close();
+  }
+
+  { // Recovery R2: nothing readable. Saving pauses, the raw copy downloads unchanged, and a good backup restores.
+    const { context, page } = await open(); await page.load(); await page.settings();
+    const [backup] = await Promise.all([page.waitForEvent('download'), page.click('#export-data')]);
+    const backupPath = await backup.path();
+    await page.seed('not json {', { clearIDB: true }); page.toasts.length = 0; await page.load(); await page.settings();
+    check('R2: with no readable copy, saving is paused and the owner is told', await page.paused(), page.toasts.join(' | '));
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#download-recovery-copy')]);
+    check('R2: Download recovery copy gives the stored bytes unchanged', fs.readFileSync(await dl.path(), 'utf8') === 'not json {');
+    page.toasts.length = 0; await page.setInputFiles('#restore-file', backupPath); await page.waitForTimeout(1500);
+    const s = await stores(page);
+    check('R2: a known-good backup restores and both stores hold it', page.toasts.some(t => /Backup restored/.test(t)) && s.idb === 'plain' && s.plainKey === 'plain', page.toasts.slice(-1).join(''));
+    page.toasts.length = 0; await page.load();
+    check('R2: after reload saving is on again', !(await page.paused()), page.toasts.join(' | '));
+    await context.close();
+  }
+
+  { // Recovery R3: "Check recovery copy", readable and then encrypted.
+    const { context, page } = await open(); await page.load(); await page.settings();
+    page.toasts.length = 0; await page.click('#recover-idb'); await page.waitForTimeout(1500);
+    let s = await stores(page);
+    check('R3: a readable recovery copy restores after a confirm', page.dialogs.some(d => /readable recovery copy/.test(d)) && s.idb === 'plain' && !(await page.paused()), page.toasts.slice(-1).join(''));
+    await page.enableVault(); await page.settings();
+    page.toasts.length = 0; await page.click('#recover-idb'); await page.waitForTimeout(1500);
+    s = await stores(page);
+    check('R3: an encrypted recovery copy stays encrypted and asks for the passphrase', page.dialogs.some(d => /encrypted recovery copy/.test(d)) && s.idb === 'vault' && s.plainKey === null && (await page.isVisible('#vault-unlock-pass')), page.toasts.slice(-1).join(''));
+    await page.unlock();
+    check('R3: the passphrase unlocks the recovered copy', !(await page.isVisible('#vault-unlock-pass')) && !(await page.paused()), page.toasts.slice(-1).join(''));
+    check('R1-R3: no page errors', !page.errors.length, page.errors.join(' | '));
+    await context.close();
+  }
+
   for (const mobile of [false, true]) { // Settings must be reachable at 375 px
     const { context, page } = await open({ mobile }); await page.load();
     const btn = await page.$('.mobile-settings');
