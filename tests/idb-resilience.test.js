@@ -187,7 +187,7 @@ test('a local copy that fails validation is set aside (bytes kept) before the jo
 test('S11: an IndexedDB copy from a newer Eva is set aside before an older local copy replaces it', async () => {
   const profile = makeProfile();
   const api = profile.load();
-  const newer = JSON.stringify({ schemaVersion: 7, accounts: 'not a list in this made-up newer format' });
+  const newer = JSON.stringify({ schemaVersion: 8, accounts: 'not a list in this made-up newer format' });
   await api.put(newer, false);
   profile.items.set(KEYS.plainKey, plain(1));
   await bootstrap(profile.load());

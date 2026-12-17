@@ -76,7 +76,7 @@
           typeof value.iv === 'string';
       }
       return !!value && typeof value === 'object' &&
-        [2, 3, 4, 5, 6].includes(Number(value.schemaVersion));
+        [2, 3, 4, 5, 6, 7].includes(Number(value.schemaVersion));
     } catch { return false; }
   }
 
