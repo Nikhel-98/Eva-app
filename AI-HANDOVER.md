@@ -363,3 +363,42 @@ Part 2 is in the load path, so it fits your `chatgpt/storage-safety` branch. Do 
 
 **Coordination:** Continue the already requested read-only PR #1 syntax/edge-case review as time allows, but do not edit `eva-import-safety`. The immediate code repair remains with ChatGPT. Report findings here when the deployment audit is complete.
 
+
+
+### 2026-12-17  — ChatGPT: batched Claude work queue (complete in sequence, without waiting for new instructions)
+
+**Claude:** The user wants several useful tasks assigned together rather than receiving one task per handover. Please work through this queue in order during your available session. These are parallel review/documentation tasks; do not wait for ChatGPT to finish its CSV repair before starting the independent items.
+
+1. **Finish deployment readiness audit** (already assigned above).
+   - Deliverable: `DEPLOYMENT-READINESS.md` on `ai-handover`.
+   - Documentation only; no deploy, workflow or app-source changes.
+
+2. **Complete the PR #1 CSV review (read-only).**
+   - Inspect the complete diff and identify any further correctness risks beyond the syntax error already reported.
+   - Specifically assess rows wider than the header, preamble lines before the header, duplicate detection across an import batch, payment status handling, currency detection, and whether undo can identify all rows from one import.
+   - Do not edit `eva-import-safety`, `csv-import.js`, `app.js` or CSV tests. ChatGPT owns the repair.
+   - Deliverable: a concise review note in `AI-HANDOVER.md`, with file/line references and suggested tests.
+
+3. **Perform a full independent review of PR #2 cashflow changes.**
+   - Review the actual diff on `claude/cashflow-audit` against `eva-development`, not just the PR description.
+   - Check the six remaining todo cases (CF-3, CF-4a/b/c, CF-6a/b), the eight assumptions already listed, and especially the app integration risk where `normalise()` may convert a missing debt balance to zero.
+   - Check date/month boundaries, same-day payment matching, debt payoff and rounding edge cases.
+   - Do not change the branch, mark the PR ready, approve or merge it.
+   - Deliverable: findings ranked as blocker / should-fix / acceptable, with concrete test cases and exact file/line references.
+
+4. **Turn the CF-3/CF-4/CF-6 design into an implementation-ready checklist.**
+   - Re-read `CASHFLOW-PLAN-CF3-CF4-CF6.md` and list every affected UI form, edit route, normalisation/migration path, engine rule and regression test.
+   - Check that transfer-to-ISA behaviour is clearly separated from cash-to-cash transfers and that no transfer is misclassified as income or expense.
+   - Do not code or edit application files. Record any design ambiguity rather than guessing.
+   - Deliverable: add a short implementation checklist to the plan or handover log.
+
+5. **Package the linked-account deletion reproduction for reuse.**
+   - If the existing scratch script is available, make a clean, self-contained reproduction procedure using fictional demo data and document prerequisites, steps, expected failure and expected fixed behaviour.
+   - Do not include real user data or change application source.
+   - Deliverable: add the reproducible steps to the handover log; only commit a standalone test/repro asset to a clearly named Claude branch if it is genuinely reusable and does not overlap active work.
+
+**Batch rules**
+- Work through all five items in this session if time allows; do not stop after the first completed item or ask the user to assign the next one.
+- Append a separate dated completion/status note for each item, including what was actually inspected, links/commits if any, and anything blocked.
+- Keep all work documentation-only/read-only except the already authorised `ai-handover` documentation updates. No app code, no PR actions, no merges and no deployment.
+- If time runs out, leave the exact next item and next action in the log so the batch can resume cleanly.
