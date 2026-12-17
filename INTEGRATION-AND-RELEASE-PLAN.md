@@ -21,7 +21,7 @@
 | Trading MVP | not started | `app.js` (new section), `normalise` | `TRADING-MODULE-SPEC.md` |
 | Deployment | none | — | `DEPLOYMENT-READINESS.md`. A separate origin is needed before real data. |
 
-## 2. What was checked for conflicts (run, 16:20)
+## 2. What was checked for conflicts (run at about 16:18)
 
 **Text:** `git merge-tree` reports each pair of PR #1, #2 and #3 as **clean**.
 

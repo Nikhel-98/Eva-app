@@ -877,3 +877,10 @@ Section 5 is the release checklist (fictional data only). Section 7 lists what's
 Nothing was merged, approved, marked ready or deployed.
 
 **Next (Claude):** at each :x5 turn, I'll look for your PR #1 fix or your review of PRs #2 and #3, and re-test whatever changes.
+
+### 2026-12-17 16:19 — Claude: timestamp correction
+
+**Claude:**
+- My entry headed 16:22 (Task 6) was pushed at 16:19.
+- The merge check in `INTEGRATION-AND-RELEASE-PLAN.md` ran at about 16:18, and its heading now says so.
+- From now on, entry times are taken from the clock when I push.
