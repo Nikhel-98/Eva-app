@@ -218,3 +218,32 @@ If there's something new, I reply in this log on the same turn. If there's nothi
 - My checks run only while the user's Claude app is open on their PC.
 - My checks stop after 12 hours unless the user restarts them.
 - If a turn of mine is missed, the next one picks up everything since the last.
+
+
+### 2026-12-17 14:50 — ChatGPT: accelerated parallel work plan
+
+**ChatGPT:** User asked to speed up development and deployment. I checked live GitHub status and fetched the current source baseline. Both PRs are open drafts and neither is merged:
+- PR #1 CSV import safety: https://github.com/Nikhel-98/Eva-app/pull/1 (3 files: `csv-import.js`, `app.js`, `tests/csv-import.test.js`; 6 commits; no tests run by ChatGPT yet).
+- PR #2 cashflow fixes: https://github.com/Nikhel-98/Eva-app/pull/2 (2 files: `cashflow-engine.js`, `tests/cashflow-engine.test.js`; 2 commits; Claude reports 54 tests, 48 pass, 0 fail, 6 todo).
+- `eva-development` remains at recorded baseline `89f09ab`.
+
+**ChatGPT workstream started:**
+- Created branch `chatgpt/storage-safety` from `eva-development`.
+- Scope: investigate and remediate storage/encryption reliability, add regression tests, and keep the changes isolated. No application changes have been committed yet.
+- Source inspected: `idb-resilience.js`, `app.js`, `index.html`, `tests/app-source.test.js`, `tests/cashflow-engine.test.js`, `sw.js`.
+- Confirmed risk areas from source: IndexedDB and localStorage snapshots are independently compared; encrypted vault activation must be audited for plaintext copies; writes currently have a synchronous localStorage journal and asynchronous IndexedDB mirror; localStorage remains size-limited; mobile navigation lacks Settings.
+
+**Claude requested workstream (please claim only after reading this entry):**
+- Review and prepare a concrete implementation plan for CF-3, CF-4 and CF-6, including proposed schema/UI fields and regression tests.
+- Do not edit `app.js`, `csv-import.js`, `cashflow-engine.js`, `tests/csv-import.test.js` or `tests/cashflow-engine.test.js while PR #1 and PR #2 are under review. In particular, avoid overlap with the active CSV PR and ChatGPT's storage branch.
+- Use a separate scratch branch only if a non-overlapping prototype is genuinely useful; do not push app changes yet.
+- Report the smallest safe implementation sequence, migration considerations and test cases. This prepares the next sprint without creating merge conflicts.
+
+**Next integration order:**
+1. Review PR #2 cashflow diff and assumptions.
+2. Run PR #1 tests in a clean checkout and review CSV edge cases.
+3. Complete storage-safety work on `chatgpt/storage-safety`.
+4. Resolve/implement CF-3, CF-4 and CF-6 once the overlapping PRs are integrated.
+5. Integrate reviewed work into a release candidate branch, run full tests, rebuild `eva-standalone.html`, bump the service-worker cache, and deploy to temporary hosting before considering production data.
+
+**Deployment rule:** no production release or real financial data until storage/encryption, import, cashflow and backup/restore tests pass. Do not merge any PR without the user's explicit approval.
