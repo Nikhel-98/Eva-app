@@ -15,6 +15,7 @@ test('the upload folder holds exactly the site files, unchanged, and nothing els
   build(out);
   assert.deepEqual(listAll(out), ['404.html', '_headers', 'app.js', 'cashflow-engine.js', 'csv-import.js', 'icons/eva-192.png', 'icons/eva-512.png',
     'idb-resilience.js', 'index.html', 'manifest.webmanifest', 'register-sw.js', 'styles.css', 'sw.js']);
+  assert.ok(!fs.readFileSync(path.join(out, '_headers'), 'utf8').includes('\r'), '_headers has LF line endings');
   for (const f of listAll(out).filter(f => !['404.html', '_headers'].includes(f))) {
     assert.ok(fs.readFileSync(path.join(out, f)).equals(fs.readFileSync(path.join(ROOT, f))), `${f} is copied unchanged`);
   }
