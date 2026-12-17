@@ -104,3 +104,55 @@ test('currency code column overrides symbol-free amounts and non-GBP rows are sk
  assert.equal(result.imported[0].amount,2);
  assert.equal(result.skipped.length,1);
 });
+
+test('lines above the column headings (a statement preamble) are skipped and row numbers still match the file',()=>{
+ const table=EvaCSV.parseCSV('Account name,Everyday account\nSort code,00-00-00\nDate,Description,Amount\n16/12/2026,Coffee,-3.50\nbad-date,Lunch,-8.00');
+ assert.deepEqual(table.headers,['Date','Description','Amount']);
+ assert.equal(table.preambleRows,2);
+ const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
+ assert.equal(result.imported.length,1);
+ assert.equal(result.imported[0]._row,4);
+ assert.equal(result.skipped[0].row,5);
+});
+
+test('a semicolon statement with a preamble line is still read as semicolon-separated',()=>{
+ const table=EvaCSV.parseCSV('Statement for fictional account\nDate;Description;Amount\n16/12/2026;Coffee;-3,50\n17/12/2026;Bus;-2.00');
+ assert.equal(table.delimiter,';');
+ assert.deepEqual(table.headers,['Date','Description','Amount']);
+});
+
+test('without a recognisable heading row the first row is used, as before',()=>{
+ const table=EvaCSV.parseCSV('When,What,How much\n16/12/2026,Coffee,-3.50');
+ assert.equal(table.preambleRows,0);
+ assert.deepEqual(table.headers,['When','What','How much']);
+});
+
+test('a row with more cells than the others is skipped, because its columns may be shifted',()=>{
+ const table=EvaCSV.parseCSV('Date,Description,Amount\n16/12/2026,Shop, Ltd,-3.50\n17/12/2026,Bus,-2.00\n18/12/2026,Trailing comma,-1.00,');
+ const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
+ assert.deepEqual(result.imported.map(x=>x.description),['Bus','Trailing comma']);
+ assert.equal(result.skipped.length,1);
+ assert.equal(result.skipped[0].row,2);
+ assert.match(result.skipped[0].reason,/more cells/);
+});
+
+test('an extra column on every row (no heading for it) does not skip anything',()=>{
+ const table=EvaCSV.parseCSV('Date,Description,Amount\n16/12/2026,Coffee,-3.50,996.50\n17/12/2026,Bus,-2.00,994.50');
+ const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
+ assert.equal(result.imported.length,2);
+ assert.equal(result.skipped.length,0);
+});
+
+test('pending rows are skipped until they clear',()=>{
+ const table=EvaCSV.parseCSV('Date,Description,Amount,Status\n16/12/2026,Coffee,-3.50,Completed\n17/12/2026,Hotel hold,-120.00,Pending');
+ const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
+ assert.equal(result.imported.length,1);
+ assert.match(result.skipped[0].reason,/pending/i);
+});
+
+test('an amount written with a foreign currency code is reported as that currency, not as a bad number',()=>{
+ const table=EvaCSV.parseCSV('Date,Description,Amount\n16/12/2026,Museum,12.00 EUR\n16/12/2026,Bus,2.00');
+ const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
+ assert.deepEqual(result.imported.map(x=>x.amount),[2]);
+ assert.match(result.skipped[0].reason,/Currency EUR/);
+});

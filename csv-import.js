@@ -6,17 +6,32 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  function detectDelimiter(text) {
-    const first = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).find(line => line.trim()) || '';
+  function countDelimiters(line) {
     const counts = { ',': 0, ';': 0, '\t': 0 };
     let quoted = false;
-    for (let i = 0; i < first.length; i++) {
-      const ch = first[i];
-      if (ch === '"' && first[i + 1] === '"' && quoted) { i++; continue; }
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i + 1] === '"' && quoted) { i++; continue; }
       if (ch === '"') quoted = !quoted;
       else if (!quoted && Object.prototype.hasOwnProperty.call(counts, ch)) counts[ch]++;
     }
-    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][1] ? Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0] : ',';
+    return counts;
+  }
+
+  function detectDelimiter(text) {
+    // Use the first line that has a delimiter: a preamble line above the headings often has none.
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(line => line.trim()).slice(0, 10);
+    for (const line of lines) {
+      const ranked = Object.entries(countDelimiters(line)).sort((a, b) => b[1] - a[1]);
+      if (ranked[0][1]) return ranked[0][0];
+    }
+    return ',';
+  }
+
+  // A heading row names a date column and an amount (or money in / out) column.
+  function looksLikeHeader(row) {
+    const m = guessMapping(row.map(h => String(h).trim()));
+    return m.date >= 0 && (m.amount >= 0 || m.moneyIn >= 0 || m.moneyOut >= 0);
   }
 
   function parseCSV(text) {
@@ -43,14 +58,25 @@
       row.push(cell.replace(/\r$/, ''));
       if (row.some(v => String(v).trim() !== '')) rows.push(row);
     }
-    if (rows.length < 2) throw new Error('The CSV does not contain transaction rows.');
-    const headers = rows.shift().map(h => String(h).trim());
+    // Banks often put account details above the headings; skip up to 10 such lines.
+    const found = rows.slice(0, 10).findIndex(looksLikeHeader);
+    const preambleRows = found > 0 ? found : 0;
+    if (rows.length - preambleRows < 2) throw new Error('The CSV does not contain transaction rows.');
+    const headers = rows[preambleRows].map(h => String(h).trim());
+    const data = rows.slice(preambleRows + 1);
     const width = headers.length;
-    const normalizedRows = rows.map((r, i) => {
-      if (r.length > width) return r.slice(0, width).concat([]);
+    // Rows longer than the usual row (ignoring trailing empty cells) usually hold an unquoted comma, so their
+    // columns may be shifted. An extra column on most rows is treated as an unnamed trailing column instead.
+    const used = data.map(r => { let n = r.length; while (n && String(r[n - 1]).trim() === '') n--; return n; });
+    const tally = new Map(); used.forEach(n => tally.set(n, (tally.get(n) || 0) + 1));
+    const usual = [...tally.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+    const limit = Math.max(width, usual);
+    const wideRows = used.map((n, i) => (n > limit ? i : -1)).filter(i => i >= 0);
+    const normalizedRows = data.map(r => {
+      if (r.length > width) return r.slice(0, width);
       return r.concat(Array(Math.max(0, width - r.length)).fill(''));
     });
-    return { headers, rows: normalizedRows, delimiter };
+    return { headers, rows: normalizedRows, delimiter, preambleRows, wideRows };
   }
 
   function normalizeHeader(value) {
@@ -148,20 +174,25 @@
 
   function mapRows(table, mapping, signMode = 'signed') {
     const imported = [], skipped = [];
+    const wide = new Set(table.wideRows || []);
     const hasSplit = mapping.moneyIn >= 0 || mapping.moneyOut >= 0;
     const hasAmount = mapping.amount >= 0;
     if (mapping.date < 0 || mapping.description < 0 || (!hasSplit && !hasAmount)) {
       throw new Error('Map a Date, Description and either Amount or Money In / Money Out before previewing.');
     }
     table.rows.forEach((row, index) => {
-      const rowNumber = index + 2;
+      const rowNumber = index + 2 + (table.preambleRows || 0);
       if (!row.some(v => String(v ?? '').trim() !== '')) return;
+      if (wide.has(index)) { skipped.push({ row: rowNumber, reason: 'This row has more cells than the other rows (often an unquoted comma in a description), so its columns may be shifted. Check it in the file.' }); return; }
       const date = bankDate(row[mapping.date]);
       const description = String(row[mapping.description] ?? '').trim();
       const status = mapping.status >= 0 ? normalizeHeader(row[mapping.status]) : '';
       if (/^(declined|rejected|failed|cancelled|canceled|voided)$/.test(status)) { skipped.push({ row: rowNumber, reason: `Payment status is ${status}; it was not imported.` }); return; }
+      if (/^(pending|unposted|uncleared)$/.test(status)) { skipped.push({ row: rowNumber, reason: `Payment status is ${status}; import it once it has cleared, as the amount or date can still change.` }); return; }
       if (!date) { skipped.push({ row: rowNumber, reason: 'Date is missing or not recognised.' }); return; }
       if (!description) { skipped.push({ row: rowNumber, reason: 'Description is blank.' }); return; }
+      const currency = detectCurrency(hasSplit ? `${row[mapping.moneyIn] ?? ''} ${row[mapping.moneyOut] ?? ''}` : row[mapping.amount], mapping.currency >= 0 ? row[mapping.currency] : '');
+      if (currency !== 'GBP') { skipped.push({ row: rowNumber, reason: `Currency ${currency} is not supported by this GBP-only import yet; row was not converted or imported.` }); return; }
       let signedAmount = null;
       if (hasSplit) {
         const incomingRaw = mapping.moneyIn >= 0 ? row[mapping.moneyIn] : '';
@@ -176,8 +207,6 @@
         if (signedAmount === null) { skipped.push({ row: rowNumber, reason: 'Amount is blank or not a valid number.' }); return; }
       }
       if (Math.abs(signedAmount) < 0.000001) { skipped.push({ row: rowNumber, reason: 'Amount is zero.' }); return; }
-      const currency = detectCurrency(hasSplit ? `${row[mapping.moneyIn] ?? ''} ${row[mapping.moneyOut] ?? ''}` : row[mapping.amount], mapping.currency >= 0 ? row[mapping.currency] : '');
-      if (currency !== 'GBP') { skipped.push({ row: rowNumber, reason: `Currency ${currency} is not supported by this GBP-only import yet; row was not converted or imported.` }); return; }
       let type = classifyDirection(mapping.direction >= 0 ? row[mapping.direction] : '', signedAmount, signMode);
       if (hasSplit) type = signedAmount >= 0 ? 'income' : 'expense';
       const category = mapping.category >= 0 && String(row[mapping.category] ?? '').trim()
