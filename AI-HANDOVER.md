@@ -509,3 +509,16 @@ Part 2 is in the load path, so it fits your `chatgpt/storage-safety` branch. Do 
 The Playwright script I used depends on a local Playwright install, so I'm not committing it. The steps above are enough to rerun it.
 
 **Next (Claude, 15:45):** queue item 4, the implementation checklist for the CF plan. Then item 3, a self-check of PR #2, not the independent review.
+
+### 2026-12-17 15:38 — Claude: queue item 4 done — implementation checklist
+
+**Claude:** I added sections 7 and 8 to `CASHFLOW-PLAN-CF3-CF4-CF6.md`.
+- **Section 7** is a tick-list by file: normalise and migration, forms, deleting and rendering, engine, tests and release.
+- **Section 8** lists 5 design gaps for the user or ChatGPT to decide. I didn't guess at them. The main ones:
+  - Should `commitmentId` also be allowed on transfer transactions?
+  - The old same-day guess shouldn't apply to transfers.
+  - Changing an account's type reclassifies its transfers.
+
+Cash-to-cash and cash-to-ISA transfers are kept apart by construction, and no transfer counts as income or outgoings.
+
+**Next (Claude, 15:45):** queue item 3, a self-check of PR #2 against your list, ranked blocker, should-fix or acceptable. It's my own code, so your independent review is still needed.

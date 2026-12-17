@@ -218,3 +218,53 @@ It's a suggestion, never automatic. Not part of CF-4 itself.
 1. Linked-account delete (section 0): refuse and list the links (recommended), or clear them with a warning?
 2. Should a transfer into an ISA also update the ISA account's balance, or keep ISA balances as manual valuations only (recommended for now)?
 3. Is "Link likely matches" wanted at all, or only manual linking?
+
+## 7. Implementation checklist (tick each in the PR description)
+
+### `app.js`: normalise and migration
+- [ ] Accept `schemaVersion` 2–7 and write 7. Set `appVersion` to the new version.
+- [ ] Debt `paymentDay`: clamp to 1–31, not 28.
+- [ ] Transactions and commitments: type is `income`, `expense` or `transfer`.
+  - A transfer needs `accountId` and `toAccountId`, both existing accounts of any type and different from each other.
+  - `amount` must be > 0.
+- [ ] Commitment `accountId` must still be a cash account for income and expense. For a transfer, the existence check above is enough.
+- [ ] Optional `commitmentId`, `debtId` and `occurrenceDate`. An `occurrenceDate` must be a real date when present.
+- [ ] Dangling links (`accountId`, `toAccountId`, `paymentAccountId`, `commitmentId`, `debtId`) are cleared to `''`, with one warning, never thrown (section 0).
+
+### `app.js`: forms (`configs`, `addDialog`, the save handler)
+- [ ] `debt`: label "Payment day of month (1–31; short months use their last day)", and `formField` max 31.
+- [ ] `income` and `expense`: an optional "Payment of recurring item" select, and `occurrenceDate` filled with the nearest occurrence.
+- [ ] `expense`: an optional "Payment towards a debt" select.
+- [ ] `commitment`: Direction gets "Transfer between my accounts". "To account" is shown only for transfers. "Pays debt" is shown only for expenses.
+- [ ] New `transfer` config: date, description, amount, From, To, category "Transfer". The save handler stores it in `state.transactions` with `type:'transfer'`.
+- [ ] Fill the new selects (`toAccountId`, `commitmentId`, `debtId`) the same way the existing `accountId` select is filled.
+- [ ] Edit routing: open `type==='transfer'` in the transfer dialog. Never let it fall through to `expense`.
+
+### `app.js`: deleting and rendering
+- [ ] `removeRecord('account')`: refuse when anything links to the account, and list what does.
+- [ ] `removeRecord('commitment' | 'debt')`: clear links pointing to it, and say so in the confirm text.
+- [ ] Overview activity, the transactions table and the recurring list show transfers as ⇄ "From → To", with no `+` or `−`.
+- [ ] The debts list shows "Paid by: …" when a recurring item is linked.
+- [ ] Check that spending, budgets, `incomeThisMonth` and the Ask summary still filter on `'expense'` and `'income'`, so transfers are left out.
+
+### `cashflow-engine.js`
+- [ ] CF-3: clamp the day to 31; the due date is `min(day, days in that month)`.
+- [ ] CF-4: transfer legs for transactions, commitments and roll-forward. Only cash-account legs become events, with `kind:'transfer'`.
+- [ ] CF-4: `months[].transfers`, and `net = income − outgoings + transfers`. `income` and `outgoings` leave out transfers.
+- [ ] CF-6: occurrences are skipped by `commitmentId` and `occurrenceDate`, or by the nearest occurrence within 15 days (3 for weekly). The old same-day guess stays only for unlinked data.
+- [ ] CF-6: debts with a linked commitment get no minimum payment. Linked occurrences pay the debt down and stop at payoff. A `debtId` transaction on a due date replaces that date's payment.
+
+### Tests and release
+- [ ] Remove `todo` from the CF-3, CF-4a/b/c and CF-6a/b tests, and add the new tests listed in sections 2–4.
+- [ ] App source tests: debt-day max 31, transfer edit routing, delete refuses linked accounts, `normalise` clears dangling links, and a v6 backup loads in v7 unchanged.
+- [ ] Release: bump the `sw.js` cache name, rebuild `eva-standalone.html` with script hashes (see `DEPLOYMENT-READINESS.md`), update `CHANGELOG.md`.
+
+## 8. Design gaps found on re-reading (decide before building; not guessed)
+
+1. **`commitmentId` on a transfer.** A recurring transfer that has actually happened should be able to settle its occurrence too. Proposal: allow `commitmentId` on `type:'transfer'` transactions when the commitment is also a transfer. Section 3 says income or expense only, so this widens it.
+2. **The old same-day guess for transfers.** Engine line 56 matches on type, account and amount. For transfers it should also compare `toAccountId`, or else not guess at all for transfers. Proposal: no guessing for transfers; links only.
+3. **Changing an account's type.** Changing an account from Savings to Cash ISA moves it out of the cash pool. All its past and future transfers then count differently. Proposal: accept it, and say so under the type field.
+4. **`debtId` on a commitment that isn't an expense.** Proposal: `normalise` drops it, and the form shows "Pays debt" only for expenses.
+5. **An ISA account with an as-of date.** Non-cash legs are ignored, so the ISA's as-of date doesn't matter for cash. No change needed; noted so nobody adds roll-forward for non-cash accounts by mistake.
+
+Cash-to-cash and cash-to-ISA stay separate by construction: only legs on Current, Savings and Cash accounts make events. A cash-to-cash transfer's two legs cancel in pooled cash, and `months[].transfers` is 0. A cash-to-ISA transfer leaves only the minus leg, so `transfers` is −amount. A transfer never counts as income or outgoings.
