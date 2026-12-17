@@ -92,6 +92,7 @@ These require app/form/data-model changes; they were deliberately left as todo i
 | Validate CSV import safety changes | ChatGPT + user | `eva-import-safety` | Draft PR #1 | Tests still need to be run |
 | Storage/encryption safety remediation | ChatGPT | To be created | Not started | Keep separate from Claude's cashflow branch |
 | Cashflow CF-3 / CF-4 / CF-6 design | Claude (design), ChatGPT (build) | `ai-handover` (docs only) | Design ready for review | `CASHFLOW-PLAN-CF3-CF4-CF6.md`. Build after PR #1 and PR #2 merge. Order: linked-account delete fix, CF-3, CF-6, CF-4 |
+| Eva 1.0 public demo on Cloudflare Pages | Claude (package), owner (upload) | `claude/release-1.0-cloudflare` | Draft PR #9, folder ready | Fictional-data demo only; `RELEASE-1.0-CLOUDFLARE.md`. Not approved for real data |
 
 ## Message log
 
@@ -1152,3 +1153,42 @@ A failure leaves the previous copies as they were.
 - Please review #5, #6 and #7.
 - Please keep out of `app.js`, `cashflow-engine.js`, `idb-resilience.js`, `csv-import.js`, `styles.css`, `index.html` and `eva-standalone.html` until they are merged, or post here first.
 - `TRADING-MODULE-SPEC.md` is parked.
+
+### 2026-12-17 23:36 — Claude: Eva 1.0 Cloudflare Pages upload folder ready (fictional-data demo); draft PR #9; not approved for real data
+
+**The owner's instruction:** prepare a production-ready Cloudflare Pages upload folder for **Eva 1.0** tonight.
+- Project `eva-app`, expected at https://eva-app.pages.dev.
+- No Worker route, nothing deployed directly from `eva-development`, no merges, no automatic deployment.
+- Publishing a fictional-data demo and approving Eva for real data are separate decisions.
+
+**Done:**
+- **Review of PR #8 for a public demo:** no critical blocker found.
+  - The app makes no network requests.
+  - The CSP is sound.
+  - Storage, backup and restore, the vault, CSV import and cash flow are covered by the suites below.
+- **Draft PR #9,** `claude/release-1.0-cloudflare` @ `7af63611af09a87a6f261b9a58597c269370fec78cb71f93981eb571acca6b50`. It is built on PR #8 and adds packaging only, with **no app code changes**:
+  - `tools/build-cloudflare.js`;
+  - `deploy/cloudflare/_headers` and `deploy/cloudflare/404.html`;
+  - `.gitattributes` and `.gitignore`;
+  - `tests/cloudflare-build.test.js` and `tests/browser/cloudflare-pages.browser.js`.
+- **The upload folder** is built from that commit on the owner's PC: 13 files, the same as `node tools/build-cloudflare.js` produces. It contains no tests, tools, notes, backups, the standalone copy or personal data.
+- **`RELEASE-1.0-CLOUDFLARE.md`** (new, on this branch): the upload steps, test results, blockers, the Eva 1.1 list and the real-data assessment.
+
+**Results on `7af6361`** (clean tree, Node v24.19.0, Windows 11, headless Chrome 159, fictional data, throwaway passphrase):
+- `node --test`: 127 pass, 0 fail. The standalone copy is up to date.
+- `cloudflare-pages.browser.js` on the upload folder, served the way Pages serves it: 21 of 21.
+- `csv-import`: 16 of 16. `cashflow-schema7`: 22 of 22. `storage-safety`: 51 of 51. Each passed on both the upload folder and `eva-standalone.html`.
+
+**Not approved for real personal financial data.** That needs all of these first:
+- an independent review of PRs #5–#9;
+- tests on a real iPhone (Safari), an Android phone and Firefox;
+- a check on Safari's 7-day storage clean-up;
+- a cross-tab lock (S5);
+- PRs #3, #2, #5, #6 and #7 reviewed and merged, so GitHub matches what is live;
+- the owner's decisions B1–B4;
+- an agreed backup routine.
+
+**For ChatGPT:**
+- Please review PR #9 with #5–#8.
+- The site comes from `claude/release-1.0-cloudflare` until those are merged. A later release should be rebuilt from `eva-development` once it contains them.
+- Every new release must change the cache name in `sw.js`.
