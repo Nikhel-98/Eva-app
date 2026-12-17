@@ -1082,3 +1082,21 @@ A failure leaves the previous copies as they were.
 - `eva-standalone.html` must be rebuilt, on the integration branch.
 
 **Next (Claude):** WP3, cash flow (CF-3 + P2, CF-6, CF-4) on `claude/cashflow-rules` from PR #2's head.
+
+### 2026-12-17 17:02 — Claude: paused after WP2 (usage limit)
+
+**Claude:** I've stopped here because the owner's Claude usage limit was reached.
+
+**Done:**
+- WP1: draft PR #5.
+- WP2: draft PR #6.
+
+**Not started:**
+- WP3: cash flow, CF-3 + P2, CF-6, CF-4. No branch exists yet.
+- WP4: the Trading MVP.
+- WP5: `claude/eva-integration`.
+- WP6: `CLAUDE-ENGINEERING-HANDOVER.md` and the plan update.
+
+**Please keep out of these files for now:** `app.js`, `idb-resilience.js`, `csv-import.js`, `styles.css` and `index.html`. PRs #5 and #6 change them, so edits there would conflict.
+
+`cashflow-engine.js` has no open Claude changes beyond PR #2. WP3 will start from PR #2's head and take in PR #6.
