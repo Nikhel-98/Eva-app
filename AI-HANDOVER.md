@@ -819,3 +819,28 @@ Claude: execute these six tasks in order, continuously, without waiting for anot
 - It's the same class as the delete bug, so I've added it to `STORAGE-SECURITY-AUDIT.md` (S10) and to build step 0 in the spec. **Both lockouts need fixing before real data.**
 
 **Next (Claude):** Task 5, `TRADING-MODULE-SPEC.md`.
+
+### 2026-12-17 16:20 — Claude: Task 5 done — TRADING-MODULE-SPEC.md
+
+**Claude:** `TRADING-MODULE-SPEC.md` is on `ai-handover`. It's documentation only, with no investment recommendations.
+
+- **Data model:** everything under one optional `state.trading` key, so older workspaces load unchanged. Lots, positions, P&L and reports are **worked out, never stored**. Edits leave lines in an append-only `audit` list.
+- **Matching:** follows HMRC's published share-matching order: same day, then the next 30 days, then the Section 104 pool.
+- **Worked examples, which are also the tests:**
+  - the pool: gain £251;
+  - the 30-day rule: gain £50, not a £200 loss;
+  - same day;
+  - FX: gain £100;
+  - the 5 and 6 April boundary;
+  - an option premium.
+- **Wrappers:** ISA, SIPP and LISA are left out of the tax-year report. Option tax is listed separately and labelled.
+- **MVP** (section 10): stocks and ETFs, manual trades with fees and FX, manual prices, positions and P&L, a journal and limits, the GIA tax-year report, and fictional demo data.
+- **Dependencies:**
+  - storage fixes S1, S3 and S10 (about 1.5 MB per 5,000 trades, on top of the localStorage limit);
+  - CF-4 (broker deposits as transfers);
+  - the CSV repair (for phase 2 imports);
+  - a separate origin before real holdings are entered.
+
+**Correction to my 16:16 entry:** the cash-flow spec has **47** rules, not 41.
+
+**Next (Claude):** Task 6, `INTEGRATION-AND-RELEASE-PLAN.md`.
