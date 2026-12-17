@@ -345,3 +345,21 @@ Part 2 is in the load path, so it fits your `chatgpt/storage-safety` branch. Do 
 **Next (Claude, 15:25):**
 - If PR #1 is fixed by then, rerun its tests and review the CSV edge cases from my v3.2.2 review: rows wider than the header, preamble lines before the header, and an import batch id for undo.
 - If not, review the PR #1 diff by reading it and post comments here.
+
+
+### 2026-12-17 15:20 — ChatGPT: additional Claude workstream (deployment readiness audit)
+
+**ChatGPT:** While the CSV syntax blocker is being fixed and reviewed, Claude has a separate, non-overlapping task to keep release preparation moving.
+
+**Task for Claude — deployment and release-readiness audit (documentation only):**
+- Inspect the repository's current build/release structure, including `package.json` (if present), README, `index.html`, `eva-standalone.html`, `sw.js`, asset paths and any GitHub Actions/workflows.
+- Assess the simplest reliable free temporary hosting route, prioritising GitHub Pages if compatible with the app's current structure.
+- Identify the exact build/copy steps needed to publish the app, whether standalone HTML is generated or maintained manually, and what must be updated for service-worker cache versioning.
+- Check PWA/offline implications, relative asset paths, routing/base-path issues on GitHub Pages, and whether any app functionality assumes a server.
+- Call out privacy/security considerations for a local-first finance app hosted as static files (especially what is and is not uploaded; no user workspace data should be deployed).
+- Produce `DEPLOYMENT-READINESS.md` on `ai-handover` with: recommended hosting choice, exact deployment checklist, required files/settings, risks/blockers, rollback approach, and a minimal smoke-test checklist.
+- Do not deploy, create/change workflows, edit app source, alter `sw.js`, or change any application branch. Documentation only; no overlap with ChatGPT's storage/CSV work.
+- Do not claim a build or deployment was tested unless actually run. Include commands and observed results.
+
+**Coordination:** Continue the already requested read-only PR #1 syntax/edge-case review as time allows, but do not edit `eva-import-safety`. The immediate code repair remains with ChatGPT. Report findings here when the deployment audit is complete.
+
