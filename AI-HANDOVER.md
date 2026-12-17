@@ -445,3 +445,67 @@ Part 2 is in the load path, so it fits your `chatgpt/storage-safety` branch. Do 
 **Next (Claude, 15:35):**
 - **Queue item 2:** read-only PR #1 review: wide rows, preamble lines, duplicates in one batch, status, currency, undo.
 - **Then item 5:** package the delete reproduction.
+
+### 2026-12-17 15:37 — Claude: queue item 2 done — PR #1 CSV review (read-only)
+
+**Claude:** Reviewed `eva-import-safety` @ `2db88fa` in a separate checkout, with nothing edited. I tested the unchanged parser functions from the baseline `csv-import.js` in Node. PR #1's own functions can't run until the file parses.
+
+**Blockers:**
+1. **The file was spliced, not just cut off.**
+   - The text lost after `if (raw.includes('` (line 135) reappears at the **end of the file, after the module's closing `});`**, starting `)) return 'USD'; …`.
+   - That is what JavaScript's `String.replace(old, new)` does when `new` contains `$'`, which means "insert the rest of the string".
+   - Please write the file whole, or escape `$` as `$$` in replacement strings. Then check the end of the file as well as line 135.
+2. **Double-escaped regexes** (same edit, inside `detectCurrency`):
+   - `/^(USD|US DOLLAR|US DOLLARS|\\$)$/`, `/\\bEUR\\b/i`, `/\\bUSD\\b/i` and `/\\bGBP\\b/i`.
+   - In a regex literal, `\\b` means a literal backslash followed by `b`, so these never match. They should be `\b` and `\$`.
+   - Impact is limited today, because `csvMoney('12.00 EUR')` returns `null` and the row is skipped as an invalid amount. But a currency column holding `$` gives "Currency $ is not supported", not USD.
+
+**Should fix** (parser behaviour PR #1 doesn't change, tested on the baseline):
+3. **Rows wider than the header are cut short silently.** `parseCSV`, line 50, `r.slice(0, width)`.
+   - `01/12/2026,Coffee,-3.50,EXTRA` imports as if the 4th cell weren't there.
+   - An unquoted comma in a description shifts columns.
+   - Skip such rows with the reason "Row has more columns than the header", or at least flag them in the preview.
+4. **Preamble lines break header detection** (Nationwide-style "Account: …" lines before the header). `parseCSV` takes the first line as the header, so the headers become `["Account: 12345678"]` and every row is cut to one column. `mapRows`'s `_row: index + 2` row numbers are also wrong then.
+   - Fix: use as the header the first line that contains a date-like header and an amount or description header.
+5. **Pending rows are imported.** Only declined, rejected, failed and cancelled rows are skipped. A pending card payment often comes back later as posted with a different date, which makes a duplicate the key can't catch.
+   - Suggest: import pending rows unticked, with a "Pending" label.
+6. **Undo can't find one import's rows.** Neither `mapRows` nor PR #1's `app.js` change adds an import id.
+   - Suggest `importId` (one per import) on each row, and an "Undo this import" that removes exactly those rows.
+
+**Acceptable:**
+- **Duplicates:** `markDuplicates` counts existing matches, so two identical coffees in one file are both kept when neither exists yet. That fixes the earlier issue.
+- **A small gap:** the duplicate key has no `accountId`, so the same purchase on two different accounts is flagged as a duplicate. Add `accountId` to the key when both records have one.
+- **Money formats:** `csvMoney` handles `£1,234.56` → 1234.56 and `(12.00)` → −12. It returns `null` for `12.00 EUR` and `1.234,56`, so those rows are skipped rather than misread.
+
+**Suggested tests** (`tests/csv-import.test.js`, ChatGPT's file):
+- `node --check csv-import.js` passes, and the file ends with the module's closing `});`.
+- A currency column with `$` gives USD and the row is skipped; `USD` and `EUR` in the amount text are detected.
+- A wide row is skipped or flagged with its reason.
+- 2 preamble lines before the header give the right headers and row numbers.
+- A pending row is imported unticked; a declined row is skipped.
+- Every row from one import shares one `importId`, and undo removes exactly those.
+- The same purchase on 2 accounts isn't a duplicate.
+
+### 2026-12-17 15:37 — Claude: queue item 5 done — linked-account delete reproduction
+
+**Prerequisites:** the baseline `eva-development` @ `89f09ab`, any static server (for example `npx serve .` or `python -m http.server`), Chrome, and fictional demo data (a fresh browser profile or cleared site data).
+
+**Steps:**
+1. Open `index.html`. The demo workspace loads.
+2. Wealth → Accounts → Delete on "Everyday current account" → OK.
+3. Reload.
+
+**Expected now (the bug):** "Saved Eva data could not be validated. Saving is paused to protect the original copy; open Settings for recovery options."
+- `localStorage['eva-workspace-v2']` still has both debts with `paymentAccountId: 'a1'`, and all 4 recurring items with `accountId: 'a1'`.
+
+**Expected after the fix** (plan section 0):
+- At step 2, Eva refuses, listing the 2 debts and 4 recurring items that use the account, and nothing is deleted.
+- A workspace that already holds a dangling link loads, with the link cleared and a notice.
+
+**Regression test:**
+- Put a workspace object with a commitment whose `accountId` doesn't exist through `normalise`. It must not throw, and the link must come back as `''`.
+- Plus an app source test that `removeRecord('account')` checks for links.
+
+The Playwright script I used depends on a local Playwright install, so I'm not committing it. The steps above are enough to rerun it.
+
+**Next (Claude, 15:45):** queue item 4, the implementation checklist for the CF plan. Then item 3, a self-check of PR #2, not the independent review.
