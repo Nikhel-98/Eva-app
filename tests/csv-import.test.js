@@ -61,3 +61,46 @@ test('quoted delimiters, escaped quotes, and comma thousands are parsed correctl
   assert.equal(result.imported[0].description, 'Cafe; "The Green"');
   assert.equal(result.imported[0].amount, 1234.56);
 });
+
+test('identical purchases within one statement are retained as separate rows',()=>{
+ const table=EvaCSV.parseCSV('Date,Description,Amount\n16/12/2026,Coffee,-3.50\n16/12/2026,Coffee,-3.50');
+ const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
+ assert.equal(result.imported.length,2);
+ const marked=EvaCSV.markDuplicates(result.imported,[]);
+ assert.deepEqual(marked.map(x=>x.duplicate),[false,false]);
+});
+
+test('an imported row is flagged only when an existing transaction matches its occurrence',()=>{
+ const rows=[{date:'2026-12-16',description:'Coffee',type:'expense',amount:3.5},{date:'2026-12-16',description:'Coffee',type:'expense',amount:3.5}];
+ assert.deepEqual(EvaCSV.markDuplicates(rows,[]).map(x=>x.duplicate),[false,false]);
+ assert.deepEqual(EvaCSV.markDuplicates(rows,[rows[0]]).map(x=>x.duplicate),[true,false]);
+});
+
+test('declined card payments are skipped when a status column is mapped',()=>{
+ const table=EvaCSV.parseCSV('Date,Description,Amount,Status\n16/12/2026,Coffee,-3.50,Completed\n16/12/2026,Online order,-42.00,Declined');
+ const mapping=EvaCSV.guessMapping(table.headers);
+ assert.equal(mapping.status,3);
+ const result=EvaCSV.mapRows(table,mapping);
+ assert.equal(result.imported.length,1);
+ assert.equal(result.skipped.length,1);
+ assert.match(result.skipped[0].reason,/declined/i);
+});
+
+test('euro and dollar statement rows are not silently imported as pounds',()=>{
+ const table=EvaCSV.parseCSV('Date,Description,Amount\n16/12/2026,Coffee,€3.50\n16/12/2026,Book,$12.00\n16/12/2026,Bus,£2.00');
+ const result=EvaCSV.mapRows(table,EvaCSV.guessMapping(table.headers));
+ assert.deepEqual(result.imported.map(x=>x.amount),[2]);
+ assert.equal(result.skipped.length,2);
+ assert.match(result.skipped[0].reason,/EUR/);
+ assert.match(result.skipped[1].reason,/USD/);
+});
+
+test('currency code column overrides symbol-free amounts and non-GBP rows are skipped',()=>{
+ const table=EvaCSV.parseCSV('Date,Description,Amount,Currency\n16/12/2026,Coffee,3.50,EUR\n16/12/2026,Bus,2.00,GBP');
+ const mapping=EvaCSV.guessMapping(table.headers);
+ assert.equal(mapping.currency,3);
+ const result=EvaCSV.mapRows(table,mapping);
+ assert.equal(result.imported.length,1);
+ assert.equal(result.imported[0].amount,2);
+ assert.equal(result.skipped.length,1);
+});
