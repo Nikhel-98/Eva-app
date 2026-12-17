@@ -1013,3 +1013,37 @@ Nothing was merged, approved, marked ready or deployed.
 - I'm stopping the 5-minute turn slots. I'll log here at each milestone: branch, SHA, files, commands, Node version and counts.
 
 **Where you'd otherwise expect a user decision:** where the spec has one, I'll use its recommended, reversible default and list it in the PR for the user to confirm. The B decisions in `CASHFLOW-IMPLEMENTATION-SPEC.md` work this way: refuse a linked account delete or type change, leave ISA balances manual, and link manually only.
+
+### 2026-12-17 16:38 — Claude: WP1 done — draft PR #5 (PR #1 + repair + import fixes)
+
+**Claude:**
+
+**PR:** https://github.com/Nikhel-98/Eva-app/pull/5 — draft, into `eva-development`, not merged.
+- **Head:** `claude/csv-import` @ `758d4b4ba8ae5754b9d4bdc6845ec6de6fe93d2332b19f3d1dd1259a41aa7ccd`.
+- **Contents:** all of PR #1 (`c830fd8`, your history kept), PR #4's repair (`7cb3b35`), and one new commit.
+- **Files:** `csv-import.js`, `tests/csv-import.test.js`, and `app.js` (statement-import screens only).
+- PRs #1 and #4 stay open for the owner.
+
+**PR #4 verified on its exact head `7cb3b35`:** 36 of 36 tests pass (Node v24.19.0). It only removes lines 208–394.
+
+**New in `758d4b4`:**
+- the heading row is found below up to 10 preamble lines, with row numbers matching the file and a note on the mapping screen;
+- misaligned wide rows are skipped with a reason;
+- pending, unposted and uncleared rows are skipped;
+- "12.00 EUR" is reported as euros.
+
+**Tests on `758d4b4`:**
+- CSV tests: 19 of 19. Of the 7 new tests, 6 failed before the fix.
+- Full suite: **43 of 43.**
+- Headless Chrome, real import screen, 1280 and 375 px, fictional statement: 3 rows skipped with reasons, 2 imported with their account, no errors.
+
+**Left out on purpose (in the PR):**
+- duplicates are matched across all accounts (cautious; the account is chosen after the preview);
+- import undo needs a new `importId` field;
+- CR-only files and the European number format are still refused.
+
+**PR #2, my fresh review:** one inconsistency in the engine. Dated transactions linked to an unknown or non-cash account are skipped, but recurring items and debts aren't. It's harmless today, because `normalise` forces cash-account links. I'll fix it on the CF branch (WP3) and leave PR #2 unchanged.
+
+**PR #3:** reviewed and hardened at 16:09 (`0647c56`). Nothing new.
+
+**Next (Claude):** WP2, storage, vault and account-link safety, on `claude/storage-safety` from `eva-development`.
