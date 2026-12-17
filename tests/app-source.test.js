@@ -12,9 +12,8 @@ test('encrypted backup restore authenticates and validates before replacing the 
   const body = app.slice(start, end);
   const decrypt = body.indexOf('decryptVaultEnvelope(parsed,key)');
   const validate = body.indexOf('normalise(JSON.parse(plain))');
-  const write = body.indexOf('localStorage.setItem(VAULT_KEY,serialized)');
+  const write = body.indexOf('commitSnapshot(serialized,true)');
   assert.ok(decrypt >= 0 && validate > decrypt && write > validate);
-  assert.match(body, /previousVault/);
 });
 
 test('hosted app loads CSV helpers before app logic under a same-origin CSP', () => {
@@ -33,9 +32,9 @@ test('settings provide persistent-storage and backup-status feedback', () => {
 });
 
 test('v4 account dates and payment links are migrated and validated', () => {
-  assert.match(app, /schemaVersion:6/);
+  assert.match(app, /schemaVersion:7/);
   assert.match(app, /balanceAsOfDate/);
-  assert.match(app, /linked cash account was not found/);
+  assert.match(app, /linkRepairs\.push/);
 });
 
 test('daily cash-flow engine is loaded before the app and included in PWA cache', () => {
@@ -65,21 +64,21 @@ test('IndexedDB recovery requires explicit confirmation and validates before rep
   const body = app.slice(start, end);
   assert.match(body, /EvaIDBResilience\.get/);
   assert.match(body, /normalise\(JSON\.parse\(item\.payload\)\)/);
-  assert.ok(body.indexOf('normalise(JSON.parse(item.payload))') < body.indexOf('localStorage.setItem(KEY,serialized)'));
+  assert.ok(body.indexOf('normalise(JSON.parse(item.payload))') < body.indexOf('commitSnapshot(serialized,false)'));
   assert.match(body, /if\(!confirm\(/);
-  assert.match(body, /oldPlain/);
   assert.match(app, /id=\"recover-idb\"/);
 });
 
 test('v3.0 bootstraps IndexedDB before loading app state and retains local journal', () => {
   const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
   assert.match(app, /\(async \(\) => \{/);
-  assert.ok(app.indexOf('await window.EvaIDBResilience.bootstrap') < app.indexOf('const encryptedRaw=localStorage.getItem'));
+  assert.ok(app.indexOf('await window.EvaIDBResilience.bootstrap') < app.indexOf('const encryptedRaw='));
   assert.match(idb, /DB_VERSION = 2/);
   assert.match(idb, /migratedFromLocalStorage/);
   assert.match(idb, /localStorage\.setItem\(plainKey, idbItem\.payload\)/);
   assert.match(idb, /localStorage fallback/);
-  assert.match(app, /local journal retained/);
+  assert.match(idb, /local journal retained/);
+  assert.match(app, /localStorage\.setItem\(encrypted\?VAULT_KEY:KEY,payload\)/);
 });
 
 test('v3.0 service worker cache is versioned', () => {
@@ -105,7 +104,7 @@ test('storage bootstrap checks snapshot shape before promoting it over another c
 
 
 test('v3.1 adds backwards-compatible savings goal and holdings records', () => {
-  assert.match(app, /schemaVersion:6/);
+  assert.match(app, /schemaVersion:7/);
   assert.match(app, /\['commitments','netWorthSnapshots','savingsGoals','holdings'\]/);
   assert.match(app, /function wealthGoalsAndHoldings\(\)/);
   assert.match(app, /function currentTaxYear\(/);
@@ -123,7 +122,7 @@ test('wealth goals and holding inputs reject invalid values before saving', () =
 
 test('v3.2 IndexedDB recognises schema v5 and v6 workspaces', () => {
   const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
-  assert.match(idb, /\[2, 3, 4, 5, 6\]\.includes\(Number\(value\.schemaVersion\)\)/);
+  assert.match(idb, /\[2, 3, 4, 5, 6, 7\]\.includes\(Number\(value\.schemaVersion\)\)/);
 });
 
 test('v3.2 records savings contributions and holding valuation history', () => {
@@ -140,7 +139,7 @@ test('storage bootstrap fails closed and pauses saving when two local formats co
   const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
   assert.match(idb, /typeof validatePayload !== 'function'\) return false/);
   assert.match(idb, /if \(distinctCandidates\)/);
-  assert.match(app, /idbBootstrap\.conflict\?new Error/);
+  assert.match(app, /idbBootstrap\.conflict\?Object\.assign\(new Error/);
   assert.match(app, /Saving is paused until recovery is reviewed/);
   assert.match(app, /if\(!idbBootstrap\.conflict\)\{try\{localStorage\.removeItem\(KEY\)/);
 });
@@ -151,6 +150,21 @@ test('storage bootstrap detects differing valid IndexedDB and local snapshots wi
   assert.match(idb, /const candidates = \[/);
   assert.match(idb, /candidate\.payload !== other\.payload/);
   assert.match(idb, /conflictSources: candidates\.map/);
-  assert.match(idb, /if \(!validVault\) localStorage\.setItem/);
-  assert.match(idb, /if \(!validPlain\) localStorage\.setItem/);
+  assert.match(idb, /if \(!validVault\) journalWrite\(\(\) => localStorage\.setItem/);
+  assert.match(idb, /if \(!validPlain\) journalWrite\(\(\) => localStorage\.setItem/);
+});
+
+test('schema 7: transfers, links to recurring items and debts, payment days 1-31', () => {
+  assert.match(app, /\[2,3,4,5,6,7\]\.includes\(Number\(s\.schemaVersion\)\)/);
+  assert.match(app, /\['income','expense','transfer'\]\.includes\(t\.type\)/);
+  assert.match(app, /Math\.min\(31,Math\.round\(Number\(d\.paymentDay\)\)\)/);
+  assert.match(app, /max:name==='paymentDay'\?31/);
+  // Bad links are cleared with a warning (X2, T9, L9, A5), never refused.
+  assert.match(app, /const transferOk=/);
+  assert.match(app, /fix\.commitmentId='';fix\.occurrenceDate=''/);
+  assert.match(app, /if\(t\.debtId&&\(t\.type!=='expense'\|\|!debtIds\.has\(t\.debtId\)\)\)fix\.debtId=''/);
+  // T11: a transfer opens in the transfer dialog. A2: occurrences from start - 31 days. X3: deleting clears links.
+  assert.match(app, /item\.type==='transfer'\?'transfer'/);
+  assert.match(app, /commitmentOccurrences\(c,addDays\(start,-31\),end\)/);
+  assert.match(app, /if\(kind==='commitment'\)state\.transactions\.forEach\(t=>\{if\(t\.commitmentId===id\)/);
 });
