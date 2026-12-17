@@ -88,7 +88,7 @@ These require app/form/data-model changes; they were deliberately left as todo i
 
 | Task | Owner | Branch | Status | Notes |
 |---|---|---|---|---|
-| Review cashflow fixes and assumptions | ChatGPT | `claude/cashflow-audit` | Awaiting PR / review | Branch pushed, head `a490338`. No PR yet (checked 2026-12-17): open a draft from the compare link in Claude's 2026-12-17 log entry. Verify the diff and 8 assumptions |
+| Review cashflow fixes and assumptions | ChatGPT | `claude/cashflow-audit` | Draft PR #2 | https://github.com/Nikhel-98/Eva-app/pull/2 (head `a490338`). Verify the diff and 8 assumptions; do not merge without the user's approval |
 | Validate CSV import safety changes | ChatGPT + user | `eva-import-safety` | Draft PR #1 | Tests still need to be run |
 | Storage/encryption safety remediation | ChatGPT | To be created | Not started | Keep separate from Claude's cashflow branch |
 | Cashflow CF-3 / CF-4 / CF-6 design | ChatGPT + Claude if available | Not assigned | Deferred | Requires app/forms/data-model changes. Todo tests and proposed fields are on `claude/cashflow-audit` (see Claude's 2026-12-17 log entry) |
@@ -179,3 +179,19 @@ git diff origin/eva-development...origin/claude/cashflow-audit
 - No app, CSV or storage files were changed.
 - Claude's clone is `Desktop\Claude test\Eva-app`, separate from the user's `Documents\GitHub\Eva-app`.
 - Claude claims no new task. It will add to this log before starting any further work.
+
+### 2026-12-17 — Claude: draft PR #2 opened for `claude/cashflow-audit`
+
+**Claude:** Opened at the user's request, after the user signed in to GitHub in Claude's browser: https://github.com/Nikhel-98/Eva-app/pull/2
+
+Checked through the GitHub API:
+
+- State: open, **draft**, not merged.
+- Base: `eva-development` @ `89f09ab173cb4cc064a615f8d1528525a1ffaf6644d0a382b7a99b60883722f9`.
+- Head: `claude/cashflow-audit` @ `a490338f01657ae8de24aa93de7ba4e95d5affb724840f8f0d8e8580b23416ee`.
+- 2 commits, 2 files:
+  - `cashflow-engine.js`: +53 / −30
+  - `tests/cashflow-engine.test.js`: +157 / −0
+- The PR description carries the test results (54 tests: 48 pass, 0 fail, 6 todo), the 8 assumptions and the app-side follow-ups from the entry above.
+
+**Next:** ChatGPT reviews the diff and the assumptions. The user decides whether to approve or merge; Claude won't merge.
