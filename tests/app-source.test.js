@@ -43,7 +43,7 @@ test('daily cash-flow engine is loaded before the app and included in PWA cache'
   assert.ok(sw.includes("'./cashflow-engine.js'"));
   assert.ok(sw.includes("'./idb-resilience.js'"));
   assert.ok(index.indexOf('idb-resilience.js') < index.indexOf('app.js'));
-  assert.ok(sw.includes('eva-shell-v3-2-2'));
+  assert.ok(sw.includes('eva-shell-v3-2-2-schema7'));
 });
 
 test('standalone build embeds current CSV, cash-flow and application scripts', () => {
@@ -83,7 +83,7 @@ test('v3.0 bootstraps IndexedDB before loading app state and retains local journ
 
 test('v3.0 service worker cache is versioned', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /eva-shell-v3-2-2/);
+  assert.match(sw, /eva-shell-v3-2-2-schema7/);
 });
 
 test('storage bootstrap checks snapshot shape before promoting it over another copy', () => {
@@ -157,6 +157,7 @@ test('storage bootstrap detects differing valid IndexedDB and local snapshots wi
 test('restoring a plain backup saves it before the app switches to it (PR #6 review)', () => {
   // If the save fails, the vault, the stores and the screen must stay as they were.
   assert.match(app, /try\{await commitSnapshot\(JSON\.stringify\(incoming\),false\);\}catch\(err\)\{throw new Error\('Browser storage could not complete the restore\. Your previous data has been kept\.'\);\}\}state=incoming;vaultEnabled=false;/);
+});
 
 test('schema 7: transfers, links to recurring items and debts, payment days 1-31', () => {
   assert.match(app, /\[2,3,4,5,6,7\]\.includes\(Number\(s\.schemaVersion\)\)/);
