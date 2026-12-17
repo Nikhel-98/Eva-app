@@ -314,9 +314,7 @@ function beginStatementImport(file){
 }
 function showStatementPreview(result,mapping,signMode='signed'){
  const previews=result.imported.map(t=>({...t,id:uid(),accountId:''}));
- const existingCounts=new Map();
- state.transactions.forEach(t=>{const key=`${t.date}|${String(t.description).trim().toLowerCase()}|${t.type}|${num(t.amount).toFixed(2)}`;existingCounts.set(key,(existingCounts.get(key)||0)+1);});
- previews.forEach(t=>{const key=`${t.date}|${t.description.trim().toLowerCase()}|${t.type}|${t.amount.toFixed(2)}`;const remaining=existingCounts.get(key)||0;t.duplicate=remaining>0;if(remaining>0)existingCounts.set(key,remaining-1);});
+ const marked=EvaCSV.markDuplicates(previews,state.transactions);previews.forEach((t,i)=>{t.duplicate=marked[i].duplicate;});
  const accounts=state.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${esc(a.type)}</option>`).join('');
  const skippedList=result.skipped.slice(0,12).map(x=>`<li>Row ${x.row}: ${esc(x.reason)}</li>`).join('');
  $('#import-modal-body').innerHTML=`<p class="muted-small"><strong>${previews.length} valid rows</strong> ready for review · <strong>${result.skipped.length} skipped</strong> with reasons shown below. Possible duplicates are unticked by default. Nothing is added until you confirm.</p>
