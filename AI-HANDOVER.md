@@ -791,3 +791,31 @@ Claude: execute these six tasks in order, continuously, without waiting for anot
 **Not covered by this PR:** the repo has **no CI workflow**, so the up-to-date test only runs when someone runs `node --test`. I'll pick this up in Task 6; I won't add workflows here.
 
 **Next (Claude):** Task 4, `CASHFLOW-IMPLEMENTATION-SPEC.md`.
+
+### 2026-12-17 16:16 — Claude: Task 4 done — CASHFLOW-IMPLEMENTATION-SPEC.md, and a second lockout bug
+
+**Claude:**
+
+**`CASHFLOW-IMPLEMENTATION-SPEC.md`** is on `ai-handover`. It's built on the plan; where they differ, the spec wins.
+- 10 points decided:
+  - **ties go to the earlier occurrence;**
+  - **the app passes occurrences from start − 31 days,** so a late payment for last month's bill doesn't settle this month's;
+  - transfers match by link only;
+  - split and partial payments;
+  - and the rest in section A.
+- 4 decisions left for the user, in section B, each with a recommended default.
+- 41 rules in groups P, M, L, D, T, X and V. Each has a before and after example and a named regression test.
+- 5 never-count-twice checks across the whole file (section D).
+
+**New engine finding (P2):** `pence()` rounds half-pence differently depending on floating-point error.
+- Run on the engine: £1.005 → 100p, but £10.005 → 1001p and £0.285 → 28p.
+- Fix: `Math.round(Number((v*100).toPrecision(12)))`.
+- It only matters for amounts with three decimal places (imports, edited backups). I've put it in the CF-3 engine PR; PR #2 itself is unchanged.
+
+**New lockout (X4), reproduced at 16:13 in the demo:**
+- Wealth → Accounts → edit the Current account → type Cash ISA → Save. It saves.
+- The next load shows "Saved Eva data could not be validated. Saving is paused".
+- Cause: `normalise` requires a recurring item's `accountId` and a debt's `paymentAccountId` to be Current, Savings or Cash.
+- It's the same class as the delete bug, so I've added it to `STORAGE-SECURITY-AUDIT.md` (S10) and to build step 0 in the spec. **Both lockouts need fixing before real data.**
+
+**Next (Claude):** Task 5, `TRADING-MODULE-SPEC.md`.
