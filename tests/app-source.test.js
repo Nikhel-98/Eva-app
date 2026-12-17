@@ -1,0 +1,127 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+test('encrypted backup restore authenticates and validates before replacing the stored vault', () => {
+  const start = app.indexOf('function beginEncryptedBackupRestore(parsed)');
+  const end = app.indexOf('function restoreBackup(file)', start);
+  assert.ok(start >= 0 && end > start);
+  const body = app.slice(start, end);
+  const decrypt = body.indexOf('decryptVaultEnvelope(parsed,key)');
+  const validate = body.indexOf('normalise(JSON.parse(plain))');
+  const write = body.indexOf('localStorage.setItem(VAULT_KEY,serialized)');
+  assert.ok(decrypt >= 0 && validate > decrypt && write > validate);
+  assert.match(body, /previousVault/);
+});
+
+test('hosted app loads CSV helpers before app logic under a same-origin CSP', () => {
+  assert.ok(index.includes('Content-Security-Policy'));
+  assert.ok(index.indexOf('csv-import.js') < index.indexOf('cashflow-engine.js'));
+  assert.ok(index.indexOf('cashflow-engine.js') < index.indexOf('app.js'));
+  assert.ok(index.includes('register-sw.js'));
+  assert.ok(!index.includes('data-page="fitness"'));
+  assert.ok(!index.includes('data-page="travel"'));
+});
+
+test('settings provide persistent-storage and backup-status feedback', () => {
+  assert.match(app, /navigator\.storage\?\.persist/);
+  assert.match(app, /lastBackupLabel\(\)/);
+  assert.match(app, /BACKUP_REMINDER_KEY/);
+});
+
+test('v4 account dates and payment links are migrated and validated', () => {
+  assert.match(app, /schemaVersion:6/);
+  assert.match(app, /balanceAsOfDate/);
+  assert.match(app, /linked cash account was not found/);
+});
+
+test('daily cash-flow engine is loaded before the app and included in PWA cache', () => {
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+  assert.ok(index.indexOf('cashflow-engine.js') < index.indexOf('app.js'));
+  assert.ok(sw.includes("'./cashflow-engine.js'"));
+  assert.ok(sw.includes("'./idb-resilience.js'"));
+  assert.ok(index.indexOf('idb-resilience.js') < index.indexOf('app.js'));
+  assert.ok(sw.includes('eva-shell-v3-2-0'));
+});
+
+test('standalone build embeds current CSV, cash-flow and application scripts', () => {
+  const standalone = fs.readFileSync(path.join(__dirname, '..', 'eva-standalone.html'), 'utf8');
+  const engine = fs.readFileSync(path.join(__dirname, '..', 'cashflow-engine.js'), 'utf8');
+  assert.ok(standalone.includes('computeDailyCashflow'));
+  assert.ok(standalone.includes('balanceAsOfDate'));
+  assert.ok(!standalone.includes('src="app.js"'));
+  assert.ok(!standalone.includes('src="cashflow-engine.js"'));
+  assert.ok(standalone.includes('EvaIDBResilience'));
+  assert.ok(engine.includes('root.EvaCashflow'));
+});
+
+test('IndexedDB recovery requires explicit confirmation and validates before replacement', () => {
+  const start = app.indexOf('async function restoreIndexedDBRecovery()');
+  const end = app.indexOf('function recordCountFrom', start);
+  assert.ok(start >= 0 && end > start);
+  const body = app.slice(start, end);
+  assert.match(body, /EvaIDBResilience\.get/);
+  assert.match(body, /normalise\(JSON\.parse\(item\.payload\)\)/);
+  assert.ok(body.indexOf('normalise(JSON.parse(item.payload))') < body.indexOf('localStorage.setItem(KEY,serialized)'));
+  assert.match(body, /if\(!confirm\(/);
+  assert.match(body, /oldPlain/);
+  assert.match(app, /id=\"recover-idb\"/);
+});
+
+test('v3.0 bootstraps IndexedDB before loading app state and retains local journal', () => {
+  const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
+  assert.match(app, /\(async \(\) => \{/);
+  assert.ok(app.indexOf('await window.EvaIDBResilience.bootstrap') < app.indexOf('const encryptedRaw=localStorage.getItem'));
+  assert.match(idb, /DB_VERSION = 2/);
+  assert.match(idb, /migratedFromLocalStorage/);
+  assert.match(idb, /localStorage\.setItem\(plainKey, idbItem\.payload\)/);
+  assert.match(idb, /localStorage fallback/);
+  assert.match(app, /local journal retained/);
+});
+
+test('v3.0 service worker cache is versioned', () => {
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+  assert.match(sw, /eva-shell-v3-2-0/);
+});
+
+test('storage bootstrap checks snapshot shape before promoting it over another copy', () => {
+  const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
+  assert.match(idb, /function isUsable\(item\)/);
+  assert.match(idb, /validLocal && \(!validIDB \|\| timestamp\(localItem\) >= timestamp\(idbItem\)\)/);
+  assert.match(idb, /validIDB \? idbItem : null/);
+});
+
+
+test('v3.1 adds backwards-compatible savings goal and holdings records', () => {
+  assert.match(app, /schemaVersion:6/);
+  assert.match(app, /\['commitments','netWorthSnapshots','savingsGoals','holdings'\]/);
+  assert.match(app, /function wealthGoalsAndHoldings\(\)/);
+  assert.match(app, /function currentTaxYear\(/);
+  assert.match(app, /data-goal-add/);
+  assert.match(app, /data-holding-edit/);
+  assert.match(app, /Tax year starts/);
+});
+
+test('wealth goals and holding inputs reject invalid values before saving', () => {
+  assert.match(app, /target>0/);
+  assert.match(app, /contrib<0/);
+  assert.match(app, /valuationDate/);
+});
+
+
+test('v3.2 IndexedDB recognises schema v5 and v6 workspaces', () => {
+  const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
+  assert.match(idb, /\[2, 3, 4, 5, 6\]\.includes\(Number\(value\.schemaVersion\)\)/);
+});
+
+test('v3.2 records savings contributions and holding valuation history', () => {
+  assert.match(app, /valuationHistory/);
+  assert.match(app, /function showHoldingHistory/);
+  assert.match(app, /function showGoalHistory/);
+  assert.match(app, /function openWealthForm/);
+  assert.match(app, /function openContributionForm/);
+  assert.match(app, /goal-contribution-form/);
+});

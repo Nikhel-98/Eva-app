@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: encrypted backup restore authenticates and validates before replacing the stored vault
+ok 1 - encrypted backup restore authenticates and validates before replacing the stored vault
+  ---
+  duration_ms: 1.440129
+  type: 'test'
+  ...
+# Subtest: hosted app loads CSV helpers before app logic under a same-origin CSP
+ok 2 - hosted app loads CSV helpers before app logic under a same-origin CSP
+  ---
+  duration_ms: 0.273722
+  type: 'test'
+  ...
+# Subtest: settings provide persistent-storage and backup-status feedback
+ok 3 - settings provide persistent-storage and backup-status feedback
+  ---
+  duration_ms: 0.17299
+  type: 'test'
+  ...
+# Subtest: v4 account dates and payment links are migrated and validated
+ok 4 - v4 account dates and payment links are migrated and validated
+  ---
+  duration_ms: 0.216025
+  type: 'test'
+  ...
+# Subtest: daily cash-flow engine is loaded before the app and included in PWA cache
+ok 5 - daily cash-flow engine is loaded before the app and included in PWA cache
+  ---
+  duration_ms: 3.475162
+  type: 'test'
+  ...
+# Subtest: standalone build embeds current CSV, cash-flow and application scripts
+ok 6 - standalone build embeds current CSV, cash-flow and application scripts
+  ---
+  duration_ms: 2.706625
+  type: 'test'
+  ...
+# Subtest: IndexedDB recovery requires explicit confirmation and validates before replacement
+ok 7 - IndexedDB recovery requires explicit confirmation and validates before replacement
+  ---
+  duration_ms: 0.321534
+  type: 'test'
+  ...
+# Subtest: v3.0 bootstraps IndexedDB before loading app state and retains local journal
+ok 8 - v3.0 bootstraps IndexedDB before loading app state and retains local journal
+  ---
+  duration_ms: 0.370227
+  type: 'test'
+  ...
+# Subtest: v3.0 service worker cache is versioned
+ok 9 - v3.0 service worker cache is versioned
+  ---
+  duration_ms: 0.492141
+  type: 'test'
+  ...
+# Subtest: storage bootstrap checks snapshot shape before promoting it over another copy
+ok 10 - storage bootstrap checks snapshot shape before promoting it over another copy
+  ---
+  duration_ms: 0.553624
+  type: 'test'
+  ...
+# Subtest: v3.1 adds backwards-compatible savings goal and holdings records
+ok 11 - v3.1 adds backwards-compatible savings goal and holdings records
+  ---
+  duration_ms: 0.302336
+  type: 'test'
+  ...
+# Subtest: wealth goals and holding inputs reject invalid values before saving
+ok 12 - wealth goals and holding inputs reject invalid values before saving
+  ---
+  duration_ms: 0.178249
+  type: 'test'
+  ...
+# Subtest: v3.2 IndexedDB recognises schema v5 and v6 workspaces
+ok 13 - v3.2 IndexedDB recognises schema v5 and v6 workspaces
+  ---
+  duration_ms: 0.208293
+  type: 'test'
+  ...
+# Subtest: v3.2 records savings contributions and holding valuation history
+ok 14 - v3.2 records savings contributions and holding valuation history
+  ---
+  duration_ms: 0.175885
+  type: 'test'
+  ...
+# Subtest: daily low point catches a mid-month shortfall hidden by a positive month end
+ok 15 - daily low point catches a mid-month shortfall hidden by a positive month end
+  ---
+  duration_ms: 3.293779
+  type: 'test'
+  ...
+# Subtest: account balances roll forward from their own as-of date without double counting today
+ok 16 - account balances roll forward from their own as-of date without double counting today
+  ---
+  duration_ms: 0.536849
+  type: 'test'
+  ...
+# Subtest: debt payment is included when linked to an account
+ok 17 - debt payment is included when linked to an account
+  ---
+  duration_ms: 1.131113
+  type: 'test'
+  ...
+# Subtest: matching recurring payment suppresses duplicate debt event
+ok 18 - matching recurring payment suppresses duplicate debt event
+  ---
+  duration_ms: 0.587335
+  type: 'test'
+  ...
+# Subtest: future dated transactions are included once and transfers do not change pooled cash
+ok 19 - future dated transactions are included once and transfers do not change pooled cash
+  ---
+  duration_ms: 0.83021
+  type: 'test'
+  ...
+# Subtest: a future transaction matching a linked recurring item is not counted twice
+ok 20 - a future transaction matching a linked recurring item is not counted twice
+  ---
+  duration_ms: 0.491801
+  type: 'test'
+  ...
+# Subtest: transactions assigned to non-cash assets are excluded from pooled cash
+ok 21 - transactions assigned to non-cash assets are excluded from pooled cash
+  ---
+  duration_ms: 0.351268
+  type: 'test'
+  ...
+# Subtest: unlinked future transaction and unlinked recurring item with same amount are not silently merged
+ok 22 - unlinked future transaction and unlinked recurring item with same amount are not silently merged
+  ---
+  duration_ms: 0.19242
+  type: 'test'
+  ...
+# Subtest: Lloyds / Halifax split Debit Amount and Credit Amount are mapped by direction
+ok 23 - Lloyds / Halifax split Debit Amount and Credit Amount are mapped by direction
+  ---
+  duration_ms: 4.301797
+  type: 'test'
+  ...
+# Subtest: credit-card statements can treat positive Amount values as spending
+ok 24 - credit-card statements can treat positive Amount values as spending
+  ---
+  duration_ms: 0.520023
+  type: 'test'
+  ...
+# Subtest: Monzo Category is not confused with Type
+ok 25 - Monzo Category is not confused with Type
+  ---
+  duration_ms: 2.206662
+  type: 'test'
+  ...
+# Subtest: Barclays-style semicolon CSV and memo headers are supported
+ok 26 - Barclays-style semicolon CSV and memo headers are supported
+  ---
+  duration_ms: 0.455336
+  type: 'test'
+  ...
+# Subtest: date parser accepts UK text dates and ISO timestamps but rejects invalid dates
+ok 27 - date parser accepts UK text dates and ISO timestamps but rejects invalid dates
+  ---
+  duration_ms: 0.229866
+  type: 'test'
+  ...
+# Subtest: unreadable rows are counted and include a reason and source row number
+ok 28 - unreadable rows are counted and include a reason and source row number
+  ---
+  duration_ms: 0.475696
+  type: 'test'
+  ...
+# Subtest: quoted delimiters, escaped quotes, and comma thousands are parsed correctly
+ok 29 - quoted delimiters, escaped quotes, and comma thousands are parsed correctly
+  ---
+  duration_ms: 0.521345
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.03322

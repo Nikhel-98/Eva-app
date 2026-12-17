@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d1511"><meta name="description" content="Eva — your personal life admin workspace."><title>Eva — Your life, in order</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icons/eva-192.png"><link rel="apple-touch-icon" href="icons/eva-192.png"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">e</div><div><div class="brand-name">eva</div><div class="brand-tag">YOUR LIFE, IN ORDER</div></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav" id="side-nav">
+    <button data-page="overview" class="active"><span class="nav-ico">◫</span>Overview</button>
+    <button data-page="wealth"><span class="nav-ico">◇</span>Wealth</button>
+    <button data-page="garage"><span class="nav-ico">▱</span>Garage</button>
+    <button data-page="energy"><span class="nav-ico">⌁</span>Energy</button>
+    <button data-page="ai"><span class="nav-ico">✳</span>AI Hub</button>
+  </nav>
+  <div class="side-bottom">
+    <div class="privacy-mini"><span class="privacy-dot"></span><div><b>Your space, your data</b><small>Stored on this device</small></div></div>
+    <div class="side-settings"><nav class="nav"><button data-page="settings"><span class="nav-ico">⚙</span>Settings</button></nav></div>
+  </div>
+</aside>
+<main class="main">
+  <div class="topline"><div class="eyebrow" id="top-eyebrow">YOUR PERSONAL OVERVIEW</div><div class="top-actions"><span class="pill" id="workspace-status">● Local workspace</span><button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">◐</button><button class="icon-btn hidden" id="lock-now" title="Lock Eva" aria-label="Lock Eva" data-lock-vault>♙</button><button class="primary" id="quick-add">＋ Quick add</button></div></div>
+  <header class="page-head"><div><div class="eyebrow" id="page-eyebrow">YOUR PERSONAL OVERVIEW</div><h1 id="page-title">A clearer view of <em>everything.</em></h1><p id="page-subtitle">Your important things, together in one calm place.</p></div><button class="primary" id="page-add">＋ Add item</button></header>
+  <div id="page-content" aria-live="polite"></div>
+  <div class="footer-note">Eva · Private by design · Fictional demo data · Nothing is connected to an external account</div>
+</main>
+<nav class="mobile-bottom" id="mobile-nav" aria-label="Main navigation"><button data-page="overview" class="active"><span>◫</span>Home</button><button data-page="wealth"><span>◇</span>Wealth</button><button data-page="garage"><span>▱</span>Garage</button><button data-page="energy"><span>⌁</span>Energy</button><button data-page="ai"><span>✳</span>AI Hub</button></nav>
+</div>
+<dialog class="modal" id="edit-modal"><div class="modal-head"><h2 id="modal-title">Add item</h2><button class="modal-close" data-close="edit-modal" aria-label="Close">×</button></div><div class="modal-body" id="modal-body"></div></dialog>
+<div id="vault-lock-screen" class="hidden"></div>
+<dialog class="modal" id="vault-modal"><div class="modal-head"><h2 id="vault-modal-title">Encrypted vault</h2><button class="modal-close" data-close="vault-modal" aria-label="Close">×</button></div><div class="modal-body" id="vault-modal-body"></div></dialog>
+<dialog class="modal" id="import-modal"><div class="modal-head"><h2>Review bank statement import</h2><button class="modal-close" data-close="import-modal" aria-label="Close">×</button></div><div class="modal-body" id="import-modal-body"></div></dialog>
+<dialog class="modal" id="ai-modal"><div class="modal-head"><h2>Review your AI briefing</h2><button class="modal-close" data-close="ai-modal" aria-label="Close">×</button></div><div class="modal-body" id="ai-modal-body"></div></dialog>
+<input type="file" id="restore-file" accept="application/json,.json" hidden>
+<input type="file" id="statement-file" accept=".csv,text/csv" hidden>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="csv-import.js" defer></script><script src="cashflow-engine.js" defer></script><script src="idb-resilience.js" defer></script><script src="app.js" defer></script><script src="register-sw.js" defer></script>
+</body></html>

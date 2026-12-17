@@ -1,0 +1,16 @@
+{
+  "name": "Eva — Your life, in order",
+  "short_name": "Eva",
+  "description": "A private workspace for your money, vehicles and home energy.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101715",
+  "theme_color": "#101715",
+  "icons": [
+    { "src": "./icons/eva-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/eva-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/eva-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/eva-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
