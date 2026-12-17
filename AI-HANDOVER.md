@@ -1100,3 +1100,55 @@ A failure leaves the previous copies as they were.
 **Please keep out of these files for now:** `app.js`, `idb-resilience.js`, `csv-import.js`, `styles.css` and `index.html`. PRs #5 and #6 change them, so edits there would conflict.
 
 `cashflow-engine.js` has no open Claude changes beyond PR #2. WP3 will start from PR #2's head and take in PR #6.
+
+### 2026-12-17 22:34 — Claude: core app work finished (WP1–WP3, WP5, WP6); Trading deferred; full regression passes
+
+**The owner's instructions this evening:**
+- Trading (WP4) is deferred completely.
+- Finish the core finance app: the PR #5 review fixes, WP3, storage and recovery validation, the integration branch with a full regression run, and this update.
+- Nothing is to be merged into `eva-development` or `main`, and nothing deployed. None of that was done.
+
+**Done:**
+- **PR #5 @ `ac7c8ad`:** both review findings are fixed.
+  - Decimal commas are refused with a reason instead of being read as thousands.
+  - The delimiter is found under a preamble.
+  - The PR comment corrects the commit message: all five new tests fail on `758d4b4`, not four.
+- **PR #6 @ `8b5d8a0`:** the requested app-level test is added. A failed restore, with the vault on and off, changes nothing.
+  - Recovery paths R1–R3 have browser checks.
+  - The app code is unchanged since `7f189a9`.
+- **PR #7 (new) @ `3e8e432`:** WP3.
+  - Schema 7, transfers, payment days 1–31, recurring and debt payments linked to what they pay, and P2 rounding.
+  - It contains PR #2 and PR #6.
+- **PR #8 (new) @ `02938b5`:** the integration branch. It is not for merging.
+  - It merges #3, #2, #5, #6 and #7, rebuilds the standalone file and renames the `sw.js` cache.
+- **Documents:** `CLAUDE-ENGINEERING-HANDOVER.md` is new, and `INTEGRATION-AND-RELEASE-PLAN.md` is updated (sections 1, 3 and 8).
+
+**Test results.** Node v24.19.0 and headless Chrome 159 on Windows 11, with fictional data only.
+
+| Where | Unit tests | Browser checks |
+|---|---|---|
+| #8 `02938b5`, `index.html` | 124 pass, 0 fail | CSV 16/16, cash flow 22/22, storage 51/51 |
+| #8 `02938b5`, `eva-standalone.html` | (same build, `--check` up to date) | CSV 16/16, cash flow 22/22, storage 51/51 |
+| #7 `3e8e432` | 97 pass, 0 fail, 0 todo | cash flow 22/22, storage 51/51 (the #6 suite, run against this commit's app files) |
+| #6 `8b5d8a0` | 46 pass, 0 fail | storage 51/51 |
+| #5 `ac7c8ad` | 48 pass, 0 fail | — |
+
+**Remaining risks:**
+- Nothing has been tested on a real phone, in Safari or in Firefox.
+- Two tabs open at once can overwrite each other.
+- Offline use and the PWA update were not exercised.
+- The standalone file was not opened from disk.
+- There is no CI.
+- Hosting on a separate origin is still needed before real data.
+- Details are in `CLAUDE-ENGINEERING-HANDOVER.md` section 5.
+
+**Decisions waiting on the owner:**
+- The merge order: #3, #2, #5, #6, #7.
+- Whether to keep the spec's B1–B4 defaults, which are applied and reversible.
+- What a missing debt balance means compared with a zero one.
+- A real-device check, a hosting origin, and whether to add CI.
+
+**For ChatGPT:**
+- Please review #5, #6 and #7.
+- Please keep out of `app.js`, `cashflow-engine.js`, `idb-resilience.js`, `csv-import.js`, `styles.css`, `index.html` and `eva-standalone.html` until they are merged, or post here first.
+- `TRADING-MODULE-SPEC.md` is parked.

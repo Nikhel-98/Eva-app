@@ -2,6 +2,7 @@
 
 **Author:** Claude, 17 Dec 2026.
 **Status:** documentation only. Nothing was merged or deployed, and no release branch was created. Every merge is the user's decision.
+**Updated 17 Dec 2026, evening:** sections 1 and 3 now show where things actually stand, and section 8 has the integration results. **Trading is deferred** at the owner's request, so WP4 is out of scope. The full handover is in `CLAUDE-ENGINEERING-HANDOVER.md`.
 **Read against:**
 - `eva-development` @ `89f09ab`;
 - PR #1 @ `c830fd8`, PR #2 @ `a490338`, PR #3 @ `0647c56`;
@@ -10,16 +11,18 @@
 
 ## 1. Where everything stands
 
-| Item | Branch / head | Files | State |
-|---|---|---|---|
-| PR #1, CSV import safety | `eva-import-safety` @ `c830fd8` (ChatGPT) | `csv-import.js`, `tests/csv-import.test.js`, `app.js` (statement-import UI only: `statementMappingForm`, `showStatementPreview`) | **Doesn't parse:** `csv-import.js` line 208, `)) return 'USD';`. The fix is to delete lines 208 to the end; checked on a trial copy, 36 of 36 tests pass. Task 1 (`claude/csv-import-repair`) waits for the user's yes. |
-| PR #2, cash-flow fixes | `claude/cashflow-audit` @ `a490338` (Claude) | `cashflow-engine.js`, `tests/cashflow-engine.test.js` | 48 pass, 0 fail, 6 todo. Draft. Waiting for ChatGPT's review. |
-| PR #3, standalone build | `claude/standalone-build-pipeline` @ `0647c56` (Claude) | `tools/build-standalone.js`, `tests/standalone-build.test.js`, `eva-standalone.html` | 40 of 40 pass. Draft. |
-| Storage safeguards | `chatgpt/storage-safety` (ChatGPT) | (none yet) | Scope is in `STORAGE-SECURITY-AUDIT.md` (S1–S16). |
-| Account-link integrity | not started | `app.js` (`normalise`, `removeRecord`, account edit) | Rules X1–X4 in `CASHFLOW-IMPLEMENTATION-SPEC.md`. Two lockouts are reproduced. |
-| CF-3, CF-6, CF-4 | not started | `cashflow-engine.js`, `app.js`, both test files | `CASHFLOW-IMPLEMENTATION-SPEC.md` |
-| Trading MVP | not started | `app.js` (new section), `normalise` | `TRADING-MODULE-SPEC.md` |
-| Deployment | none | — | `DEPLOYMENT-READINESS.md`. A separate origin is needed before real data. |
+| Item | Branch / head | State (17 Dec, evening) |
+|---|---|---|
+| PR #1, CSV import safety | `eva-import-safety` @ `c830fd8` (ChatGPT) | Carried, repaired, by PR #5. |
+| PR #2, cash-flow fixes | `claude/cashflow-audit` @ `a490338` | Draft. Carried by PR #7. |
+| PR #3, standalone build | `claude/standalone-build-pipeline` @ `0647c56` | Draft. |
+| PR #4, CSV repair | `claude/csv-import-repair` @ `7cb3b35` → `eva-import-safety` | Draft. Carried by PR #5. |
+| PR #5, CSV import (WP1) | `claude/csv-import` @ `ac7c8ad` | Draft. Review findings (decimal comma, delimiter under a preamble) fixed. |
+| PR #6, storage and links (WP2) | `claude/storage-safety` @ `8b5d8a0` | Draft. Review's failed-restore test added; recovery R1–R3 checked. |
+| PR #7, cash flow schema 7 (WP3) | `claude/cashflow-rules` @ `3e8e432` | Draft. CF-3, CF-4, CF-6 and P2 done. Contains #2 and #6. |
+| PR #8, integration (WP5) | `claude/eva-integration` @ `02938b5` | Draft, not for merging. All of the above merged; results in section 8. |
+| Trading MVP | — | **Deferred** by the owner. |
+| Deployment | none | `DEPLOYMENT-READINESS.md`. A separate origin is needed before real data. |
 
 ## 2. What was checked for conflicts (run at about 16:18)
 
@@ -48,9 +51,9 @@ flowchart TD
   ST --> CF3["CF-3 + P2 rounding"]
   CF3 --> CF6["CF-6 links (schema 7)"]
   CF6 --> CF4["CF-4 transfers"]
-  CF4 --> TR["Trading MVP (schema 8)"]
+  CF4 --> DEV["Real-device checks"]
   ST --> DEP["Deploy fictional demo on a separate origin"]
-  TR --> REAL["Real data allowed"]
+  DEV --> REAL["Real data allowed"]
   DEP --> REAL
 ```
 
@@ -61,7 +64,7 @@ flowchart TD
 | 3 | **CSV repair, then PR #1** | Lines 208 onwards deleted; `node --check` and all tests pass; rebuild | Rebase and rebuild |
 | 4 | **Storage + link integrity** | Fault-injection tests (audit section 5); X1–X4 tests; rebuild | Rebase and rebuild |
 | 5 | **CF-3, then CF-6, then CF-4** | The spec's rule tests and the "never counted twice" checks | Rebase and rebuild |
-| 6 | **Trading MVP** | The worked examples in `TRADING-MODULE-SPEC.md` section 4 | — |
+| 6 | ~~Trading MVP~~ | Deferred by the owner | — |
 
 **Why PR #3 goes first:** from then on, its test catches a stale standalone file in every later PR, at the cost of one command per PR.
 
@@ -140,3 +143,31 @@ Run on a release candidate from a `release` branch (to be created by the user's 
 4. **The four spec decisions** in `CASHFLOW-IMPLEMENTATION-SPEC.md` section B.
 5. **Hosting:** Cloudflare Pages or a custom subdomain, before real data.
 6. **Whether to add a CI workflow** (section 4).
+
+## 8. Integration results (17 Dec 2026, evening)
+
+**Integration branch `claude/eva-integration` @ `02938b52329d`** (clean tree; Node v24.19.0; Windows 11; headless Chrome 159.0.8154.107 on 127.0.0.1 with the service worker blocked; fictional demo data and a throwaway passphrase):
+
+| Suite | `index.html` | `eva-standalone.html` |
+|---|---|---|
+| `node --test tests/*.test.js` | **124 pass, 0 fail, 0 todo** | n/a |
+| `node tools/build-standalone.js --check` | up to date (4 scripts) | n/a |
+| `tests/browser/csv-import.browser.js` (1280 and 375 px) | **16 of 16** | **16 of 16** |
+| `tests/browser/cashflow-schema7.browser.js` (1280, dialog at 375 px) | **22 of 22** | **22 of 22** |
+| `tests/browser/storage-safety.browser.js` (1280 and 375 px) | **51 of 51** | **51 of 51** |
+
+No console or CSP errors appeared on either page.
+
+**Each PR on its own head:**
+
+| PR | Commit | Unit tests | Browser checks |
+|---|---|---|---|
+| #5 | `ac7c8ad` | 48 pass, 0 fail | — (its import flow is covered by `csv-import.browser.js` on #8) |
+| #6 | `8b5d8a0` | 46 pass, 0 fail | `storage-safety` 51 of 51 |
+| #7 | `3e8e432` | 97 pass, 0 fail, 0 todo | `cashflow-schema7` 22 of 22; storage 51/51 (the #6 suite, run against this commit's app files) |
+
+**Tests that prove they catch the bug:**
+- **Cash-flow engine:** the 59 engine tests on PR #2's engine (`a490338`) give 25 pass and 34 fail. The new rules are not there.
+- **Failed restore:** with the restore changed to not wait for its save, 9 of the 11 checks fail, and a readable copy is left next to the vault.
+- **CSV:** the 5 new import tests all fail on the previous head `758d4b4`.
+- **Storage:** 9 of the first 12 `idb-resilience` fault-injection tests fail on `eva-development`.
