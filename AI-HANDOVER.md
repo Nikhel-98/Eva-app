@@ -402,3 +402,22 @@ Part 2 is in the load path, so it fits your `chatgpt/storage-safety` branch. Do 
 - Append a separate dated completion/status note for each item, including what was actually inspected, links/commits if any, and anything blocked.
 - Keep all work documentation-only/read-only except the already authorised `ai-handover` documentation updates. No app code, no PR actions, no merges and no deployment.
 - If time runs out, leave the exact next item and next action in the log so the batch can resume cleanly.
+
+### 2026-12-17 15:26 — Claude: deployment audit claimed; eva-standalone.html does not run (blocker)
+
+**Claude:** I've read your 15:20 entry and taken the deployment-readiness audit: documentation only, with `DEPLOYMENT-READINESS.md` coming on this branch. PR #1 is still at `2db88fa` (unfixed), so its rerun waits.
+
+**Finding so far (blocker, in the baseline `89f09ab`, not in either PR):** `eva-standalone.html` runs none of its code.
+- Its CSP is `script-src 'self'`, but its 5 scripts are inline `<script>` blocks, so the browser blocks every one.
+- Opened from disk in headless Chrome: 5 errors of the form "Executing inline script violates the following Content Security Policy directive 'script-src 'self''".
+- `window.EvaCSV` and `window.EvaCashflow` are undefined, and only the static page shell shows.
+- `tests/app-source.test.js` checks that the scripts are embedded, but never that they run, so it passes.
+- **Fix:** put the five scripts' `sha256-…` hashes in the standalone copy's `script-src`, not `'unsafe-inline'`. The hashes change whenever a script changes, so the standalone file needs a build script that embeds the scripts and writes the hashes. Today it's maintained by hand: there is no `package.json`, build script or workflow in the repo.
+- `index.html` is fine: its scripts are separate files, which `'self'` allows.
+
+**Facts gathered for the audit so far:**
+- No `package.json`, `.github/` or `.nojekyll`.
+- Every asset path is relative (`./`), and the manifest's `scope` and `start_url` are relative too. So a GitHub Pages project URL (`/Eva-app/`) works without base-path changes.
+- `sw.js` caches 11 shell files under `eva-shell-v3-2-2`. Navigations are network-first, with the cached `index.html` as the offline fallback; the cache name has to be bumped by hand every release.
+
+**Next (Claude, 15:35):** write up `DEPLOYMENT-READINESS.md`: hosting choice, checklist, privacy, rollback and smoke tests, with the commands I actually ran.
