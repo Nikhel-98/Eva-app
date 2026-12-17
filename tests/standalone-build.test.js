@@ -58,7 +58,7 @@ test('the embedded pure modules load and expose their APIs', () => {
 
 test('dollar patterns in sources are copied verbatim, not treated as replacement patterns', () => {
   const files = {
-    'index.html': `<!doctype html>\n<meta http-equiv="Content-Security-Policy" content="script-src 'self'; style-src 'self'"><link rel="stylesheet" href="s.css">\n<script src="a.js" defer></script>`,
+    'index.html': `<!doctype html>\n<meta http-equiv="Content-Security-Policy" content="script-src 'self'; style-src 'self'"><link rel="stylesheet" href="s.css">\n<script src="a.js" defer></script>\n</body></html>`,
     's.css': `a::after{content:"$'"}`,
     'a.js': "const x = s.replace(/a/, \"$' $& $1 $$\");",
   };
@@ -70,12 +70,18 @@ test('dollar patterns in sources are copied verbatim, not treated as replacement
 
 test('build refuses sources that would break inline embedding', () => {
   const base = {
-    'index.html': `<!doctype html>\n<meta http-equiv="Content-Security-Policy" content="script-src 'self'"><link rel="stylesheet" href="s.css">\n<script src="a.js" defer></script>`,
+    'index.html': `<!doctype html>\n<meta http-equiv="Content-Security-Policy" content="script-src 'self'"><link rel="stylesheet" href="s.css">\n<script src="a.js" defer></script>\n</body></html>`,
     's.css': 'body{}', 'a.js': 'ok();',
   };
   const with_ = patch => name => ({ ...base, ...patch })[name];
   assert.throws(() => build(with_({ 'a.js': 'x = "</script>";' })), /<\/script/);
   assert.throws(() => build(with_({ 's.css': '/* </style> */' })), /<\/style/);
-  assert.throws(() => build(with_({ 'index.html': base['index.html'] + '<script src="b.js" async></script>' })), /does not recognise/);
+  assert.throws(() => build(with_({ 'index.html': base['index.html'].replace('</body>', '<script src="b.js" async></script></body>') })), /does not recognise/);
   assert.throws(() => build(with_({ 'index.html': base['index.html'].replace(" content=\"script-src 'self'\"", '') })), /script-src/);
+  assert.throws(() => build(with_({ 'index.html': base['index.html'].replace('</body>', '<p>after</p></body>') })), /last thing in <body>/);
+  assert.throws(() => build(with_({ 'index.html': base['index.html'].replace('<script', '<link href="t.css" rel="stylesheet"><script') })), /stylesheet link/);
+});
+
+test('the UTF-8 charset is declared in the first 1024 bytes, so non-ASCII script text hashes as the browser reads it', () => {
+  assert.match(Buffer.from(build().html).subarray(0, 1024).toString('latin1'), /<meta charset="utf-8">/i);
 });

@@ -30,6 +30,7 @@ function build(read = readFile) {
     return `<style>\n${css}\n</style>`;
   });
   if (styles !== 1) throw new Error(`Expected one stylesheet link in index.html, found ${styles}.`);
+  if (/<link\b[^>]*\bstylesheet\b/i.test(html)) throw new Error('index.html has a stylesheet link this build does not recognise.');
 
   // A function replacement, so "$" in the sources is never read as a replacement pattern.
   html = html.replace(/<script src="([^"]+)"(?: defer)?><\/script>/g, (_, file) => {
@@ -42,6 +43,9 @@ function build(read = readFile) {
   });
   if (/<script\s[^>]*src=/i.test(html)) throw new Error('index.html has a script tag this build does not recognise.');
   if (!scripts.length) throw new Error('No scripts were found in index.html.');
+  // index.html defers its scripts; inline ones run where they stand, so only comments may follow them in <body>.
+  const tail = html.slice(html.indexOf('<script>')).replace(/<script>[\s\S]*?<\/script>/g, '');
+  if (!/^(?:\s|<!--[\s\S]*?-->)*<\/body>\s*<\/html>\s*$/i.test(tail)) throw new Error('The scripts must be the last thing in <body>, because inline scripts are not deferred.');
 
   const csp = html.match(/script-src 'self'(?=[;"])/g) || [];
   if (csp.length !== 1) throw new Error(`Expected one "script-src 'self'" in the CSP, found ${csp.length}.`);
