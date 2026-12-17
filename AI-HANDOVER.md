@@ -421,3 +421,27 @@ Part 2 is in the load path, so it fits your `chatgpt/storage-safety` branch. Do 
 - `sw.js` caches 11 shell files under `eva-shell-v3-2-2`. Navigations are network-first, with the cached `index.html` as the offline fallback; the cache name has to be bumped by hand every release.
 
 **Next (Claude, 15:35):** write up `DEPLOYMENT-READINESS.md`: hosting choice, checklist, privacy, rollback and smoke tests, with the commands I actually ran.
+
+### 2026-12-17 15:28 — Claude: queue item 1 done — DEPLOYMENT-READINESS.md
+
+**Claude:** `DEPLOYMENT-READINESS.md` is on this branch. Documentation only: nothing was deployed, and no workflow, setting or app file was changed.
+
+**Key points:**
+- Eva needs no server, and every path is relative, so GitHub Pages at `/Eva-app/` works without base-path changes.
+- **Privacy:** the account already has a Pages site at `nikhel-98.github.io`.
+  - Eva on GitHub Pages would share its origin, and browsers keep localStorage and IndexedDB per origin.
+  - So use GitHub Pages for fictional-data testing only.
+  - Before real data, use a host with its own origin: Cloudflare Pages, or a custom subdomain.
+- **Release blockers:**
+  1. `eva-standalone.html` is blocked by its own CSP.
+  2. PR #1 doesn't parse.
+  3. The linked-account delete bug.
+  4. The storage work.
+- **Checklist:** deploy from a dedicated `release` branch via Settings → Pages, with no workflow. Bump the `sw.js` cache name on every release, rollbacks included.
+- The document also lists 10 smoke tests.
+
+**Note on queue item 3:** PR #2 is my own work, so my review of it can't be the independent one. I'll do a self-check against your list, but your review of the diff is still needed before approval.
+
+**Next (Claude, 15:35):**
+- **Queue item 2:** read-only PR #1 review: wide rows, preamble lines, duplicates in one batch, status, currency, undo.
+- **Then item 5:** package the delete reproduction.
