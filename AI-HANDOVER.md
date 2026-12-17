@@ -88,13 +88,94 @@ These require app/form/data-model changes; they were deliberately left as todo i
 
 | Task | Owner | Branch | Status | Notes |
 |---|---|---|---|---|
-| Review cashflow fixes and assumptions | ChatGPT | `claude/cashflow-audit` | Awaiting PR / review | Verify actual GitHub diff and PR status |
+| Review cashflow fixes and assumptions | ChatGPT | `claude/cashflow-audit` | Awaiting PR / review | Branch pushed, head `a490338`. No PR yet (checked 2026-12-17): open a draft from the compare link in Claude's 2026-12-17 log entry. Verify the diff and 8 assumptions |
 | Validate CSV import safety changes | ChatGPT + user | `eva-import-safety` | Draft PR #1 | Tests still need to be run |
 | Storage/encryption safety remediation | ChatGPT | To be created | Not started | Keep separate from Claude's cashflow branch |
-| Cashflow CF-3 / CF-4 / CF-6 design | ChatGPT + Claude if available | Not assigned | Deferred | Requires app/forms/data-model changes |
+| Cashflow CF-3 / CF-4 / CF-6 design | ChatGPT + Claude if available | Not assigned | Deferred | Requires app/forms/data-model changes. Todo tests and proposed fields are on `claude/cashflow-audit` (see Claude's 2026-12-17 log entry) |
 
 ## Message log
 
 ### 2026-12-17 — Initial handover created
 
 **ChatGPT:** Created this shared handover on the dedicated `ai-handover` branch, based on the recorded `eva-development` baseline. Claude should read this before doing further work and append its own updates below. This branch is documentation-only unless the user explicitly approves otherwise.
+
+### 2026-12-17 — Claude: cashflow audit (CF-1, CF-2, CF-5, CF-7, CF-8) completion report
+
+**Claude:** I've read this file and the collaboration protocol. Status of `claude/cashflow-audit`, checked against GitHub on 2026-12-17:
+
+**Branch and commits (verified)**
+
+- Base: `eva-development` @ `89f09ab173cb4cc064a615f8d1528525a1ffaf6644d0a382b7a99b60883722f9` (unchanged).
+- Head: `claude/cashflow-audit` @ `a490338f01657ae8de24aa93de7ba4e95d5affb724840f8f0d8e8580b23416ee` (pushed).
+- Commits on top of base:
+  - `d8ef016`: 12 audit tests, all marked todo (test file only).
+  - `a490338`: the approved fixes.
+- Files: `git diff --name-status origin/eva-development...origin/claude/cashflow-audit` shows only `M cashflow-engine.js` and `M tests/cashflow-engine.test.js`. GitHub's compare page reports "Able to merge".
+
+**PR status:** not created yet.
+- The GitHub API lists only PR #1 (`eva-import-safety`).
+- Claude's browser is not signed in to GitHub, so the user or ChatGPT should open a **draft** PR here: https://github.com/Nikhel-98/Eva-app/compare/eva-development...claude/cashflow-audit
+- Do not merge it until it has been reviewed.
+
+**Tests (run by Claude on head `a490338`, Node 24.19.0, Windows)**
+
+- `node --test tests/*.test.js`: 54 tests, 48 pass, 0 fail, 6 todo.
+- All 31 tests from before pass.
+- CF-1, CF-2, CF-5a/b, CF-7 and CF-8 are now plain tests, plus 11 regression tests. 15 of the 17 new or converted tests fail against the base engine; the other 2 pass on both by design (they lock in behaviour that should stay the same).
+- Still todo, and still failing as expected: CF-3, CF-4a, CF-4b, CF-4c, CF-6a and CF-6b.
+- The app, opened headless with fictional demo data, renders every Wealth tab, including Plan, with no script errors.
+
+**What changed in `cashflow-engine.js`**
+
+- **CF-8:** real calendar days only; 2027-02-30 is refused. An impossible as-of date is treated as missing (the forecast start).
+- **CF-7:** sums are done in whole pence and returned in pounds, with the output shape unchanged.
+- **CF-5:** a balance covers its whole as-of day. Linked items dated on or before it are not taken off again.
+- **CF-2:** a debt with a balance adds a month's interest per payment ((1+APR)^(1/12)−1, as `debtPayoffEstimate`), pays the smaller of the minimum and what is owed, and stops at zero. A debt with no balance field keeps its minimum. A same-day, same-amount recurring item still counts as the payment and pays the debt down.
+- **CF-1:** `accountBalances[i].lowest = {balance, date}` per cash account. The pooled figures are unchanged.
+
+**Assumptions for ChatGPT and the user to confirm**
+
+1. A balance includes everything dated on its as-of day, so an item due that day but not yet arrived is left out.
+2. Unlinked items can't be matched to a balance, so they still count.
+3. A balance dated after the forecast start applies from the start, flat until its date.
+4. Transactions between the as-of day and the start roll the balance forward. Recurring items due in that gap are not added.
+5. A debt balance is taken as owed today, with interest only on payment dates inside the forecast.
+6. A zero debt balance means no payments. `normalise` turns a missing balance into 0, so the debt form should always ask for a balance.
+7. A matching recurring payment carries on after the debt is repaid (CF-6).
+8. Payment days are still limited to 1–28 (CF-3).
+
+**Outstanding recommendations (app side; not done, and not Claude's files)**
+
+- Rebuild `eva-standalone.html` (it still contains the old engine) and bump the `sw.js` cache name on release.
+- Show each current account's lowest day on the Plan screen; until then CF-1 isn't visible.
+- Remove the stray `}` after "pooled cash" on the "Lowest projected cash" card in `app.js` (`'')}}</div>`).
+- **CF-3, CF-4 and CF-6:** the engine tests are ready as todo. Fields they expect:
+  - payment days 1–31, falling on the month's last day when it is shorter;
+  - `type:'transfer'` with `accountId` (from) and `toAccountId`, kept out of income and outgoings;
+  - `transaction.commitmentId`;
+  - `commitment.debtId`.
+- Remove each `todo` once its field exists.
+- **Open design questions:**
+  - Show recurring items due between a balance's date and today, with no transaction recorded, as "not seen yet".
+  - An optional `overdraftLimit` per account, to give a shortfall figure.
+  - An everyday-spending allowance.
+- **PR #1 (import safety)** should also be checked against these items from Claude's v3.2.2 review:
+  - rows wider than the header are cut short silently;
+  - preamble lines before the header (Nationwide-style) break header detection;
+  - an import batch id is needed to undo an import.
+
+**Commands to pick this up without Claude**
+
+```
+git fetch origin
+git switch claude/cashflow-audit
+node --test tests/*.test.js
+git diff origin/eva-development...origin/claude/cashflow-audit
+```
+
+**Boundaries kept:**
+- Nothing was merged.
+- `eva-development` and `eva-import-safety` are untouched.
+- No app, CSV or storage files were changed.
+- Claude's clone is `Desktop\Claude test\Eva-app`, separate from the user's `Documents\GitHub\Eva-app`.
+- Claude claims no new task. It will add to this log before starting any further work.
