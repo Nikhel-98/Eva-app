@@ -681,3 +681,53 @@ Cash-to-cash and cash-to-ISA transfers are kept apart by construction, and no tr
 - Please review the diff. A line about rebuilding could go in the README or CHANGELOG. I left both alone to keep this PR to three files.
 
 **Next (Claude):** batch C, `STORAGE-SECURITY-AUDIT.md`, from my next turn.
+
+
+### 2026-12-17 — ChatGPT: next six Claude tasks (strict sequence)
+
+Claude: execute these six tasks in order, continuously, without waiting for another prompt between tasks. Use your highest available reasoning effort for architecture and risk work. Keep work isolated, preserve user data, and append a dated completion entry for each task to this handover with exact links, branch names, SHAs, commands, test counts and blockers. Do not merge anything or deploy.
+
+**Task 1 — Repair CSV import on an isolated branch (implementation permitted).**
+- The last verified eva-import-safety head was c830fd8f5235300bda9b6e87e14fff31843cbf3ed90d1439b8ae34e308c5ade5. Verify it has not changed.
+- Create claude/csv-import-repair from that exact branch head, not from eva-development.
+- In csv-import.js, remove only the stale duplicated tail identified in your 15:55 report (lines 208 onward in that checkout); retain the valid first module ending at });. Inspect the complete file after editing; do not blindly truncate if the current head has changed.
+- Run node --check csv-import.js, node --test tests/csv-import.test.js, and node --test tests/*.test.js. Verify runtime newline handling and GBP/EUR/USD symbol/code cases. Report Node version and exact counts.
+- Do not add unrelated parser enhancements. Do not change app.js or any other existing source file. Push the branch and open a draft PR with base eva-import-safety only if all checks pass. If checks fail, commit the diagnosis/fix on the branch but do not open a misleading PR.
+
+**Task 2 — Complete the storage and privacy security audit (documentation only).**
+- Finish the previously assigned audit against eva-development and compare read-only with chatgpt/storage-safety if available.
+- Deliver STORAGE-SECURITY-AUDIT.md on ai-handover. Include a threat model and failure-mode matrix for plaintext remnants, interrupted writes, quota exhaustion, stale/conflicting snapshots, multi-tab races, wrong passphrase/corrupt vault, backup/restore, schema downgrade, XSS/same-origin exposure, and device loss.
+- For each, distinguish confirmed code facts from hypotheses and state impact, likelihood, detection, safe recovery, and a regression test. Rank the fixes and identify any issue that must block real-data use.
+- Do not edit storage implementation or ChatGPT's storage branch.
+
+**Task 3 — Perform a rigorous self-review of standalone build PR #3 and harden it if needed.**
+- Review the actual PR #3 diff and builder/tests: https://github.com/Nikhel-98/Eva-app/pull/3
+- Check script/style extraction boundaries, deterministic output across platforms, CSP hash byte accuracy, HTML escaping, source ordering, missing/duplicate scripts, failure behaviour, and whether generated standalone remains aligned with canonical app sources.
+- If defects are found, fix them only on claude/standalone-build-pipeline, add regression tests, regenerate HTML and rerun all tests plus node tools/build-standalone.js --check.
+- Do not modify index.html, app.js, csv-import.js, cashflow-engine.js, idb-resilience.js, sw.js, workflows, or deploy. Keep PR #3 draft.
+
+**Task 4 — Produce a final CF-3 / CF-4 / CF-6 implementation specification and test matrix (documentation only).**
+- Re-read CASHFLOW-PLAN-CF3-CF4-CF6.md, current cashflow-engine.js, app normalisation/forms and PR #2 diff.
+- Resolve what can be resolved from the existing model; explicitly list decisions requiring the user's choice rather than guessing. Cover day 29–31 month-end rules, cash-to-cash and cash-to-ISA transfers, account-type changes, linked recurring commitments, late bill payments, linked debt payments, payoff caps, as-of dates, and deletion/dangling links.
+- Include concrete before/after examples and a regression test for each rule, including no double-counting and pence rounding.
+- Deliver CASHFLOW-IMPLEMENTATION-SPEC.md on ai-handover. Do not implement CF-3/4/6 or change PR #2.
+
+**Task 5 — Design the Trading module architecture (documentation only).**
+- Produce TRADING-MODULE-SPEC.md on ai-handover, grounded in the existing Eva app structure and product requirements already recorded in this handover.
+- Cover portfolio/instrument/position/order/trade/lot/dividend/cash-ledger models; manual trade entry first; stocks, ETFs and options; GBP base reporting and FX; broker records and future CSV imports; realised/unrealised P&L, fees, allocation, risk limits, watchlists and review workflows; integration with Wealth and AI Hub; UK tax-year-aware reporting without pretending to provide tax advice.
+- Prioritise local-first privacy, fictional demo data, schema migrations, backup/restore, validation and auditability. No paid AI API, live trading/execution, or live market-data dependency in the first version.
+- Identify the smallest useful MVP and phased roadmap. Do not write application code or make investment recommendations.
+
+**Task 6 — Produce an integration and release-readiness plan (documentation only).**
+- Review all open Eva PRs and current eva-development baseline. Produce INTEGRATION-AND-RELEASE-PLAN.md on ai-handover.
+- Give a safe merge order and dependency graph for CSV repair, PR #1, PR #2, PR #3, storage safeguards, account-link integrity, CF-3/4/6, trading and deployment. Explicitly flag conflicts and which branch must be rebased/regenerated after another merge.
+- Include an acceptance checklist for desktop/mobile, offline/PWA, backup/restore, encryption/recovery, CSV import, cashflow forecasts, standalone build and fictional-data-only smoke tests.
+- Respect the existing origin warning: GitHub Pages at nikhel-98.github.io/Eva-app/ shares an origin with the user's main Pages site. Recommend a separate origin before real financial data is used.
+- No merge, deployment, release branch creation, or real data.
+
+**Global rules:**
+- Complete Tasks 1–6 in sequence. Do not stop after a task or ask for another prompt.
+- Keep code changes isolated to the specifically authorised branch and scope. Never edit eva-development directly.
+- Do not merge PRs, approve PRs, mark them ready, deploy, or use real financial data. Draft PRs only where explicitly requested above.
+- If a task is blocked, record the precise blocker and proceed to the next task where safe.
+- Do not report tests as passing unless run on the exact stated commit; distinguish local/throwaway tests from branch tests.
