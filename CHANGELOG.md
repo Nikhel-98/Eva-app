@@ -17,3 +17,21 @@
 - Savings-goal contributions are tracking entries only; they do not automatically create bank transactions or move account balances.
 - Holdings and pension valuations remain manually entered. No provider connections, market feeds, return calculations, pension forecasts or tax calculations are included.
 - Browser storage, encryption and multi-tab flows still need full cross-browser testing before real data is used.
+
+
+## v3.2.1 – storage validation and conflict handling
+- Bootstrap now validates each candidate using the application's workspace normaliser or encrypted-envelope validator before promotion.
+- Local encrypted and plaintext copies are inspected independently instead of always preferring the encrypted key.
+- When both local formats are valid but differ, bootstrap preserves them, reports a conflict and pauses normal saving.
+- Encrypted vault metadata is structurally checked; cryptographic authentication still occurs only after passphrase entry.
+- Added regression coverage for validation gating and conflict handling.
+
+
+## v3.2.2 – conservative snapshot conflict handling
+- Compare every application-valid snapshot across IndexedDB, local encrypted storage and local plaintext storage.
+- If any valid snapshots differ, return a conflict without promoting or overwriting any candidate.
+- Keep valid local journal entries untouched when synchronising IndexedDB; only fill missing/invalid entries.
+- Report snapshot availability from the actual validated candidate count.
+- Prevent startup cleanup from deleting the plaintext journal when a conflict has been detected.
+- Bumped app version and service-worker cache to 3.2.2.
+- Automated regression suite: 31 tests passed. Browser E2E, quota, multi-tab and mobile accessibility checks remain outstanding.

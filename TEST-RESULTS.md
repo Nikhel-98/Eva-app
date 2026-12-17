@@ -1,8 +1,8 @@
 # Eva v3.2 — verification
 
 ## Automated checks
-- 29 Node regression tests passed, 0 failed.
-- JavaScript syntax checks passed for app.js, idb-resilience.js, csv-import.js and cashflow-engine.js.
+- 31 Node regression tests passed, 0 failed (v3.2.2).
+- JavaScript syntax checks passed for app.js and idb-resilience.js; the existing CSV and cash-flow modules are also covered by the test suite.
 - ZIP integrity check passed after packaging.
 
 ## New coverage
@@ -20,3 +20,12 @@
 
 ## Data safety
 Keep using fictional data. Automated tests do not prove cross-browser storage safety. Continue exporting regular backups. No bank or third-party accounts are connected.
+
+
+## v3.2.2 development review
+- Added full application validation before IndexedDB bootstrap promotion.
+- Detects differences between any valid IndexedDB, local encrypted and local plaintext snapshots.
+- On conflict, no candidate is promoted and valid copies are not overwritten; normal saves are paused.
+- Corrected snapshot availability reporting and prevented startup cleanup from deleting a valid plaintext copy during a conflict.
+- Regression suite: 31 passed, 0 failed.
+- Real-browser IndexedDB, quota/eviction, multi-tab and encrypted-vault E2E remain unverified.

@@ -66,9 +66,17 @@
     try {
       const value = JSON.parse(item.payload);
       if (item.encrypted || value?.type === 'eva-encrypted-vault') {
-        return value?.type === 'eva-encrypted-vault' && typeof value.ciphertext === 'string' && typeof value.salt === 'string' && typeof value.iv === 'string';
+        return value?.type === 'eva-encrypted-vault' &&
+          value.version === 1 &&
+          value.algorithm === 'AES-GCM' &&
+          value.kdf === 'PBKDF2-SHA-256' &&
+          Number.isInteger(value.iterations) &&
+          typeof value.ciphertext === 'string' &&
+          typeof value.salt === 'string' &&
+          typeof value.iv === 'string';
       }
-      return !!value && typeof value === 'object' && [2, 3, 4, 5, 6].includes(Number(value.schemaVersion));
+      return !!value && typeof value === 'object' &&
+        [2, 3, 4, 5, 6].includes(Number(value.schemaVersion));
     } catch { return false; }
   }
 
@@ -76,6 +84,12 @@
     const value = item?.updatedAt || extractUpdatedAt(item?.payload || '');
     const parsed = value ? Date.parse(value) : 0;
     return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function passesApplicationValidation(item, validatePayload) {
+    if (!isUsable(item) || typeof validatePayload !== 'function') return false;
+    try { return validatePayload(item.payload, !!item.encrypted) === true; }
+    catch { return false; }
   }
 
   async function setMeta(key, value) {
@@ -88,7 +102,7 @@
     });
   }
 
-  async function bootstrap({ plainKey, vaultKey }) {
+  async function bootstrap({ plainKey, vaultKey, validatePayload }) {
     try {
       const db = await open();
       const tx = db.transaction([STORE, META], 'readonly');
@@ -96,34 +110,78 @@
         requestValue(tx.objectStore(STORE).get('latest')),
         requestValue(tx.objectStore(META).get('schema'))
       ]);
-      const localVault = localStorage.getItem(vaultKey);
-      const localPlain = localStorage.getItem(plainKey);
-      const localPayload = localVault || localPlain;
-      const localItem = localPayload ? { payload: localPayload, encrypted: !!localVault, updatedAt: extractUpdatedAt(localPayload) } : null;
-      const validIDB = isUsable(idbItem);
-      const validLocal = isUsable(localItem);
+
+      // Read every candidate independently. Never prefer the encrypted key merely
+      // because it exists: an interrupted vault transition can leave stale copies.
+      const localVaultPayload = localStorage.getItem(vaultKey);
+      const localPlainPayload = localStorage.getItem(plainKey);
+      const localVaultItem = localVaultPayload
+        ? { payload: localVaultPayload, encrypted: true, updatedAt: extractUpdatedAt(localVaultPayload), source: 'local-vault' }
+        : null;
+      const localPlainItem = localPlainPayload
+        ? { payload: localPlainPayload, encrypted: false, updatedAt: extractUpdatedAt(localPlainPayload), source: 'local-plain' }
+        : null;
+
+      const validIDB = passesApplicationValidation(idbItem, validatePayload);
+      const validVault = passesApplicationValidation(localVaultItem, validatePayload);
+      const validPlain = passesApplicationValidation(localPlainItem, validatePayload);
+      const validLocals = [validVault ? localVaultItem : null, validPlain ? localPlainItem : null].filter(Boolean);
+      const candidates = [
+        validIDB ? { ...idbItem, source: 'indexeddb' } : null,
+        ...validLocals
+      ].filter(Boolean);
+
+      // Never choose between different valid snapshots automatically. This includes
+      // IndexedDB-vs-local disagreements as well as encrypted-vs-plain local copies.
+      // Leave every candidate untouched for an explicit recovery decision in the UI.
+      const distinctCandidates = candidates.some((candidate, index) =>
+        candidates.slice(index + 1).some(other =>
+          candidate.payload !== other.payload || !!candidate.encrypted !== !!other.encrypted
+        )
+      );
+      if (distinctCandidates) {
+        const sources = candidates.map(candidate => candidate.source).join(', ');
+        lastStatus = `Storage conflict: different valid snapshots exist (${sources}); none was promoted`;
+        return {
+          available: true,
+          migrated: false,
+          hasSnapshot: candidates.length > 0,
+          encrypted: candidates.length === 1 ? !!candidates[0].encrypted : false,
+          conflict: true,
+          conflictSources: candidates.map(candidate => candidate.source),
+          status: lastStatus
+        };
+      }
+
+      const localItem = validLocals[0] || null;
+      const validLocal = !!localItem;
       let selected = validIDB ? idbItem : null;
       let migrated = false;
 
-      // Reject obviously damaged payloads before copying them over another copy.
-      // The app performs full schema/authentication validation after bootstrap.
-      if (validLocal && (!validIDB || timestamp(localItem) >= timestamp(idbItem))) {
+      // Application validation must succeed before a candidate can be promoted.
+      if (validLocal && (!validIDB || timestamp(localItem) > timestamp(idbItem))) {
+        await put(localItem.payload, !!localItem.encrypted);
         selected = localItem;
-        await put(localPayload, !!localVault);
         migrated = true;
       } else if (validIDB) {
+        // Synchronise only missing/invalid journal entries. Never overwrite a valid
+        // local candidate, even if its timestamp is older or unavailable.
         if (idbItem.encrypted) {
-          localStorage.setItem(vaultKey, idbItem.payload);
-          localStorage.removeItem(plainKey);
+          if (!validVault) localStorage.setItem(vaultKey, idbItem.payload);
+          if (!localPlainItem || !validPlain) localStorage.removeItem(plainKey);
         } else {
-          localStorage.setItem(plainKey, idbItem.payload);
-          localStorage.removeItem(vaultKey);
+          if (!validPlain) localStorage.setItem(plainKey, idbItem.payload);
+          if (!localVaultItem || !validVault) localStorage.removeItem(vaultKey);
         }
+      } else if (validLocal) {
+        await put(localItem.payload, !!localItem.encrypted);
+        selected = localItem;
+        migrated = true;
       }
 
-      await setMeta('schema', { version: 2, migratedFromLocalStorage: migrated || !!meta?.value?.migratedFromLocalStorage });
-      lastStatus = 'IndexedDB primary ready · local copy retained as journal';
-      return { available: true, migrated, hasSnapshot: !!selected, encrypted: !!selected?.encrypted, status: lastStatus };
+      await setMeta('schema', { version: 3, migratedFromLocalStorage: migrated || !!meta?.value?.migratedFromLocalStorage });
+      lastStatus = 'IndexedDB primary ready · local journal retained';
+      return { available: true, migrated, hasSnapshot: !!selected, encrypted: !!selected?.encrypted, conflict: false, status: lastStatus };
     } catch (error) {
       lastStatus = `IndexedDB unavailable · localStorage fallback (${error.message})`;
       return { available: false, migrated: false, hasSnapshot: false, encrypted: false, status: lastStatus, error };

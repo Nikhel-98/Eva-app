@@ -1,4 +1,4 @@
-# Eva v3.2
+# Eva v3.2.2 development review build
 
 Eva is a local-first personal life-admin workspace focused on Wealth, Garage and Energy. Fitness and Travel remain excluded. Muse and ChatGPT integrations are manual, review-before-sharing briefings; no paid AI API is used.
 
@@ -14,10 +14,10 @@ Eva is a local-first personal life-admin workspace focused on Wealth, Garage and
 
 ## Data and privacy
 - IndexedDB is the preferred canonical workspace store; localStorage remains a compatibility journal/fallback.
-- Schema v6 supports v2–v5 migrations. The IndexedDB shape validator now explicitly recognises schema v5 and v6.
+- Schema v6 supports v2–v5 migrations. The IndexedDB adapter recognises schema v5 and v6. v3.2.2 validates every candidate before promotion, detects disagreements across IndexedDB and both localStorage formats, preserves valid copies during conflicts, and pauses saves until recovery is reviewed.
 - Encrypted vault data remains encrypted at rest in the IndexedDB snapshot. AES-256-GCM with PBKDF2-SHA-256 protects the optional vault. Eva cannot recover a forgotten passphrase.
 - No bank, investment provider, pension provider, Google Drive, energy supplier, vehicle provider or AI API is connected.
-- Keep using fictional data. Full real-browser migration, quota, multi-tab, encrypted-vault and mobile accessibility testing remains outstanding. Export backups regularly.
+- Keep using fictional data. Full real-browser migration, quota, multi-tab, encrypted-vault and mobile accessibility testing remains outstanding. The automated tests are regression checks, not a security certification. Export backups regularly.
 
 ## Project files
 - `app.js`: app state, UI and workflows

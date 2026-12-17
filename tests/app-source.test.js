@@ -44,7 +44,7 @@ test('daily cash-flow engine is loaded before the app and included in PWA cache'
   assert.ok(sw.includes("'./cashflow-engine.js'"));
   assert.ok(sw.includes("'./idb-resilience.js'"));
   assert.ok(index.indexOf('idb-resilience.js') < index.indexOf('app.js'));
-  assert.ok(sw.includes('eva-shell-v3-2-0'));
+  assert.ok(sw.includes('eva-shell-v3-2-2'));
 });
 
 test('standalone build embeds current CSV, cash-flow and application scripts', () => {
@@ -84,14 +84,23 @@ test('v3.0 bootstraps IndexedDB before loading app state and retains local journ
 
 test('v3.0 service worker cache is versioned', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /eva-shell-v3-2-0/);
+  assert.match(sw, /eva-shell-v3-2-2/);
 });
 
 test('storage bootstrap checks snapshot shape before promoting it over another copy', () => {
   const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
   assert.match(idb, /function isUsable\(item\)/);
-  assert.match(idb, /validLocal && \(!validIDB \|\| timestamp\(localItem\) >= timestamp\(idbItem\)\)/);
-  assert.match(idb, /validIDB \? idbItem : null/);
+  assert.match(idb, /function passesApplicationValidation\(item, validatePayload\)/);
+  assert.match(idb, /validatePayload\(item\.payload, !!item\.encrypted\) === true/);
+  assert.match(idb, /validatePayload\)/);
+  assert.match(idb, /distinctCandidates/);
+  assert.match(idb, /different valid snapshots exist/);
+  assert.match(idb, /distinctCandidates/);
+  assert.match(idb, /hasSnapshot: candidates.length > 0/);
+  assert.match(idb, /Never overwrite a valid/);
+  assert.match(app, /validatePayload:\(payload,encrypted\)=>/);
+  assert.match(app, /normalise\(JSON\.parse\(payload\)\)/);
+  assert.match(app, /validateVaultEnvelope\(JSON\.parse\(payload\)\)/);
 });
 
 
@@ -124,4 +133,24 @@ test('v3.2 records savings contributions and holding valuation history', () => {
   assert.match(app, /function openWealthForm/);
   assert.match(app, /function openContributionForm/);
   assert.match(app, /goal-contribution-form/);
+});
+
+
+test('storage bootstrap fails closed and pauses saving when two local formats conflict', () => {
+  const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
+  assert.match(idb, /typeof validatePayload !== 'function'\) return false/);
+  assert.match(idb, /if \(distinctCandidates\)/);
+  assert.match(app, /idbBootstrap\.conflict\?new Error/);
+  assert.match(app, /Saving is paused until recovery is reviewed/);
+  assert.match(app, /if\(!idbBootstrap\.conflict\)\{try\{localStorage\.removeItem\(KEY\)/);
+});
+
+
+test('storage bootstrap detects differing valid IndexedDB and local snapshots without promoting either', () => {
+  const idb = fs.readFileSync(path.join(__dirname, '..', 'idb-resilience.js'), 'utf8');
+  assert.match(idb, /const candidates = \[/);
+  assert.match(idb, /candidate\.payload !== other\.payload/);
+  assert.match(idb, /conflictSources: candidates\.map/);
+  assert.match(idb, /if \(!validVault\) localStorage\.setItem/);
+  assert.match(idb, /if \(!validPlain\) localStorage\.setItem/);
 });

@@ -20,7 +20,7 @@ const addDays = (s,n) => { const d=new Date(`${s}T12:00:00`); d.setDate(d.getDat
 function demoState(){
  const m=monthKey(), t=today();
  return {
-  schemaVersion:6, appVersion:'3.2.0', updatedAt:new Date().toISOString(),
+  schemaVersion:6, appVersion:'3.2.2', updatedAt:new Date().toISOString(),
   preferences:{theme:'dark'},
   accounts:[
    {id:'a1',name:'Everyday current account',institution:'Main bank',type:'Current',balance:4260,balanceAsOfDate:t},
@@ -68,7 +68,7 @@ function normalise(s){
  if(!s||![2,3,4,5,6].includes(Number(s.schemaVersion)))throw new Error('Unsupported Eva backup version.');
  const required=['accounts','debts','transactions','budgets','vehicles','garageCosts','reminders','tasks','captures'];
  required.forEach(k=>{if(!Array.isArray(s[k]))throw new Error(`The backup is missing ${k}.`)});
- const out={...s,schemaVersion:6,appVersion:'3.2.0',preferences:{theme:'dark',...(s.preferences||{})},energy:{tariffRate:0.27,exportRate:0.15,standingCharge:0.65,unit:'kWh',readings:[],bills:[],...(s.energy||{})}};
+ const out={...s,schemaVersion:6,appVersion:'3.2.2',preferences:{theme:'dark',...(s.preferences||{})},energy:{tariffRate:0.27,exportRate:0.15,standingCharge:0.65,unit:'kWh',readings:[],bills:[],...(s.energy||{})}};
  ['commitments','netWorthSnapshots','savingsGoals','holdings'].forEach(k=>{if(out[k]===undefined)out[k]=[];if(!Array.isArray(out[k]))throw new Error(`The backup field ${k} must be a list.`)});
  if(!['dark','light'].includes(out.preferences.theme))throw new Error('The appearance setting is invalid.');
  if(!Array.isArray(out.energy.readings)||!Array.isArray(out.energy.bills))throw new Error('The energy section is incomplete.');
@@ -100,8 +100,16 @@ function normalise(s){
 }
 const VAULT_KEY='eva-workspace-encrypted-v1';
 const VAULT_ITERATIONS=250000;
-const idbBootstrap = window.EvaIDBResilience ? await window.EvaIDBResilience.bootstrap({plainKey:KEY,vaultKey:VAULT_KEY}) : {available:false,status:'IndexedDB module unavailable'};
-let state,storageLoadError=null,storageRawSnapshot=null,storageMode='browser';
+const idbBootstrap = window.EvaIDBResilience ? await window.EvaIDBResilience.bootstrap({
+ plainKey:KEY,
+ vaultKey:VAULT_KEY,
+ validatePayload:(payload,encrypted)=>{
+  if(encrypted){validateVaultEnvelope(JSON.parse(payload));return true;}
+  normalise(JSON.parse(payload));
+  return true;
+ }
+}) : {available:false,status:'IndexedDB module unavailable'};
+let state,storageLoadError=idbBootstrap.conflict?new Error('Conflicting encrypted and unencrypted local copies were found. Saving is paused until recovery is reviewed.'):null,storageRawSnapshot=null,storageMode='browser';
 let vaultEnabled=false,vaultLocked=false,vaultKey=null,vaultEnvelope=null,vaultSaveVersion=0,vaultSaveChain=Promise.resolve(),vaultLastSaveOk=true;
 let storedRaw=null;
 let persistenceStatus='Checking browser storage…';
@@ -110,7 +118,7 @@ let idbMirrorChain=Promise.resolve();
 function mirrorToIndexedDB(payload,encrypted){if(!window.EvaIDBResilience||!idbBootstrap.available)return;idbMirrorChain=idbMirrorChain.then(()=>window.EvaIDBResilience.put(payload,encrypted)).then(()=>{idbMirrorStatus='IndexedDB primary current · local journal retained';}).catch(()=>{idbMirrorStatus='IndexedDB write failed · local journal remains';});}
 try{
  const encryptedRaw=localStorage.getItem(VAULT_KEY);
- if(encryptedRaw){storageRawSnapshot=encryptedRaw;try{vaultEnvelope=JSON.parse(encryptedRaw);validateVaultEnvelope(vaultEnvelope);vaultEnabled=true;vaultLocked=true;try{localStorage.removeItem(KEY);}catch{}}catch(e){storageLoadError=e;state=demoState();}}
+ if(encryptedRaw){storageRawSnapshot=encryptedRaw;try{vaultEnvelope=JSON.parse(encryptedRaw);validateVaultEnvelope(vaultEnvelope);vaultEnabled=true;vaultLocked=true;if(!idbBootstrap.conflict){try{localStorage.removeItem(KEY);}catch{}}}catch(e){storageLoadError=e;state=demoState();}}
  else{storedRaw=localStorage.getItem(KEY);storageRawSnapshot=storedRaw;if(storedRaw){try{state=normalise(JSON.parse(storedRaw));}catch(e){storageLoadError=e;state=demoState();}}else state=demoState();}
 }catch(e){storageMode='session';state=demoState();}
 let page='overview', subtab={wealth:'Overview',garage:'Vehicles',energy:'Overview'};
