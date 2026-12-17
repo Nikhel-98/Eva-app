@@ -131,8 +131,137 @@
       return explicit;
     }
     const raw = String(amountValue ?? '');
-    if (raw.includes('€')) return 'EUR';
+    if (raw.includes('€') || /\\bEUR\\b/i.test(raw)) return 'EUR';
     if (raw.includes('
+    if (/^(income|credit|deposit|paid in|money in|in)$/.test(raw)) return 'income';
+    if (/^(expense|debit|payment|purchase|withdrawal|paid out|money out|out)$/.test(raw)) return 'expense';
+    if (signMode === 'positive-expense') return signedAmount >= 0 ? 'expense' : 'income';
+    if (signMode === 'positive-income') return signedAmount >= 0 ? 'income' : 'expense';
+    return signedAmount >= 0 ? 'income' : 'expense';
+  }
+
+  function mapRows(table, mapping, signMode = 'signed') {
+    const imported = [], skipped = [];
+    const hasSplit = mapping.moneyIn >= 0 || mapping.moneyOut >= 0;
+    const hasAmount = mapping.amount >= 0;
+    if (mapping.date < 0 || mapping.description < 0 || (!hasSplit && !hasAmount)) {
+      throw new Error('Map a Date, Description and either Amount or Money In / Money Out before previewing.');
+    }
+    table.rows.forEach((row, index) => {
+      const rowNumber = index + 2;
+      if (!row.some(v => String(v ?? '').trim() !== '')) return;
+      const date = bankDate(row[mapping.date]);
+      const description = String(row[mapping.description] ?? '').trim();
+      const status = mapping.status >= 0 ? normalizeHeader(row[mapping.status]) : '';
+      if (/^(declined|rejected|failed|cancelled|canceled|voided)$/.test(status)) { skipped.push({ row: rowNumber, reason: `Payment status is ${status}; it was not imported.` }); return; }
+      if (!date) { skipped.push({ row: rowNumber, reason: 'Date is missing or not recognised.' }); return; }
+      if (!description) { skipped.push({ row: rowNumber, reason: 'Description is blank.' }); return; }
+      let signedAmount = null;
+      if (hasSplit) {
+        const incomingRaw = mapping.moneyIn >= 0 ? row[mapping.moneyIn] : '';
+        const outgoingRaw = mapping.moneyOut >= 0 ? row[mapping.moneyOut] : '';
+        const incoming = incomingRaw === '' ? 0 : csvMoney(incomingRaw);
+        const outgoing = outgoingRaw === '' ? 0 : csvMoney(outgoingRaw);
+        if ((incoming === null) || (outgoing === null)) { skipped.push({ row: rowNumber, reason: 'Money In / Money Out contains an invalid amount.' }); return; }
+        if (incoming > 0 && outgoing > 0) { skipped.push({ row: rowNumber, reason: 'Both Money In and Money Out are populated; check the row.' }); return; }
+        signedAmount = Math.abs(incoming) - Math.abs(outgoing);
+      } else {
+        signedAmount = csvMoney(row[mapping.amount]);
+        if (signedAmount === null) { skipped.push({ row: rowNumber, reason: 'Amount is blank or not a valid number.' }); return; }
+      }
+      if (Math.abs(signedAmount) < 0.000001) { skipped.push({ row: rowNumber, reason: 'Amount is zero.' }); return; }
+      const currency = detectCurrency(hasSplit ? `${row[mapping.moneyIn] ?? ''} ${row[mapping.moneyOut] ?? ''}` : row[mapping.amount], mapping.currency >= 0 ? row[mapping.currency] : '');
+      if (currency !== 'GBP') { skipped.push({ row: rowNumber, reason: `Currency ${currency} is not supported by this GBP-only import yet; row was not converted or imported.` }); return; }
+      let type = classifyDirection(mapping.direction >= 0 ? row[mapping.direction] : '', signedAmount, signMode);
+      if (hasSplit) type = signedAmount >= 0 ? 'income' : 'expense';
+      const category = mapping.category >= 0 && String(row[mapping.category] ?? '').trim()
+        ? String(row[mapping.category]).trim() : (type === 'income' ? 'Income' : 'Other');
+      imported.push({
+        date, description, category, type, amount: Math.abs(signedAmount), _row: rowNumber
+      });
+    });
+    return { imported, skipped };
+  }
+
+  function markDuplicates(imported, existing) {
+    const counts = new Map();
+    (existing || []).forEach(t => {
+      const key = [t.date, String(t.description || '').trim().toLowerCase(), t.type, Number(t.amount || 0).toFixed(2)].join('|');
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    return (imported || []).map(t => {
+      const key = [t.date, String(t.description || '').trim().toLowerCase(), t.type, Number(t.amount || 0).toFixed(2)].join('|');
+      const remaining = counts.get(key) || 0;
+      if (remaining > 0) counts.set(key, remaining - 1);
+      return { ...t, duplicate: remaining > 0 };
+    });
+  }
+
+  return { detectDelimiter, parseCSV, normalizeHeader, guessMapping, bankDate, csvMoney, detectCurrency, mapRows, markDuplicates };
+});
+)) return 'USD';
+    if (/\\bEUR\\b/i.test(raw)) return 'EUR';
+    if (/\\bUSD\\b/i.test(raw)) return 'USD';
+    if (/\\bGBP\\b/i.test(raw) || raw.includes('£')) return 'GBP';
+    return 'GBP';
+  }
+
+  function classifyDirection(value, signedAmount, signMode) {
+    const raw = normalizeHeader(value);
+    if (/^(income|credit|deposit|paid in|money in|in)$/.test(raw)) return 'income';
+    if (/^(expense|debit|payment|purchase|withdrawal|paid out|money out|out)$/.test(raw)) return 'expense';
+    if (signMode === 'positive-expense') return signedAmount >= 0 ? 'expense' : 'income';
+    if (signMode === 'positive-income') return signedAmount >= 0 ? 'income' : 'expense';
+    return signedAmount >= 0 ? 'income' : 'expense';
+  }
+
+  function mapRows(table, mapping, signMode = 'signed') {
+    const imported = [], skipped = [];
+    const hasSplit = mapping.moneyIn >= 0 || mapping.moneyOut >= 0;
+    const hasAmount = mapping.amount >= 0;
+    if (mapping.date < 0 || mapping.description < 0 || (!hasSplit && !hasAmount)) {
+      throw new Error('Map a Date, Description and either Amount or Money In / Money Out before previewing.');
+    }
+    table.rows.forEach((row, index) => {
+      const rowNumber = index + 2;
+      if (!row.some(v => String(v ?? '').trim() !== '')) return;
+      const date = bankDate(row[mapping.date]);
+      const description = String(row[mapping.description] ?? '').trim();
+      if (!date) { skipped.push({ row: rowNumber, reason: 'Date is missing or not recognised.' }); return; }
+      if (!description) { skipped.push({ row: rowNumber, reason: 'Description is blank.' }); return; }
+      let signedAmount = null;
+      if (hasSplit) {
+        const incomingRaw = mapping.moneyIn >= 0 ? row[mapping.moneyIn] : '';
+        const outgoingRaw = mapping.moneyOut >= 0 ? row[mapping.moneyOut] : '';
+        const incoming = incomingRaw === '' ? 0 : csvMoney(incomingRaw);
+        const outgoing = outgoingRaw === '' ? 0 : csvMoney(outgoingRaw);
+        if ((incoming === null) || (outgoing === null)) { skipped.push({ row: rowNumber, reason: 'Money In / Money Out contains an invalid amount.' }); return; }
+        if (incoming > 0 && outgoing > 0) { skipped.push({ row: rowNumber, reason: 'Both Money In and Money Out are populated; check the row.' }); return; }
+        signedAmount = Math.abs(incoming) - Math.abs(outgoing);
+      } else {
+        signedAmount = csvMoney(row[mapping.amount]);
+        if (signedAmount === null) { skipped.push({ row: rowNumber, reason: 'Amount is blank or not a valid number.' }); return; }
+      }
+      if (Math.abs(signedAmount) < 0.000001) { skipped.push({ row: rowNumber, reason: 'Amount is zero.' }); return; }
+      let type = classifyDirection(mapping.direction >= 0 ? row[mapping.direction] : '', signedAmount, signMode);
+      if (hasSplit) type = signedAmount >= 0 ? 'income' : 'expense';
+      const category = mapping.category >= 0 && String(row[mapping.category] ?? '').trim()
+        ? String(row[mapping.category]).trim() : (type === 'income' ? 'Income' : 'Other');
+      imported.push({
+        date, description, category, type, amount: Math.abs(signedAmount), _row: rowNumber
+      });
+    });
+    return { imported, skipped };
+  }
+
+  return { detectDelimiter, parseCSV, normalizeHeader, guessMapping, bankDate, csvMoney, mapRows };
+});
+) || /\\bUSD\\b/i.test(raw)) return 'USD';
+    if (raw.includes('£') || /\\bGBP\\b/i.test(raw)) return 'GBP';
+    return 'GBP';
+  }
+
+  function classifyDirection(value, signedAmount, signMode) {
     const raw = normalizeHeader(value);
     if (/^(income|credit|deposit|paid in|money in|in)$/.test(raw)) return 'income';
     if (/^(expense|debit|payment|purchase|withdrawal|paid out|money out|out)$/.test(raw)) return 'expense';
