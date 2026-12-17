@@ -102,6 +102,32 @@
     });
   }
 
+  async function quarantined() {
+    const db = await open();
+    const tx = db.transaction(META, 'readonly');
+    return (await requestValue(tx.objectStore(META).get('quarantine')))?.value || [];
+  }
+
+  // A copy that fails validation is kept (the last 5) rather than thrown away, so it can be downloaded later.
+  // Readable bytes are never kept once the workspace is encrypted: that would undo encryption (S1).
+  async function setAside(items, workspaceEncrypted) {
+    const keep = items.filter(item => item && typeof item.payload === 'string' && item.payload && (item.encrypted || !workspaceEncrypted));
+    if (!keep.length) return;
+    const added = keep.map(item => ({ source: item.source, encrypted: !!item.encrypted, payload: item.payload, at: new Date().toISOString() }));
+    await setMeta('quarantine', [...(await quarantined()), ...added].slice(-5));
+  }
+
+  async function dropReadableSetAside() {
+    const copies = await quarantined();
+    const encryptedOnly = copies.filter(copy => copy.encrypted);
+    if (encryptedOnly.length !== copies.length) await setMeta('quarantine', encryptedOnly);
+  }
+
+  // localStorage is a journal only: a full or blocked journal must not stop IndexedDB from being used.
+  function journalWrite(action) {
+    try { action(); return true; } catch { return false; }
+  }
+
   async function bootstrap({ plainKey, vaultKey, validatePayload }) {
     try {
       const db = await open();
@@ -160,18 +186,21 @@
 
       // Application validation must succeed before a candidate can be promoted.
       if (validLocal && (!validIDB || timestamp(localItem) > timestamp(idbItem))) {
+        // An unreadable IndexedDB copy may come from a newer Eva (a later schema): keep its bytes first.
+        if (!validIDB && idbItem) await setAside([{ ...idbItem, source: 'indexeddb' }], !!localItem.encrypted);
         await put(localItem.payload, !!localItem.encrypted);
         selected = localItem;
         migrated = true;
       } else if (validIDB) {
         // Synchronise only missing/invalid journal entries. Never overwrite a valid
         // local candidate, even if its timestamp is older or unavailable.
+        await setAside([validVault ? null : localVaultItem, validPlain ? null : localPlainItem], !!idbItem.encrypted);
         if (idbItem.encrypted) {
-          if (!validVault) localStorage.setItem(vaultKey, idbItem.payload);
-          if (!localPlainItem || !validPlain) localStorage.removeItem(plainKey);
+          if (!validVault) journalWrite(() => localStorage.setItem(vaultKey, idbItem.payload));
+          if (!localPlainItem || !validPlain) journalWrite(() => localStorage.removeItem(plainKey));
         } else {
-          if (!validPlain) localStorage.setItem(plainKey, idbItem.payload);
-          if (!localVaultItem || !validVault) localStorage.removeItem(vaultKey);
+          if (!validPlain) journalWrite(() => localStorage.setItem(plainKey, idbItem.payload));
+          if (!localVaultItem || !validVault) journalWrite(() => localStorage.removeItem(vaultKey));
         }
       } else if (validLocal) {
         await put(localItem.payload, !!localItem.encrypted);
@@ -181,7 +210,9 @@
 
       await setMeta('schema', { version: 3, migratedFromLocalStorage: migrated || !!meta?.value?.migratedFromLocalStorage });
       lastStatus = 'IndexedDB primary ready · local journal retained';
-      return { available: true, migrated, hasSnapshot: !!selected, encrypted: !!selected?.encrypted, conflict: false, status: lastStatus };
+      // The app reads this when the journal could not hold the copy (for example, localStorage is full).
+      const snapshot = selected ? { payload: selected.payload, encrypted: !!selected.encrypted } : null;
+      return { available: true, migrated, hasSnapshot: !!selected, encrypted: !!selected?.encrypted, conflict: false, snapshot, status: lastStatus };
     } catch (error) {
       lastStatus = `IndexedDB unavailable · localStorage fallback (${error.message})`;
       return { available: false, migrated: false, hasSnapshot: false, encrypted: false, status: lastStatus, error };
@@ -191,6 +222,31 @@
   function queueWrite(payload, encrypted) {
     writeChain = writeChain.catch(() => {}).then(() => put(payload, encrypted));
     return writeChain;
+  }
+
+  // Writes a snapshot so that a failure at any step still leaves a valid copy, and no stale readable one:
+  // 1. IndexedDB, read back to check it holds exactly this copy (throws if not: nothing else is touched);
+  // 2. the localStorage journal; if it is full, its now-stale copy is removed, so the next start finds one copy;
+  // 3. only then the other format's copy (the readable one when encrypting, the vault when decrypting).
+  async function commitNow({ payload, encrypted, plainKey, vaultKey }) {
+    await put(payload, encrypted);
+    const back = await get();
+    if (!back || back.payload !== payload || !!back.encrypted !== !!encrypted) throw new Error('IndexedDB did not keep the new copy');
+    if (encrypted) await dropReadableSetAside();
+    const ownKey = encrypted ? vaultKey : plainKey, otherKey = encrypted ? plainKey : vaultKey;
+    const journal = journalWrite(() => localStorage.setItem(ownKey, payload));
+    if (!journal) journalWrite(() => localStorage.removeItem(ownKey));
+    journalWrite(() => localStorage.removeItem(otherKey));
+    lastStatus = journal ? 'IndexedDB primary current · local journal retained' : 'IndexedDB primary current · local journal full, so only IndexedDB holds the latest copy';
+    return { journal };
+  }
+
+  // Queued with this tab's other writes, so the read-back sees this save. If another tab writes in between, the
+  // read-back differs and commit throws before localStorage is touched.
+  function commit(options) {
+    const result = writeChain.catch(() => {}).then(() => commitNow(options));
+    writeChain = result;
+    return result;
   }
 
   async function remove() {
@@ -203,5 +259,5 @@
     });
   }
 
-  window.EvaIDBResilience = Object.freeze({ open, get, put: queueWrite, remove, bootstrap, status: () => lastStatus });
+  window.EvaIDBResilience = Object.freeze({ open, get, put: queueWrite, commit, remove, bootstrap, quarantined, status: () => lastStatus });
 })();
