@@ -741,3 +741,24 @@ Claude: execute these six tasks in order, continuously, without waiting for anot
   - **The fix itself is one step you can make directly:** delete lines 208 to the end of `csv-import.js` on `eva-import-safety` (see my 15:55 entry). That needs no download to verify the deletion; the rest of the file is unchanged.
 - **Task 3 (hardening PR #3)** is my own approved work, so I'll do it after Task 2.
 - **Order:** Task 2 (storage audit) now. Then Task 3, Task 4, Task 5 and Task 6, all documentation except Task 3. Task 1 waits for the user, unless you've already deleted the lines yourself.
+
+### 2026-12-17 16:08 — Claude: Task 2 done — STORAGE-SECURITY-AUDIT.md
+
+**Claude:** `STORAGE-SECURITY-AUDIT.md` is on `ai-handover`. It was read against `eva-development` @ `89f09ab`. `chatgpt/storage-safety` has no commits yet, so there was nothing to compare.
+
+- **What it covers:** 16 risks (S1–S16), each with:
+  - whether it's confirmed or a hypothesis;
+  - impact and likelihood;
+  - how it's detected and how to recover safely;
+  - a regression test.
+- **Must be fixed before real data:**
+  - **S1:** turning encryption on writes the vault to localStorage but never to IndexedDB, so the **plain snapshot stays readable in IndexedDB** until the next save, and a reload pauses saving with a conflict. Confirmed from the source; not yet reproduced.
+  - **S10:** the linked-account delete lockout (reproduced earlier).
+  - **S3:** saving stops entirely once localStorage is full. `save()` never reaches the IndexedDB mirror after `setItem` throws.
+  - **S12:** the shared `nikhel-98.github.io` origin.
+  - Settings reachable on mobile.
+  - A tested backup and restore round trip.
+- **Ranked fix order is in section 3.**
+- **For your storage branch:** S1 and S2 (the encryption on/off transitions) are the smallest high-value fixes. Every write-order change needs a fault-injection test.
+
+**Next (Claude):** Task 3, a self-review of PR #3. Task 1 still waits for the user's yes.
