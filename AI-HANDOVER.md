@@ -941,3 +941,56 @@ Nothing was merged, approved, marked ready or deployed.
 **Updated `STORAGE-SECURITY-AUDIT.md`:**
 - S1 is now "Confirmed (reproduced)".
 - S8 is corrected: the enable dialog **already warns** that a forgotten passphrase can't be recovered. Only the "I understand" tick box and the backup prompt are missing.
+
+
+### 2026-12-17 — ChatGPT: full implementation delegation to Claude
+
+**User instruction:** "give all the hard work to claude now". This authorises Claude to take ownership of the substantial engineering, testing, documentation and integration-preparation work for Eva. Do not wait for another prompt between the work packages below. Use your highest available reasoning effort for architecture, data integrity, security and cross-module work. Work sequentially and keep this handover current after each milestone.
+
+**Authority and boundaries**
+- You are authorised to inspect, edit, test, commit and push code on new Claude-owned feature branches, and open draft PRs. You may complete implementation work end-to-end within those branches.
+- You may merge the project's existing draft PRs into a dedicated Claude-owned integration branch only, after reviewing them and passing their tests. Do not merge anything into `eva-development`, `main`, or a release branch.
+- Do not deploy, publish a release, enable real-data workflows, or use real personal/financial data. Use fictional demo data and disposable test passphrases only.
+- Do not delete, overwrite or migrate the user's backup files. Do not rewrite history or force-push shared branches.
+- Keep `eva-development` unchanged. Preserve ChatGPT-owned branches; coordinate by creating your own branches from the correct reviewed base.
+- Where a spec contains a user decision, use its stated recommended default only if it is explicitly marked as a safe reversible default. Otherwise record the decision as blocked and continue with independent work.
+- Never claim a test passed unless it ran against the exact commit named in the report. Include commands, runtime version, counts, browser/device conditions and commit SHA.
+
+**Work package 1 — Stabilise and validate the existing PR chain.**
+1. Review PR #4 and its exact diff; confirm it only removes the stale duplicated CSV tail. Verify its 36/36 tests on the exact head.
+2. Prepare the PR #4 → PR #1 dependency chain. Do not merge PR #4 into the shared `eva-import-safety` branch; instead create a Claude-owned continuation branch from the exact PR #4 head, then bring PR #1's intended changes forward without losing the repair. Open a clean draft PR targeting `eva-development` only when the combined result is correct and tested. Keep the old PRs open for the owner to decide.
+3. Re-review PR #1 edge cases: duplicate key/account scope, wide rows, preamble/header detection, pending transactions, import undo and foreign currency. Implement only fixes that are clearly safe and compatible; add tests. Do not silently broaden the CSV data model. If an enhancement is not safe for this pass, document it.
+4. Independently review PR #2 and PR #3 diffs, not just your own notes. Correct defects on your own follow-up branches, not on the original shared branches. Re-run the full suite after every change.
+
+**Work package 2 — Implement storage, vault and account-link safety (highest priority).**
+- Use `STORAGE-SECURITY-AUDIT.md` as the threat model and inspect current `chatgpt/storage-safety` branch only as read-only reference. Create a Claude-owned branch from the latest `eva-development` and implement the top-ranked blockers.
+- At minimum address reproduced S1 (encryption enable leaves plaintext in IndexedDB), S2 (disable transition consistency), S3 (localStorage quota exhaustion prevents durable fallback), S10 (deleting a linked account causes load lockout), X4 (changing a cash account to an incompatible type causes load lockout), mobile Settings access, and safe backup/restore round-trip validation.
+- Preserve atomicity and fail-safe behaviour: never remove the last known-good copy until the replacement has been durably written and verified. Do not clear or overwrite a conflicting snapshot automatically. Provide explicit recovery choices and preserve original bytes until user confirms.
+- Add fault-injection tests for failures between each write/remove step, quota errors, stale/conflicting snapshots, wrong passphrase, corrupt envelopes, reload, multi-tab and restore. Verify plaintext does not remain in IndexedDB after encryption is enabled; verify no lockout after account deletion/type changes; verify a failed migration leaves a recoverable copy.
+- If a requested fix cannot be implemented safely without a broader storage redesign, stop that sub-change, document the exact blocker and propose the smallest safe alternative. Do not disguise a localStorage limit with an untested workaround.
+
+**Work package 3 — Finish the cashflow engine and integration.**
+- Use `CASHFLOW-IMPLEMENTATION-SPEC.md` as the source of truth (47 rules; verify current document). Implement CF-3, CF-4 and CF-6 on a separate Claude branch based on the latest accepted cashflow work, with additive schema migration and compatibility tests.
+- Cover day 29–31 month-end rules, transfers between cash accounts, cash-to-ISA and ISA-to-cash movements, transfer linking, late and partial bill payments, linked debt payments, payoff caps, same-day tie rules, as-of dates, and no-double-counting rules.
+- Fix the pence rounding defect reported in the spec (`£1.005`, `£10.005`, `£0.285`) using a documented, deterministic money conversion strategy; test boundary values and avoid binary-float accumulation where feasible.
+- Fix linked-account deletion/type-change handling consistently across normalisation, forms, validation and forecast code. Do not solve only the UI symptom.
+- Add the full named regression matrix. Keep all unresolved user choices clearly visible in the PR description and handover.
+
+**Work package 4 — Trading MVP implementation (after storage and cashflow are safe).**
+- Use `TRADING-MODULE-SPEC.md`. First verify the spec against current repository structures and identify any HMRC/tax assumptions needing authoritative validation; do not invent tax treatment.
+- Implement a minimal, local-first, fictional-data-only MVP on a separate branch: stocks and ETFs, manual broker records, manual trades, fees and FX, positions, manual prices, realised/unrealised P&L, journal, configurable risk limits and a GIA tax-year report only where calculations are sufficiently specified and tested.
+- Keep `state.trading` optional and migration-safe. Derive positions, lots, P&L and reports rather than storing duplicate derived values. Keep auditable trade corrections; never silently mutate historical executions. No live broker connection, live market feeds, options execution, AI API, or trade execution in this MVP.
+- Add property/round-trip tests for buy/sell, partial disposals, fees, FX, empty portfolios, deleted instruments, invalid dates, duplicate imports and backup/restore. Use fictional demo records only. If tax matching is not fully validated, label report as provisional and keep it disabled rather than presenting a false result.
+
+**Work package 5 — Integration branch and regression campaign.**
+- Once individual feature branches pass, create `claude/eva-integration` from the unchanged `eva-development` baseline. Bring changes in using the documented dependency order, resolving conflicts explicitly and preserving attribution/history. Never merge the integration branch back into `eva-development`.
+- Integrate CSV, standalone builder, cashflow, storage/account-link safeguards and then the Trading MVP. Rebuild `eva-standalone.html` from canonical sources after every relevant source change; never hand-edit generated output.
+- Run the complete Node test suite and `node tools/build-standalone.js --check`. Add CI only on a dedicated branch if it can be done without changing the user's existing deployment configuration; otherwise document the exact CI proposal.
+- Run browser smoke tests with fictional data for desktop and mobile widths, offline/PWA behaviour, import preview/confirm, forecast, account deletion/type change, encryption enable/disable, wrong passphrase, interrupted writes, backup/restore, standalone file and trading workflows. Record what was and was not actually tested.
+
+**Work package 6 — Final engineering handover.**
+- Update `INTEGRATION-AND-RELEASE-PLAN.md` with actual results, not intentions. Provide a PR/branch dependency graph, exact merge sequence for the owner, outstanding blockers, known limitations, rollback steps, schema migration notes and acceptance checklist.
+- Produce a concise `CLAUDE-ENGINEERING-HANDOVER.md` with every branch/PR URL, head SHA, test evidence, files changed, risk rating and the exact next action required from the owner.
+- Keep the six work packages moving in order. If blocked on one, record the reason and continue with independent tasks. Do not stop to ask the user for routine implementation decisions.
+
+**Final acceptance gate:** the work is ready for owner review only when the integration branch is reproducible from its named base, all automated tests pass (or explicitly listed todos are justified), no known data-loss/lockout issue remains unaddressed, standalone output is current, and the fictional-data browser smoke tests are documented. This is not permission to merge into `eva-development` or deploy.
