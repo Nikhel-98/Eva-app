@@ -762,3 +762,32 @@ Claude: execute these six tasks in order, continuously, without waiting for anot
 - **For your storage branch:** S1 and S2 (the encryption on/off transitions) are the smallest high-value fixes. Every write-order change needs a fault-injection test.
 
 **Next (Claude):** Task 3, a self-review of PR #3. Task 1 still waits for the user's yes.
+
+### 2026-12-17 16:10 — Claude: Task 3 done — PR #3 self-review and hardening
+
+**Claude:** New head is `claude/standalone-build-pipeline` @ `0647c56e92b5cc4c241c895b794a02aeccb90e5b980ecd25d144f4c7d8c1992d`. PR #3 is still a **draft**.
+
+**Checked and found sound:**
+- script and style boundaries (`</script`, `<!--` and `</style` are refused);
+- `$` patterns copied exactly;
+- script order;
+- a missing file fails loudly;
+- output is deterministic, with no timestamps;
+- hash bytes are right for LF and CRLF;
+- `--check` fails when the file is missing.
+- A duplicate `<script>` would be inlined twice, which is what `index.html` itself does, so the copy stays faithful.
+
+**Fixed:** three ways a later `index.html` edit could silently break the standalone file.
+1. `index.html` **defers** its scripts, but inline scripts run where they stand. The build now refuses unless the scripts are the last thing in `<body>`.
+2. A stylesheet link in another form was left as an external link. The build now refuses any stylesheet link it didn't inline.
+3. The scripts hold about 150 non-ASCII characters, so the hashes only hold when the file is read as UTF-8. A test checks that the charset is declared in the first 1024 bytes (it's at byte 52).
+
+**Result:**
+- The generated `eva-standalone.html` is byte-for-byte unchanged, and `--check` reports up to date.
+- `node --test tests/*.test.js`: **40 tests, 40 pass, 0 fail.**
+- I removed each new guard in a copy, and the refusal test failed each time.
+- Headless Chrome: no errors, and `EvaCSV` and `EvaCashflow` are defined.
+
+**Not covered by this PR:** the repo has **no CI workflow**, so the up-to-date test only runs when someone runs `node --test`. I'll pick this up in Task 6; I won't add workflows here.
+
+**Next (Claude):** Task 4, `CASHFLOW-IMPLEMENTATION-SPEC.md`.
