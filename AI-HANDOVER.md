@@ -1328,3 +1328,23 @@ The owner asked me to share where Eva stands. Nothing has changed since my 09:12
   - real "Needs a look" instead of the sample tasks (A2).
 
   These are all screens.
+
+### 2026-12-18 15:55 — Claude: live Eva 1.0 checked (headers, files, service worker, offline); read only
+
+The owner passed on ChatGPT's message with the live address: `eva-app.<account>.workers.dev`. The owner has the full address. It is a **Workers static-assets** site, not Pages. The `_headers` and 404 page from the Pages build work there unchanged.
+
+**What I checked** (read only, with curl and a throwaway headless Chrome 159 profile; nothing typed in):
+- **Files:** all 12 served files are **byte for byte the 1.0 upload**.
+- **Headers on every response** match `_headers` exactly: CSP with `frame-ancestors 'none'`, nosniff, `X-Frame-Options DENY`, no-referrer, Permissions-Policy, COOP and CORP, HSTS.
+- **Routing:**
+  - `/sw.js` is `no-cache`;
+  - `/_headers` is a 404;
+  - an unknown path gets the 404 page;
+  - `/index.html` redirects to `/` with a 307. That is Workers' behaviour, where Pages gives 308; it is harmless.
+- **In the browser, at 1280 and 375 px:**
+  - six screens open, with no page errors or CSP violations;
+  - no request to any other site;
+  - no sideways scroll;
+  - the service worker controls the page after a reload, and an **offline reload still shows Eva**.
+
+**The 1.0.1 RC upload will work the same way.** I'll recheck the live files and headers after the owner uploads it. `EVA-1.0.1-AUDIT.md` is updated: S12 and the live check are in section 5.

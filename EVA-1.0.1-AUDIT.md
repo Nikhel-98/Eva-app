@@ -134,7 +134,7 @@ The status of each finding from `STORAGE-SECURITY-AUDIT.md` (17 Dec), on 93f3e56
 | S9 | Restoring a backup | **Tested**: plain and encrypted; the vault is touched only after decrypting and validating | storage-safety backup (5) |
 | S10 | One delete made Eva refuse its own data | **Fixed**: linked deletes are refused, and bad links are cleared on load with a notice | storage-safety X1, X2, X4 |
 | S11 | Schema mixing | **Tested**: an older copy migrates; a newer copy is set aside, not overwritten | Unit S11; storage-safety migration |
-| S12 | Another site on the same origin | **Addressed by hosting**: a Cloudflare Pages project has its own address. **Unverified live:** the real address is needed (the one in earlier docs belongs to someone else) | — |
+| S12 | Another site on the same origin | **Addressed by hosting**: Eva has its own `eva-app.<account>.workers.dev` address (Cloudflare Workers static assets, not Pages) | Live check 18 Dec: all 12 files are 1.0's, byte for byte; headers match `_headers` exactly |
 | S13 | XSS | **OK**: `script-src 'self'`, no inline script, `esc()` on user text; no console or CSP errors on any screen | Sweep; tour |
 | S14 | A lost or shared device | **Design**: the vault protects stored data; plain backups in Downloads do not. `BACKUP-AND-RECOVERY.md` says so | — |
 | S15 | The browser clears storage | **Mitigated**: persistence is requested on every start and the result shown. Headless Chrome reports "not granted". **Real phones and Safari are untested** | Restart suite P (3 states) |
@@ -155,7 +155,7 @@ first pass an independent review. These are still unproven:
    after 7 days without a visit);
 2. two tabs open at once (S6);
 3. closing the tab during an encrypted save (S5);
-4. the live security headers on the real address.
+4. ~~the live security headers~~: checked on 1.0, 18 Dec (section 5). Check again after the 1.0.1 upload.
 
 **Recommendation:** keep fictional data only until items 1–4 are done and an independent reviewer has signed off.
 
@@ -198,18 +198,39 @@ recorded by the run: `93f3e5623ee658bd37ee5552f6e24761aa8e3d1a0a945db66d179339c6
 - a browser other than Chrome;
 - two tabs at once;
 - an instant close during an encrypted save;
-- the live Cloudflare headers.
+- the live Cloudflare headers (checked on the live 1.0, 18 Dec; see below).
 
 The live headers need the real address. The service worker is checked for its cache name and file list, and the
 production-build suite runs with the service worker blocked. An offline reload was not tested in this round.
+
+**Live 1.0 check** (18 Dec, `eva-app.<account>.workers.dev`, read only, in a throwaway browser profile):
+- **Files:** all 12 are byte for byte the 1.0 upload (`appVersion` 3.2.2, cache `eva-shell-v3-2-2-schema7`).
+- **Headers on every response,** matching `_headers` line for line:
+  - CSP with `frame-ancestors 'none'`;
+  - nosniff;
+  - `X-Frame-Options: DENY`;
+  - `Referrer-Policy: no-referrer`;
+  - Permissions-Policy;
+  - COOP and CORP same-origin;
+  - HSTS one year.
+- **Service worker and routing:**
+  - `/sw.js` is `no-cache`;
+  - `/_headers` is not served (404);
+  - an unknown path gets the 404 page;
+  - `/index.html` redirects to `/` with a **307** (Workers) rather than Pages' 308, which is harmless.
+- **In headless Chrome 159, at 1280 and 375 px:**
+  - all six screens open, with no page errors or CSP violations;
+  - no request to any other site;
+  - no sideways scroll;
+  - the service worker controls the page after a reload;
+  - **an offline reload still shows Eva.**
 
 ## 6. Outstanding issues and next actions
 
 **Before any upload of 1.0.1 (the owner's decisions):**
 1. Approve the 1.0.1 release candidate in PR #10. The owner uploads `Eva-1.0.1-rc-upload.zip`; Claude does not
    deploy.
-2. Give Claude the real Pages address, so that the live security headers and the service worker can be checked after
-   the upload.
+2. ~~Give Claude the real address~~: done (a workers.dev address). After the 1.0.1 upload, Claude rechecks the live files and headers.
 
 **Before real financial data (separate decision):**
 
