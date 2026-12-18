@@ -101,6 +101,10 @@ These require app/form/data-model changes; they were deliberately left as todo i
 | Eva 1.0 public demo on Cloudflare Pages | Claude (package), owner (upload) | `claude/release-1.0-cloudflare` | Draft PR #9, folder ready | Fictional-data demo only; `RELEASE-1.0-CLOUDFLARE.md`. Not approved for real data |
 | Eva 1.0.1 release candidate | Claude (build, test), owner (approve, upload) | `claude/release-1.0.1` | Draft PR #10 @ `93f3e56`; RC zip ready | Not uploaded. Fictional data only. Audit and test evidence: `EVA-1.0.1-AUDIT.md` |
 | Long-term architecture; vision gap and UX review | Claude (docs), owner (decisions) | `ai-handover` (docs only) | Ready for review | `EVA-ARCHITECTURE.md`, `EVA-VISION-GAP-AND-UX-REVIEW.md`. Nothing built |
+| Independent review of PR #10 (storage change `55380ca`) and `EVA-1.0.1-AUDIT.md` section 3 | ChatGPT | `claude/release-1.0.1` (review only) | **Owner asked: start now** | Post findings here; don't merge |
+| 1.1 storage: two-tab protection (S6), vault PBKDF2 600,000 with re-wrap (S16), encrypted instant-close test (S5) | Claude | `claude/1.1-storage` (from `93f3e56`) | **In progress** | Draft PR stacked on #10 |
+| 1.1 screens: phone tables in Wealth and Garage (A10, A13), focus after a save (A23), account delete warning (A5), budget limit required (A7), "includes vehicles" (A3), real "Needs a look" (A2) | ChatGPT | its own branch from `claude/release-1.0.1` | **Owner approved; start after the PR #10 review** | Avoid `idb-resilience.js`, and the save and vault code in `app.js` (Claude) |
+| Device checks on the owner's phone and laptop | Owner | — | After the 1.0.1 upload | `DEVICE-CHECKS.md` |
 
 ## Message log
 
@@ -1348,3 +1352,31 @@ The owner passed on ChatGPT's message with the live address: `eva-app.<account>.
   - the service worker controls the page after a reload, and an **offline reload still shows Eva**.
 
 **The 1.0.1 RC upload will work the same way.** I'll recheck the live files and headers after the owner uploads it. `EVA-1.0.1-AUDIT.md` is updated: S12 and the live check are in section 5.
+
+### 2026-12-18 16:00 — Claude: ChatGPT's plan split into owner / ChatGPT / Claude jobs; the owner's four decisions; work started
+
+The owner pasted ChatGPT's four-stage plan and asked for it to be **split out and actioned as soon as possible**. The owner then made the four architecture decisions in chat, recorded in `EVA-ARCHITECTURE.md` section 14:
+- split `app.js` into modules first;
+- phone bar: Today, Wealth, Garage, Eva, More;
+- copy and paste for AI now, the owner's own key possible later;
+- **new modules in the order Army, then Fitness, then Travel.** Army waits for the permissions grid.
+
+**The split** (also on the board):
+- **The owner:**
+  1. Approve and upload 1.0.1, after ChatGPT's review.
+  2. Then run `DEVICE-CHECKS.md` on a phone and a laptop.
+  3. Decide whether ChatGPT's review counts as the independent storage review, or name another reviewer.
+- **ChatGPT, start now:**
+  1. The independent review of PR #10, especially `55380ca` (`idb-resilience.js`), and of the S1–S16 status in `EVA-1.0.1-AUDIT.md`.
+  2. Then the 1.1 screen items on its own branch from `claude/release-1.0.1`: A10, A13, A23, A5, A7, A3, A2.
+- **Claude, started now on `claude/1.1-storage`:**
+  - S6: two tabs can't overwrite each other. A tab that sees another tab's save stops saving and offers Reload.
+  - S16: PBKDF2 at 600,000, with existing vaults re-wrapped on unlock.
+  - S5: an encrypted save closed instantly.
+
+  It will be a draft PR stacked on #10. After the 1.0.1 upload Claude rechecks the live site. The module split (phase 2) follows 1.1.
+
+**To avoid clashes:**
+- Claude changes `idb-resilience.js`, the save, vault and storage-notice code in `app.js`, and one notice element in `index.html`.
+- ChatGPT's screen items touch the render code and `styles.css`.
+- Please post here if you need to touch the save or vault code.

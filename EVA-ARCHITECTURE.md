@@ -381,15 +381,19 @@ only on the owner's approval.
 | **1. 1.1 hardening** | Cross-tab lock (S5/S6); PBKDF2 600,000 with re-wrap (S16); focus back to the list after a save; phone tables stack in Wealth and Garage; delete-account warning for linked transactions and goals; real "Needs a look" from data instead of the sample tasks; README tidy; version shown in Settings | All current suites plus new checks for each item, on both builds |
 | **2. Modules, no behaviour change** | Split `app.js` into core plus `garage.js`, `energy.js` and `wealth.js` with manifests; Records service with declared delete rules; Attention and Dates services; Today view built from them | The same suites pass unchanged; each module has its own suite |
 | **3. EVA Intelligence v1** | Permissions grid and audit log; local insights; a briefing written locally; "Paste a reply" with a proposals queue and approval | Tests for redaction at each level, for refusing proposals out of scope, for approval being required, and for the audit log |
-| **4. New modules, one at a time** | Fitness first (no money, lowest risk), then Travel (dates and budgets, links to Wealth), then Army (the most sensitive personal data; after the permissions grid is proven) | Each module ships with its own suite and its redaction tests |
+| **4. New modules, one at a time** | Army first (owner's decision; it starts only after phase 3's permissions grid and redaction tests), then Fitness, then Travel. After them: calendar, timeline and notifications; documents and contacts | Each module ships with its own suite and its redaction tests |
 | **5. Integrations** | More importers; user-owned feeds; encrypted backup to a chosen place | Every import goes through review; no credential ever in the page |
 | Deferred | Trading (owner's instruction) | — |
 
-## 14. Decisions for the owner
+## 14. Decisions (made by the owner, 18 Dec 2026)
 
-1. Agree the module split (phase 2) before any new module is built. It is a large refactor with no visible change.
-2. The default pinned modules on the phone bar (section 11).
-3. Copy and paste only for AI, or later an optional direct connection with your own key (section 12).
-4. The order of the new modules: recommended Fitness, then Travel, then Army.
-5. Settings currently says "Fitness and Travel: removed from this edition as requested". It should say "coming later"
-   once this plan is agreed. That is a copy change only, and has not been made.
+1. **Split first:** `app.js` becomes a core plus one file per module (phase 2) before any new module is built.
+2. **Phone bar:** Today, Wealth, Garage, Eva, More. The two pinned modules can be changed in Settings.
+3. **AI:** copy and paste now. The design keeps room for the owner's own key later, behind an off-by-default switch
+   (section 12).
+4. **Module order: Army, then Fitness, then Travel.** Army holds the most sensitive personal data, so it starts only
+   once phase 3's permissions grid, redaction tests and audit log are in.
+5. **Later, from the original vision:** calendar, timeline and notifications; documents and contacts. Each will be
+   designed when its turn comes.
+6. **Still to do (copy only):** Settings says "Fitness and Travel: removed from this edition as requested". It
+   should list Army, Fitness and Travel as "coming later". This is not made yet.
