@@ -88,12 +88,21 @@ const has = (raw, label) => !!raw && raw.includes(label);
     ({ ctx, page } = await launch()); await page.load();
     const locked = await page.isVisible('#vault-unlock-pass'), lockedStores = await page.stores();
     check('B3: after a restart with the vault on, Eva asks for the passphrase and nothing readable is stored', locked && !lockedStores.plain && !has(lockedStores.idb, 'Restart check one') && !has(lockedStores.vault, 'Restart check one'));
+    check('V1: a new vault uses 600,000 PBKDF2 rounds', JSON.parse(lockedStores.vault || '{}').iterations === 600000 && JSON.parse(lockedStores.idb || '{}').iterations === 600000, `${JSON.parse(lockedStores.vault || '{}').iterations}`);
     await page.unlock();
     await page.addSpending('Restart check two');
     await ctx.close();
     ({ ctx, page } = await launch()); await page.load(); await page.unlock();
     const vaultText = await page.wealthText();
     check('B4: a record added while the vault was on survives a restart and unlocks with the first one', /Restart check one/.test(vaultText) && /Restart check two/.test(vaultText) && !(await page.paused()));
+    // S5: the vault on, and the browser closed straight after a change (encryption is asynchronous).
+    await page.addSpending('Vault closed with no wait', false);
+    await ctx.close();
+    ({ ctx, page } = await launch()); await page.load(); await page.unlock();
+    const vaultQuick = await page.wealthText(), vaultQuickStores = await page.stores();
+    check('B7: with the vault on, closing right after a change leaves the vault unlockable with every earlier record and nothing readable',
+      /Restart check two/.test(vaultQuick) && !vaultQuickStores.plain && !has(vaultQuickStores.idb, 'Restart check') && !(await page.paused()),
+      /Vault closed with no wait/.test(vaultQuick) ? 'the last change was kept' : 'the last change was lost (known limit S5)');
     await page.settings(); await page.click('#disable-vault'); await page.waitForTimeout(300);
     await page.fill('#vault-disable-pass', PASS); await page.click('#vault-disable-form button[type=submit]'); await page.waitForTimeout(3500);
     await ctx.close();
@@ -133,6 +142,36 @@ const has = (raw, label) => !!raw && raw.includes(label);
     check(`${name}: the newer copy is not overwritten`, newerIn === 'idb' ? stores.idb === newer : stores.plain === newer, paused ? 'saving paused, owner asked' : 'loaded without asking');
     check(`${name}: the copy on screen (the one "Keep the copy in use" keeps) is the newer one`, /Saved just before the interruption/.test(shown), /Saved just before the interruption/.test(shown) ? '' : 'the older copy is shown; keeping it would discard the newer save');
     check(`${name}: no console errors`, !page.errors.length, page.errors.slice(0, 2).join(' | '));
+    await context.close();
+  }
+
+  // V: a vault made with the old work factor (250,000 rounds) is re-encrypted at 600,000 when it unlocks (S16).
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' }); const page = wire(await context.newPage()); await report(page);
+    await page.load();
+    const ws = JSON.parse((await page.stores()).plain);
+    ws.transactions.push({ id: 'tx-old-vault', date: ws.transactions[0].date, description: 'Kept in an old vault', category: 'Other', type: 'expense', amount: 3, accountId: ws.accounts[0].id });
+    await page.goto(base + '/blank.html');
+    await page.evaluate(async ({ text, pass }) => { // the envelope Eva 1.0 would have written
+      const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text));
+      const env = JSON.stringify({ type: 'eva-encrypted-vault', version: 1, algorithm: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iterations: 250000, salt: b64(salt), iv: b64(iv), ciphertext: b64(ciphertext), updatedAt: new Date().toISOString() });
+      localStorage.setItem('eva-workspace-encrypted-v1', env); localStorage.removeItem('eva-workspace-v2');
+      const db = await new Promise(ok => { const r = indexedDB.open('eva-resilience'); r.onsuccess = () => ok(r.result); });
+      await new Promise(ok => { const tx = db.transaction('snapshots', 'readwrite'); const store = tx.objectStore('snapshots'); const g = store.get('latest'); g.onsuccess = () => { store.put({ ...g.result, payload: env, encrypted: true }); }; tx.oncomplete = ok; });
+      db.close();
+    }, { text: JSON.stringify(ws), pass: PASS });
+    await page.load(); await page.unlock(); await page.waitForTimeout(2500);
+    const after = await page.stores(), iterations = x => JSON.parse(x || '{}').iterations;
+    check('V2: an old 250,000-round vault is re-encrypted at 600,000 when it unlocks, in both stores, with nothing readable left',
+      iterations(after.idb) === 600000 && iterations(after.vault) === 600000 && !after.plain && !has(after.idb, 'Kept in an old vault') && /Kept in an old vault/.test(await page.wealthText()), `IndexedDB ${iterations(after.idb)}, journal ${iterations(after.vault)}`);
+    await page.load(); await page.unlock();
+    check('V3: after a reload the re-encrypted vault opens with the same passphrase, records intact, saving on',
+      /Kept in an old vault/.test(await page.wealthText()) && !(await page.paused()) && !(await page.isVisible('#tab-notice')));
+    check('V1-V3: no console errors', !page.errors.length, page.errors.slice(0, 2).join(' | '));
     await context.close();
   }
 
