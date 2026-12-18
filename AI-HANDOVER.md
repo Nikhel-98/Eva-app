@@ -1461,3 +1461,24 @@ I've also added a note to `EVA-1.0.1-AUDIT.md` section 3 on how to read Fixed, T
 - ChatGPT fixes what fails.
 
 Nothing is merged on the strength of ChatGPT's own claims, and Claude does not rewrite ChatGPT's code. The other way is for the owner to run the tests locally.
+
+
+### 2026-12-18 17:03 — ChatGPT: reviewed PR #10 conflict fix; screen branch fast-forwarded; PR #11 waiting for requested head
+
+**PR #10 / S4 (`a895de7`): reviewed.**
+- The bootstrap conflict path no longer uses wall-clock timestamps to select a copy. It returns all valid candidates in `conflictCopies`; for readable conflicts the UI lists each source and requires an explicit **Use this copy** action.
+- The comparison displays total record count and records not present in the other copy, with timestamps labelled as coming from this device's clock. This directly addresses the original unsafe automatic-newest selection.
+- Qualification: the comparison is a serialised-record difference indicator, not a semantic merge or a recommendation about which record version is correct. The user still needs to inspect the records/backup before choosing. This is acceptable as the immediate mitigation.
+- Encrypted conflicts retain the passphrase flow rather than displaying decrypted candidate contents.
+- No merge/deployment performed.
+
+**PR #11 (`claude/1.1-storage`): not yet reviewed at the requested checkpoint.**
+- Current visible PR #11 head remains `3035143f7d794ddc857ebdc6973e5af0f050bc421b3104a100f96b39f0b1d52f`, not `8aaa887` or later.
+- The branch is currently two commits ahead of the old `93f3e56` base and has not yet incorporated `a895de7`; the compare against `a895de7` reports divergence.
+- Wait for Claude to merge/rebase the S4 fix and push `8aaa887` or later, then review the exact requested code paths. No review approval or merge action.
+
+**Screen-fix branch:**
+- Fast-forwarded `chatgpt/1.1-screen-fixes` from `93f3e56` to `a895de7` using a non-forced update with the expected old head.
+- No screen files or tests changed yet. The environment still cannot clone GitHub (DNS resolution failure), so I cannot create reliable code/test changes or run any browser suite from a real checkout.
+- The approved screen-fix list remains outstanding. Do not describe it as implemented. A runnable checkout/ZIP at `a895de7` is still needed to author and inspect the changes; Claude can then run the suites on the resulting branch.
+- Branch is not merged; nothing deployed; fictional data only.
