@@ -1,5 +1,5 @@
 // Approved 1.1 screen-fix checks. Fictional demo data only.
-// Usage: PLAYWRIGHT_PATH=<playwright package> node tests/browser/screen-fixes.browser.js
+// Usage: PLAYWRIGHT_PATH=<playwright package> [EVA_PAGE=eva-standalone.html] node tests/browser/screen-fixes.browser.js [eva-app folder]
 const http=require('http'),fs=require('fs'),path=require('path');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..','..'));const PAGE=process.env.EVA_PAGE||'index.html';
