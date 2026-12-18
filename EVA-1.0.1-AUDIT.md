@@ -126,9 +126,9 @@ The status of each finding from `STORAGE-SECURITY-AUDIT.md` (17 Dec), on 93f3e56
 | S1 | Turning encryption on left a readable copy | **Fixed** | Unit tests S1 (2); browser storage-safety S1 (4); restart suite B3: after a real browser restart only the lock screen shows and neither store holds readable data |
 | S2 | Turning it off left a vault copy | **Fixed** | Unit S2; storage-safety S2; restart B5: opens without a passphrase |
 | S3 | Saving stopped at localStorage's ~5 MB limit | **Fixed**: IndexedDB first, and a full journal never stops a save | Unit S3; storage-safety S3 (3 checks) |
-| S4 | A save cut off between steps | **Mitigated**: IndexedDB write, read back, then the journal. A stop between them is a conflict; nothing is chosen automatically. **New in 1.0.1 (I1):** the conflict now shows the newest copy, so "Keep the copy in use" cannot discard the newer save | Unit fault tests (4); restart I1 and I2. I1 failed before the fix (55380ca) |
-| S5 | The last change lost if the tab closes during an encrypted save | **Partly tested**: an unencrypted change made with no wait before closing survives a restart (B6). The encrypted path with an instant close is **not tested** | Restart B6 |
-| S6 | Two tabs race | **Open**: saves are serialised within a tab, not across tabs. Last writer wins | Unit "commits are serialised" (one tab only) |
+| S4 | A save cut off between steps | **Mitigated, with one open issue**: IndexedDB write, read back, then the journal. A stop between them is a conflict, and nothing is overwritten. **Open (ChatGPT's review, 18 Dec):** 1.0.1 shows the copy with the later wall-clock `updatedAt` and calls it "the newest". A changed clock, or a missing or equal timestamp, can pick the older copy. Being changed to an explicit choice that shows both copies, with neither preselected | Unit fault tests (4); restart I1 and I2 |
+| S5 | The last change lost if the tab closes during an encrypted save | **Tested on `claude/1.1-storage`** (`3035143`): with the vault on, closing straight after a change leaves the vault unlockable with every earlier record, and in headless Chrome the last change was kept too. Other browsers are untested | Restart B6 (plain), B7 (vault) |
+| S6 | Two tabs race | **Fixed on `claude/1.1-storage`** (`a2652a6`, not in 1.0.1): a Web Lock and a check of the stored copy before each save. An out-of-date tab saves nothing and offers Reload. Limit: without Web Locks (Safari before 15.4), two saves in the same instant can race | Unit S6 (2); restart T1–T5 with real tabs; T1 and T2 fail on 93f3e56 |
 | S7 | A wrong passphrase or damaged vault | **OK**: AES-GCM rejects it; nothing is overwritten | Unit "damaged vault envelope… untouched" |
 | S8 | A forgotten passphrase means the data is gone | **By design**; the enable dialog warns | — |
 | S9 | Restoring a backup | **Tested**: plain and encrypted; the vault is touched only after decrypting and validating | storage-safety backup (5) |
@@ -138,7 +138,14 @@ The status of each finding from `STORAGE-SECURITY-AUDIT.md` (17 Dec), on 93f3e56
 | S13 | XSS | **OK**: `script-src 'self'`, no inline script, `esc()` on user text; no console or CSP errors on any screen | Sweep; tour |
 | S14 | A lost or shared device | **Design**: the vault protects stored data; plain backups in Downloads do not. `BACKUP-AND-RECOVERY.md` says so | — |
 | S15 | The browser clears storage | **Mitigated**: persistence is requested on every start and the result shown. Headless Chrome reports "not granted". **Real phones and Safari are untested** | Restart suite P (3 states) |
-| S16 | PBKDF2 at 250,000 iterations (OWASP 2023: 600,000) | **Open** | Source `VAULT_ITERATIONS=250000` |
+| S16 | PBKDF2 at 250,000 iterations (OWASP 2023: 600,000) | **Fixed on `claude/1.1-storage`** (`3035143`): new vaults use 600,000 rounds; older vaults are re-encrypted on unlock, and the old copy is kept if that fails | Restart V1–V3; V1 and V2 fail before the change |
+
+**How to read "Fixed", "Tested" and "OK"** (ChatGPT's review, 18 Dec): they hold for the transitions the tests run, in headless Chrome, with a Chromium storage engine. They are not proof against every crash, browser, device or storage failure, and not a penetration test. In particular:
+- S3 covers the localStorage limit, not IndexedDB quota or eviction;
+- S9 covers the tested restore cases, not restores on real devices;
+- S10 covers the tested link cases;
+- S11 covers the schemas listed;
+- S12 covers origin separation and the live 1.0 headers; 1.0.1 must be rechecked once uploaded.
 
 **Verdict.** Under test, storage and recovery now behave correctly in every case Eva can simulate:
 - saving;
