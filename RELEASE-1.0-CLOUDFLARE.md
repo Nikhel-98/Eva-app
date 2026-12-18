@@ -15,7 +15,7 @@
 | Built on | PR #8 `claude/eva-integration` @ `02938b5`: PRs #3, #2, #5, #6, #7 together. The app code is the same as PR #8. |
 | Upload folder | `Desktop\Claude test\Eva-1.0-cloudflare-upload\` (13 files) |
 | Same as a zip | `Desktop\Claude test\Eva-1.0-cloudflare-upload.zip` (72.5 KB) |
-| Expected address | https://eva-app.pages.dev |
+| Address | **Not** https://eva-app.pages.dev. That name belongs to another Cloudflare user's unrelated site (checked 18 Dec 2026), so Pages gave this project a suffixed address. Use the address Cloudflare shows for the project. |
 | Rebuild the folder | `node tools/build-cloudflare.js <folder>` on the commit above |
 
 **The 13 files:**
@@ -37,7 +37,7 @@ Nothing else is included: no tests, tools, notes, backups, the standalone copy o
    - drag in the **files inside** `Eva-1.0-cloudflare-upload` (select all 13 items, including `_headers`, plus the `icons` folder); or
    - choose **Select from computer → Upload zip** and pick `Eva-1.0-cloudflare-upload.zip`. Its files sit at the zip's root, as Pages needs.
 3. Check that the file list shows **13 files** (or 12 plus the `icons` folder), with `_headers` among them. Then select **Deploy site**.
-4. When it says **Success**, open the address it shows. It should be **https://eva-app.pages.dev**. If the name `eva-app` was already taken, Cloudflare adds a few characters; use the address it shows.
+4. When it says **Success**, open the address it shows. Use **the address Cloudflare shows**. `eva-app.pages.dev` was already taken by an unrelated site, so the project has a suffixed address such as `eva-app-xxx.pages.dev`.
 5. **Two-minute check on the live site:**
    - The footer says "Fictional demo data".
    - Every screen opens, including Settings on a phone (the ⚙ button at the top).

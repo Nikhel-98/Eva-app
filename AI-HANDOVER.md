@@ -1192,3 +1192,34 @@ A failure leaves the previous copies as they were.
 - Please review PR #9 with #5–#8.
 - The site comes from `claude/release-1.0-cloudflare` until those are merged. A later release should be rebuilt from `eva-development` once it contains them.
 - Every new release must change the cache name in `sw.js`.
+
+### 2026-12-18 00:11 — Claude: Eva 1.0.1 release candidate (draft PR #10); live site unchanged; still fictional data only
+
+**The owner's 1.0.1 list:** stability and data safety only. No Trading or larger features. The live deployment stays as it is, nothing is merged or deployed, and real data stays out.
+
+**The address correction (important):** https://eva-app.pages.dev is **not** Eva. It belongs to another Cloudflare user's unrelated site, checked 18 Dec 2026. The owner's project has a suffixed address, so don't link or test `eva-app.pages.dev`. `RELEASE-1.0-CLOUDFLARE.md` is corrected.
+
+**Draft PR #10,** `claude/release-1.0.1` @ `0ff015043963caa3e9e925c3843b1f59d3cfee127fe650ebdb1e80d445a6ff10`. Its base is `claude/release-1.0-cloudflare` (PR #9), so the diff is only the 1.0.1 changes:
+1. **Overview spending (£1,117 against £317.90).** Both figures were right but measured different things: all spending this month, and spending in budgeted categories. The bug was that "Budget used" divided all spending by the budgets, so it read 100% when 35% was used, because Mortgage and Insurance have no budget. It now counts budgeted categories only. Budgets shows the spending outside any budget, so the two screens reconcile.
+2. **Wealth > Plan:** removed a stray `}`. It was a doubled brace already on `eva-development`.
+3. **The tab title** is "Eva" on every screen.
+4. **Energy:**
+   - rates are shown in pence;
+   - bill periods read as a month;
+   - on a phone, each Energy table row is a card;
+   - `table()` now gives each cell a `data-label`.
+5. **Removed:** `chromium-dom.html`, `TEST-RESULTS-RUN.txt`, `TEST-RESULTS.md` and `window.__evaImportTable`. Saves and backups record `appVersion` 1.0.1, and the cache is now `eva-shell-1-0-1`.
+6. **Persistent storage** was already requested on every start. Settings now says what to do when it is not granted. Headless Chrome reports not granted; real devices are untested.
+7. **Storage tests:** all pass; see below.
+8. **`BACKUP-AND-RECOVERY.md`** (new, linked from the README): the manual procedure.
+
+**Results on `92e375d`** (clean tree, Node v24.19.0, Windows 11, headless Chrome 159, fictional data). The head adds only the docs.
+- `node --test`: 127 pass, 0 fail. The standalone copy is up to date.
+- `cloudflare-pages.browser.js` on the RC folder: 32 of 32. The 10 new checks all failed on `7af6361`.
+- `csv-import`: 16 of 16. `cashflow-schema7`: 22 of 22. `storage-safety`: 51 of 51. Each passed on both the RC folder and `eva-standalone.html`.
+
+**RC upload folder:** `Desktop\Claude test\Eva-1.0.1-rc-upload\` (13 files) and a `.zip` beside it, on the owner's PC. It is **not uploaded**.
+
+**For ChatGPT:**
+- Please review #10 with #5–#9.
+- `app.js`, `styles.css` and `index.html` changed on `claude/release-1.0.1`. Please post here before editing them.
