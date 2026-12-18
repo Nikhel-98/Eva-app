@@ -1,4 +1,4 @@
-# Eva v3.2.2 development review build
+# Eva 1.0.1 (release candidate)
 
 Eva is a local-first personal life-admin workspace focused on Wealth, Garage and Energy. Fitness and Travel remain excluded. Muse and ChatGPT integrations are manual, review-before-sharing briefings; no paid AI API is used.
 
@@ -13,6 +13,7 @@ Eva is a local-first personal life-admin workspace focused on Wealth, Garage and
 - UK tax-year date reference uses 6 April to 5 April. It is not a tax calculator.
 
 ## Data and privacy
+- **How to back up and recover your data:** [BACKUP-AND-RECOVERY.md](BACKUP-AND-RECOVERY.md).
 - IndexedDB is the preferred canonical workspace store; localStorage remains a compatibility journal/fallback.
 - Schema v6 supports v2–v5 migrations. The IndexedDB adapter recognises schema v5 and v6. v3.2.2 validates every candidate before promotion, detects disagreements across IndexedDB and both localStorage formats, preserves valid copies during conflicts, and pauses saves until recovery is reviewed.
 - Encrypted vault data remains encrypted at rest in the IndexedDB snapshot. AES-256-GCM with PBKDF2-SHA-256 protects the optional vault. Eva cannot recover a forgotten passphrase.

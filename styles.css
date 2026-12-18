@@ -444,3 +444,17 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); 
 #edit-modal .form-actions{position:sticky;bottom:-22px;padding:13px 0 4px;background:var(--panel)}
 .wealth-history-note{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 14px}
 @media(max-width:740px){#edit-modal .field-grid{grid-template-columns:1fr}#edit-modal .form-actions{position:static;flex-wrap:wrap}#edit-modal .form-actions button{flex:1;min-width:120px}.settings-row{align-items:flex-start;flex-wrap:wrap}.settings-row>button{min-height:34px}}
+
+/* Eva 1.0.1 — on a phone, Energy tables stack each row as a card with its column names, so no column sits off-screen. */
+@media(max-width:740px){
+.table-wrap.stack{overflow:visible;border:0;background:none}
+.table-wrap.stack table{min-width:0}
+.table-wrap.stack table,.table-wrap.stack tbody,.table-wrap.stack tr,.table-wrap.stack td{display:block}
+.table-wrap.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.table-wrap.stack tr{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:10px;background:color-mix(in srgb,var(--panel) 72%,transparent)}
+.table-wrap.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);text-align:right;color:var(--ink)}
+.table-wrap.stack tr td:last-child{border-bottom:0}
+.table-wrap.stack td::before{content:attr(data-label);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left}
+.table-wrap.stack td[data-label=""]{justify-content:flex-end}
+.table-wrap.stack td[data-label=""]::before{content:none}
+}

@@ -174,7 +174,12 @@
           hasSnapshot: candidates.length > 0,
           encrypted: candidates.length === 1 ? !!candidates[0].encrypted : false,
           conflict: true,
+          // Nothing is promoted and no copy is picked as newer: times come from device clocks, which can be wrong.
+          // The app shows the IndexedDB copy while saving is paused and lists every copy (conflictCopies) to choose from.
+          // Encrypted conflicts keep the vault path (snapshot null), which asks for the passphrase.
+          snapshot: candidates.every(candidate => !candidate.encrypted) ? candidates[0] : null,
           conflictSources: candidates.map(candidate => candidate.source),
+          conflictCopies: candidates.map(({ source, payload, encrypted }) => ({ source, payload, encrypted: !!encrypted })),
           status: lastStatus
         };
       }

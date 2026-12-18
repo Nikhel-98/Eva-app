@@ -43,7 +43,7 @@ test('daily cash-flow engine is loaded before the app and included in PWA cache'
   assert.ok(sw.includes("'./cashflow-engine.js'"));
   assert.ok(sw.includes("'./idb-resilience.js'"));
   assert.ok(index.indexOf('idb-resilience.js') < index.indexOf('app.js'));
-  assert.ok(sw.includes('eva-shell-v3-2-2-schema7'));
+  assert.ok(sw.includes('eva-shell-1-0-1'));
 });
 
 test('standalone build embeds current CSV, cash-flow and application scripts', () => {
@@ -83,7 +83,7 @@ test('v3.0 bootstraps IndexedDB before loading app state and retains local journ
 
 test('v3.0 service worker cache is versioned', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /eva-shell-v3-2-2-schema7/);
+  assert.match(sw, /eva-shell-1-0-1/);
 });
 
 test('storage bootstrap checks snapshot shape before promoting it over another copy', () => {
@@ -140,7 +140,7 @@ test('storage bootstrap fails closed and pauses saving when two local formats co
   assert.match(idb, /typeof validatePayload !== 'function'\) return false/);
   assert.match(idb, /if \(distinctCandidates\)/);
   assert.match(app, /idbBootstrap\.conflict\?Object\.assign\(new Error/);
-  assert.match(app, /Saving is paused until recovery is reviewed/);
+  assert.match(app, /Saving is paused until you choose which to keep/);
   assert.match(app, /if\(!idbBootstrap\.conflict\)\{try\{localStorage\.removeItem\(KEY\)/);
 });
 
