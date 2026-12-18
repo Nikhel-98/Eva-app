@@ -472,6 +472,11 @@ document.addEventListener('click',e=>{
  if(e.target.id==='ai-preview'){aiReview('preview');return;}
  if(e.target.id==='ai-download'){const opts={finance:$('#ai-finance').checked,garage:$('#ai-garage').checked,energy:$('#ai-energy').checked};download(new Blob([buildBrief(opts)],{type:'text/plain'}),`eva-ai-briefing-${today()}.txt`);notify('Briefing downloaded.');return;}
 });
+// A save redraws the page, so the button that opened the form is gone and focus drops to <body>. Remember the opener
+// and, once the form closes, focus its twin in the new page (a row's Edit button, or the Add button), else the heading.
+let formOpener='';
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('dialog'))return;formOpener=(b.id?'#'+CSS.escape(b.id):'')+[...b.attributes].filter(x=>/^data-(add|edit|id)$/.test(x.name)).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');},true);
+$('#edit-modal').addEventListener('close',()=>{if(document.activeElement!==document.body)return;const host=$('#page-content'),t=formOpener&&host.querySelector(formOpener)||host.querySelector('h1,h2')||host;if(!t.matches('button'))t.tabIndex=-1;t.focus();});
 $('#vault-modal').addEventListener('close',()=>{$('#vault-modal-body').innerHTML='';});
 $('#restore-file').addEventListener('change',e=>{if(e.target.files?.[0])restoreBackup(e.target.files[0]);e.target.value='';});
 $('#statement-file').addEventListener('change',e=>{if(e.target.files?.[0])beginStatementImport(e.target.files[0]);e.target.value='';});

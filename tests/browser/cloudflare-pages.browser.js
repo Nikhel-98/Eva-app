@@ -155,6 +155,16 @@ async function open({ mobile = false, workers = 'allow' } = {}) {
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
     check(`Garage: deleting a vehicle says its ${costs} running costs and ${reminders} reminders go too (dismissed, nothing deleted)`,
       new RegExp(`${costs} running cost`).test(asked[0] || '') && new RegExp(`${reminders} reminder`).test(asked[0] || '') && JSON.parse(await page.workspace()).vehicles.length === ws.vehicles.length, asked[0]);
+    // A23: after a save the page is redrawn, so focus must land back inside the page, not on <body>.
+    await page.go('wealth'); await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].find(t => t.textContent.trim() === 'Accounts').click()); await page.waitForTimeout(300); await page.click('[data-add="account"]'); await page.fill('#modal-body input[name=name]', 'Focus test account'); await page.press('#modal-body input[name=name]', 'Enter'); await page.waitForTimeout(400);
+    const focusAdd = await page.evaluate(() => ({ inPage: document.getElementById('page-content').contains(document.activeElement), tag: document.activeElement.tagName }));
+    check('A23: after saving a new account, focus is inside the page (not <body>)', focusAdd.inPage, JSON.stringify(focusAdd));
+    const accId = JSON.parse(await page.workspace()).accounts.find(a => a.name === 'Focus test account')?.id;
+    await page.click(`[data-edit="account"][data-id="${accId}"]`); await page.press('#modal-body input[name=name]', 'Enter'); await page.waitForTimeout(400);
+    const focusEdit = await page.evaluate(() => { const a = document.activeElement; return { edit: a.dataset?.edit, id: a.dataset?.id }; });
+    check('A23: after editing an account, focus is on that record\'s Edit button', focusEdit.edit === 'account' && focusEdit.id === accId, JSON.stringify(focusEdit));
+    await page.click(`[data-edit="account"][data-id="${accId}"]`); await page.click('#edit-modal [data-close="edit-modal"].secondary'); await page.waitForTimeout(200);
+    check('A23: cancelling the form returns focus to the Edit button', await page.evaluate(id => document.activeElement.dataset?.id === id, accId));
     check('figures: no console errors or CSP violations', !page.errors.length, page.errors.slice(0, 3).join(' | '));
     await context.close();
   }
