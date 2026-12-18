@@ -169,17 +169,30 @@ test('fault: a stop between the IndexedDB write and the journal write is a confl
   assert.deepEqual([...reloaded.conflictSources].sort(), ['indexeddb', 'local-plain']);
   assert.equal(profile.items.get(KEYS.plainKey), plain(1));
   assert.equal(profile.latest().payload, plain(2));
-  // While saving is paused the app shows this copy, and "Keep the copy in use" keeps it: it must be the newer save.
-  assert.equal(reloaded.snapshot?.payload, plain(2), 'the newer IndexedDB copy is the one shown');
+  // Both copies go to the app, which lists them for the owner to choose; neither is picked as newer.
+  assert.deepEqual(Array.from(reloaded.conflictCopies, c => [c.source, c.payload]).sort(), [['indexeddb', plain(2)], ['local-plain', plain(1)]]);
 });
 
-test('fault: when only the journal kept the last save (IndexedDB failed), the conflict shows the journal copy', async () => {
+test('fault: when only the journal kept the last save (IndexedDB failed), the journal copy is offered too', async () => {
   const { profile } = await savedPlainProfile();
   profile.items.set(KEYS.plainKey, plain(3)); // saveSnapshot's fallback wrote the journal after the IndexedDB write failed
   const reloaded = await bootstrap(profile.load());
   assert.equal(reloaded.conflict, true);
-  assert.equal(reloaded.snapshot?.payload, plain(3), 'the newer journal copy is the one shown');
+  assert.deepEqual(Array.from(reloaded.conflictCopies, c => [c.source, c.payload]).sort(), [['indexeddb', plain(1)], ['local-plain', plain(3)]]);
   assert.equal(profile.latest().payload, plain(1), 'the older IndexedDB copy is kept for "Check recovery copy"');
+});
+
+test('S4: no copy is picked by its clock time, which can be wrong', async () => {
+  const stamp = (n, day) => plain(n).replace(/"updatedAt":"[^"]*"/, `"updatedAt":"${day}T00:00:00.000Z"`);
+  for (const [idbDay, journalDay] of [['2020-01-01', '2099-01-01'], ['2099-01-01', '2020-01-01']]) {
+    const { profile, api } = await savedPlainProfile();
+    await api.put(stamp(2, idbDay), false);
+    profile.items.set(KEYS.plainKey, stamp(3, journalDay));
+    const reloaded = await bootstrap(profile.load());
+    assert.equal(reloaded.conflict, true);
+    assert.equal(reloaded.snapshot?.source, 'indexeddb', `the copy shown, with IndexedDB at ${idbDay} and the journal at ${journalDay}`);
+    assert.equal(reloaded.conflictCopies?.length, 2);
+  }
 });
 
 test('a local copy that fails validation is set aside (bytes kept) before the journal is repaired', async () => {
