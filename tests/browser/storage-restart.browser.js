@@ -185,6 +185,30 @@ const has = (raw, label) => !!raw && raw.includes(label);
     await context.close();
   }
 
+  // C: a conflict open in two tabs (S4 with S6). The first tab to choose a copy wins; the other must not claim it saved.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const setup = wire(await context.newPage()); await setup.load();
+    const ws = JSON.parse((await setup.stores()).plain);
+    ws.transactions.push({ id: 'tx-conflict-tabs', date: ws.transactions[0].date, description: 'Only in the main copy', category: 'Other', type: 'expense', amount: 4, accountId: ws.accounts[0].id });
+    await setup.goto(base + '/blank.html');
+    await setup.evaluate(async newer => {
+      const db = await new Promise(ok => { const r = indexedDB.open('eva-resilience'); r.onsuccess = () => ok(r.result); });
+      await new Promise(ok => { const tx = db.transaction('snapshots', 'readwrite'); const store = tx.objectStore('snapshots'); const g = store.get('latest'); g.onsuccess = () => { store.put({ ...g.result, payload: newer }); }; tx.oncomplete = ok; });
+      db.close();
+    }, JSON.stringify(ws));
+    await setup.close();
+    const tabA = wire(await context.newPage()); await report(tabA); await tabA.load(); await tabA.settings();
+    const tabB = wire(await context.newPage()); await report(tabB); await tabB.load(); await tabB.settings();
+    await tabA.click('[data-use-copy="indexeddb"]'); await tabA.waitForTimeout(1500);
+    await tabB.click('[data-use-copy="local-plain"]'); await tabB.waitForTimeout(1500);
+    const s = await tabB.stores();
+    check('C1: with a conflict open in two tabs, the first choice is saved, and the second tab does not claim it saved its own',
+      has(s.idb, 'Only in the main copy') && has(s.plain, 'Only in the main copy') && !tabB.toasts.some(t => /Saving has resumed/.test(t)) && (await tabB.isVisible('#tab-notice')), tabB.toasts.slice(-2).join(' | '));
+    check('C1: no console errors', !tabA.errors.length && !tabB.errors.length, [...tabA.errors, ...tabB.errors].slice(0, 2).join(' | '));
+    await context.close();
+  }
+
   // T: two tabs of one browser (S6). A tab that is out of date must not overwrite the other tab's save.
   {
     const context = await browser.newContext({ serviceWorkers: 'block' });
