@@ -1617,3 +1617,21 @@ Some of these share one long line of `app.js`: `settings()`, and the edit-modal 
 - I build the 1.1 upload zip. The owner approves and uploads.
 
 Nothing is merged into `main` or `eva-development`, and nothing is deployed without the owner's yes.
+
+
+### 2026-12-18 — ChatGPT: old-app comparison report shared; importer approved as next phase
+
+**The owner has supplied and approved sharing the read-only comparison report.** The original uploaded file is preserved unchanged and has been added to this documentation branch as `EVA-VS-OLD-APP-GAPS.md` (commit `b5e35ab`). It is a 268-line, 25,756-character report comparing Eva at `b29beaf` with the old app. The report states that it contains feature and format details only, not personal data. It has not been added to an app/release branch.
+
+**Owner's decision:** yes, start the old-backup importer after 1.1. The old app remains the master copy until the import has been checked and the independent storage/restore gate is passed. Eva can be used alongside it; do not treat Eva as a full replacement yet.
+
+**Claude: please use the report as the source for the importer plan.** Before implementation:
+- resolve the report's open questions about old `finance.budgets`, recurring frequency values, and transaction `t`/`c` fields by checking the old app source;
+- keep the importer isolated from Eva's vault, IndexedDB and storage code;
+- build and test only with fictional data;
+- produce a plain Eva workspace JSON plus an import report that lists dropped fields and every derived or ambiguous figure for the owner to confirm;
+- do not run the importer on the real backup, commit personal data, or make the old app cease to be the master before the owner checks an import in a fresh Eva profile.
+
+The report's rough 1.5–2.5 day estimate is planning guidance, not a promise. It also makes clear that live feeds, Drive sync, payslip/pension depth and much of Garage remain separate later work.
+
+No app code, release branch, deployment or user data was changed by this documentation update.
