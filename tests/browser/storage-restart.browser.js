@@ -114,24 +114,34 @@ const has = (raw, label) => !!raw && raw.includes(label);
   fs.rmSync(profile, { recursive: true, force: true });
 
   // I: a save interrupted between its two writes. IndexedDB is written first, then the localStorage journal.
-  for (const [name, newerIn] of [['I1: the tab closed after IndexedDB saved, before the journal', 'idb'], ['I2: IndexedDB failed, so only the journal saved', 'journal']]) {
+  // Clocks can be wrong, so Settings lists both copies and the owner chooses (S4; ChatGPT's review of #10).
+  for (const [name, newerIn, skew] of [['I1: the tab closed after IndexedDB saved, before the journal', 'idb'], ['I2: IndexedDB failed, so only the journal saved', 'journal'], ['I3: as I1, but the older copy carries the later clock time', 'idb', true]]) {
     const context = await browser.newContext({ serviceWorkers: 'block' }); const page = wire(await context.newPage()); await report(page);
     await page.load(); await page.settings();
     const older = (await page.stores()).plain, ws = JSON.parse(older);
     ws.transactions.push({ id: 'tx-interrupted', date: ws.transactions[0].date, description: 'Saved just before the interruption', category: 'Other', type: 'expense', amount: 7, accountId: ws.accounts[0].id });
-    ws.updatedAt = new Date(Date.now() + 60000).toISOString();
-    const newer = JSON.stringify(ws);
+    ws.updatedAt = skew ? '2020-01-01T00:00:00.000Z' : new Date(Date.now() + 60000).toISOString();
+    const newer = JSON.stringify(ws), olderLater = skew ? JSON.stringify({ ...JSON.parse(older), updatedAt: new Date(Date.now() + 86400000).toISOString() }) : null;
     await page.goto(base + '/blank.html');
-    await page.evaluate(async ({ newer, newerIn }) => {
+    await page.evaluate(async ({ newer, newerIn, olderLater }) => {
+      if (olderLater) localStorage.setItem('eva-workspace-v2', olderLater);
       if (newerIn === 'journal') { localStorage.setItem('eva-workspace-v2', newer); return; }
       const db = await new Promise(ok => { const r = indexedDB.open('eva-resilience'); r.onsuccess = () => ok(r.result); });
       await new Promise(ok => { const tx = db.transaction('snapshots', 'readwrite'); const store = tx.objectStore('snapshots'); const g = store.get('latest'); g.onsuccess = () => { store.put({ ...g.result, payload: newer }); }; tx.oncomplete = ok; });
       db.close();
-    }, { newer, newerIn });
+    }, { newer, newerIn, olderLater });
     await page.load();
-    const stores = await page.stores(), shown = await page.wealthText(), paused = await page.paused();
+    const stores = await page.stores(), paused = await page.paused();
     check(`${name}: the newer copy is not overwritten`, newerIn === 'idb' ? stores.idb === newer : stores.plain === newer, paused ? 'saving paused, owner asked' : 'loaded without asking');
-    check(`${name}: the copy on screen (the one "Keep the copy in use" keeps) is the newer one`, /Saved just before the interruption/.test(shown), /Saved just before the interruption/.test(shown) ? '' : 'the older copy is shown; keeping it would discard the newer save');
+    await page.settings();
+    const source = newerIn === 'idb' ? 'indexeddb' : 'local-plain';
+    const rows = await page.evaluate(() => [...document.querySelectorAll('[data-use-copy]')].map(b => [b.dataset.useCopy, b.closest('.settings-row').textContent.replace(/\s+/g, ' ')]));
+    check(`${name}: Settings lists both copies to choose from and calls neither the newest`, rows.length === 2 && !/newest|newer/i.test(await page.evaluate(() => document.querySelector('#page-content').textContent)), rows.map(r => r[0]).join(', ') || 'no list');
+    check(`${name}: the copy with the extra record says so, whatever its clock time`, rows.some(([s, t]) => s === source && /\b1 new or changed/.test(t)) && rows.some(([s, t]) => s !== source && /\b0 new or changed/.test(t)), rows.map(r => r[1].slice(0, 140)).join(' | '));
+    if (rows.length) { await page.click(`[data-use-copy="${source}"]`); await page.waitForTimeout(1500); }
+    page.toasts.length = 0; await page.load();
+    const kept = await page.stores(), keptShown = /Saved just before the interruption/.test(await page.wealthText()), keptPaused = await page.paused();
+    check(`${name}: after "Use this copy" and a reload, that copy is in use and saved in both stores`, keptShown && !keptPaused && has(kept.idb, 'Saved just before the interruption') && has(kept.plain, 'Saved just before the interruption'), JSON.stringify({ keptShown, keptPaused, idb: has(kept.idb, 'Saved just before the interruption'), journal: has(kept.plain, 'Saved just before the interruption'), errors: page.errors.slice(0, 2) }));
     check(`${name}: no console errors`, !page.errors.length, page.errors.slice(0, 2).join(' | '));
     await context.close();
   }
