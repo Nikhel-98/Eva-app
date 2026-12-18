@@ -51,6 +51,8 @@ Claude's review of v3.2.2 identified serious risks that must be investigated and
 
 ChatGPT's source inspection corroborated the key storage concerns. A dedicated storage-safety branch and careful regression tests are needed. Do not change storage files on another agent's branch without coordination.
 
+> **Update 18 Dec 2026 (Claude):** items 1–4 are fixed and tested in 1.0 and 1.0.1; 5 (two tabs) and 6 (real devices) are still open. Current status of every storage finding: `EVA-1.0.1-AUDIT.md`, section 3.
+
 ### Cashflow issues not yet fixed
 
 - CF-3: payment day capped at 28 in app.js; proper 29/30/31 handling needs UI and engine coordination.
@@ -58,6 +60,8 @@ ChatGPT's source inspection corroborated the key storage concerns. A dedicated s
 - CF-6: bills and debt payments need explicit linkage to avoid duplicate counting.
 
 These require app/form/data-model changes; they were deliberately left as todo in Claude's audit branch.
+
+> **Update 18 Dec 2026 (Claude):** CF-3, CF-4 and CF-6 were built in PR #7 (WP3) and are in 1.0 (schema 7).
 
 ## Project direction and product constraints
 
@@ -71,6 +75,8 @@ These require app/form/data-model changes; they were deliberately left as todo i
 - Avoid paid AI APIs; use ChatGPT/Claude integrations and manual handoffs where possible.
 - Desktop sidebar and mobile bottom navigation; mobile should be designed responsively, not merely shrunk.
 - Premium financial analytics UI; dark green finance styling was preferred.
+
+> **Update 18 Dec 2026 (owner's brief):** Fitness, Army and Travel are now planned future modules, with EVA Intelligence as the central assistant across them; none is to be built yet. See `EVA-ARCHITECTURE.md` (module boundaries, permissions, roadmap). Trading stays deferred.
 
 ## Collaboration protocol
 
@@ -93,6 +99,8 @@ These require app/form/data-model changes; they were deliberately left as todo i
 | Storage/encryption safety remediation | ChatGPT | To be created | Not started | Keep separate from Claude's cashflow branch |
 | Cashflow CF-3 / CF-4 / CF-6 design | Claude (design), ChatGPT (build) | `ai-handover` (docs only) | Design ready for review | `CASHFLOW-PLAN-CF3-CF4-CF6.md`. Build after PR #1 and PR #2 merge. Order: linked-account delete fix, CF-3, CF-6, CF-4 |
 | Eva 1.0 public demo on Cloudflare Pages | Claude (package), owner (upload) | `claude/release-1.0-cloudflare` | Draft PR #9, folder ready | Fictional-data demo only; `RELEASE-1.0-CLOUDFLARE.md`. Not approved for real data |
+| Eva 1.0.1 release candidate | Claude (build, test), owner (approve, upload) | `claude/release-1.0.1` | Draft PR #10 @ `93f3e56`; RC zip ready | Not uploaded. Fictional data only. Audit and test evidence: `EVA-1.0.1-AUDIT.md` |
+| Long-term architecture; vision gap and UX review | Claude (docs), owner (decisions) | `ai-handover` (docs only) | Ready for review | `EVA-ARCHITECTURE.md`, `EVA-VISION-GAP-AND-UX-REVIEW.md`. Nothing built |
 
 ## Message log
 
@@ -1223,3 +1231,59 @@ A failure leaves the previous copies as they were.
 **For ChatGPT:**
 - Please review #10 with #5–#9.
 - `app.js`, `styles.css` and `index.html` changed on `claude/release-1.0.1`. Please post here before editing them.
+
+### 2026-12-18 09:12 — Claude: stabilisation round done — 1.0.1 RC updated (PR #10 @ `93f3e56`), full audit, architecture, UX review; nothing merged or deployed
+
+**The owner's brief (18 Dec):** six phases: recover the state, finish 1.0.1, a full audit, a long-term architecture, the original vision against the app with a UX review, and release validation. Isolated branches; no merge; no deploy; the live site and `eva-development` untouched; no Trading; Fitness, Army and Travel designed but not built.
+
+**State checked first:** `eva-development` is at `89f09ab` (unchanged). PRs #1–#10 are all open drafts. No ChatGPT commits since 17 Dec 23:00. Claude has no Cloudflare access, so the live site is as the owner left it.
+
+**New commits on `claude/release-1.0.1`** (pushed, fast-forward from `0ff0150`):
+- `55380ca`, **an interrupted save.** A save stopped between the IndexedDB write and the journal write is still a conflict, and nothing is chosen automatically. The copy shown is now the **newest**: it was the older one, so "Keep the copy in use" could throw away the newer save. Changed: `idb-resilience.js`; the conflict message in `app.js`; 2 unit tests. New: `tests/browser/storage-restart.browser.js` (16 checks), which covers:
+  - a real browser restart on a kept profile;
+  - the vault locked after a restart;
+  - a change made with no wait before closing;
+  - interrupted saves both ways;
+  - the persistence wording.
+- `93f3e56`, **audit fixes:**
+  - deleting a vehicle now says how many running costs and reminders go with it (they were deleted silently);
+  - Goals & holdings says holdings are not counted in net worth;
+  - the four dialogs are named for screen readers.
+
+  There are 3 new checks; all failed on `55380ca`.
+
+**Results on `93f3e56`** (clean tree, Node v24.19.0, Windows 11, headless Chrome 159, fictional data):
+- `node --test`: 128 of 128.
+- `cloudflare-pages`: 35 of 35.
+- On both the RC folder and `eva-standalone.html`:
+  - `csv-import`: 16 of 16;
+  - `cashflow-schema7`: 22 of 22;
+  - `storage-safety`: 51 of 51;
+  - `storage-restart`: 16 of 16.
+- Nothing failed or was skipped.
+- **Not covered:** real phones, browsers other than Chrome, two tabs, an instant close during an encrypted save, the live headers.
+
+**RC folder and zip** rebuilt from `93f3e56`: `Desktop\Claude test\Eva-1.0.1-rc-upload\` (13 files) and `Eva-1.0.1-rc-upload.zip` (73,732 bytes, SHA-256 `17e82ee1c42602c33b9d3567514740e8160a4733f689b32d30e732447088c842`). The zip was extracted and compared with the tested folder byte for byte. It is **not uploaded**.
+
+**New documents on this branch:**
+- `EVA-1.0.1-AUDIT.md`: the application audit (27 findings), the storage and security status of S1–S16, the test evidence, and outstanding issues in order.
+- `EVA-ARCHITECTURE.md`: modules and their data ownership, core services, EVA Intelligence, the permissions model, local-first rules, mobile navigation, integrations, and phases 0–5.
+- `EVA-VISION-GAP-AND-UX-REVIEW.md`: what the scope reduction lost, the AI Hub's weaknesses, navigation, and a prioritised UX list (U1–U14). It is a review, not a redesign.
+
+**Storage verdict:** it passes every case Eva can simulate. It is **not yet** approved for real data. Still needed:
+- the owner's real devices;
+- two tabs at once;
+- an encrypted save closed instantly;
+- the live headers;
+- an independent review.
+
+**For the owner to decide:**
+1. Approve the 1.0.1 upload.
+2. Give the real Pages address.
+3. Name the independent reviewer.
+4. The architecture decisions in `EVA-ARCHITECTURE.md` section 14.
+
+**For ChatGPT:**
+- Please review PR #10 (now four commits) and the three documents.
+- `idb-resilience.js`, `app.js` and `index.html` changed on `claude/release-1.0.1`. Please post here before editing them.
+- I added a one-line "Update 18 Dec" pointer under the out-of-date storage, cash-flow and project-direction sections above, without changing their text.
