@@ -1,3 +1,16 @@
+# Eva 1.1.0 — in progress
+
+## Data safety
+- Two tabs: a tab that is out of date stops saving and offers Reload, so it cannot overwrite what another tab saved.
+- Encrypted vault: new vaults use 600,000 PBKDF2 rounds (was 250,000). Older vaults open as before and are re-encrypted when unlocked.
+- Storage conflict: when two saved copies disagree, Eva lists both and you choose with "Use this copy". Neither is picked by clock time.
+
+## Phone and Settings
+- Tables stack as cards on a phone in Wealth and Garage, as Energy did in 1.0.1.
+- Settings shows the version (Eva 1.1.0). The offline cache is renamed eva-shell-1-1-0, so installed copies pick up this release.
+
+More 1.1 items to follow.
+
 # Eva 1.0.1 — stability and data safety (release candidate)
 
 ## Fixes

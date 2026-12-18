@@ -1,4 +1,4 @@
-const CACHE = 'eva-shell-1-0-1';
+const CACHE = 'eva-shell-1-1-0';
 const FILES = [
   './', './index.html', './styles.css', './csv-import.js', './cashflow-engine.js', './idb-resilience.js', './app.js', './register-sw.js',
   './manifest.webmanifest', './icons/eva-192.png', './icons/eva-512.png'

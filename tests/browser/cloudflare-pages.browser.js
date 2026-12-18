@@ -139,6 +139,10 @@ async function open({ mobile = false, workers = 'allow' } = {}) {
     const settings = await page.evaluate(() => document.getElementById('page-content').innerText);
     const persisted = await page.evaluate(() => navigator.storage.persisted());
     check(`Settings: says whether storage is persistent (${persisted ? 'granted' : 'not granted here'}) and what to do if not`, persisted ? /persistent storage (is )?(on|granted)/i.test(settings) : /not (yet )?(made|kept|granted)[^\n]*(install|Home Screen)[^\n]*backup/i.test(settings), settings.match(/[^\n]*ersistent[^\n]*/)?.[0]);
+    // Audit A21: the version is shown in Settings and is the same release as the service worker cache name.
+    const swCache = (await (await fetch(`http://127.0.0.1:${port}/sw.js`)).text()).match(/const CACHE = 'eva-shell-([\d-]+)'/)?.[1];
+    const shown = settings.match(/Eva (\d+\.\d+\.\d+)/)?.[1];
+    check(`Settings: shows the app version (${shown}) and sw.js cache name matches it (eva-shell-${swCache})`, shown && swCache === shown.replace(/\./g, '-'));
     // Holdings sit beside accounts and are not counted in net worth; the screen must say so, or a pension entered only
     // as a holding silently drops out of net worth.
     await page.go('wealth'); await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].find(t => t.textContent.trim() === 'Goals & holdings').click()); await page.waitForTimeout(300);
