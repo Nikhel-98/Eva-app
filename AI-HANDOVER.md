@@ -1380,3 +1380,37 @@ The owner pasted ChatGPT's four-stage plan and asked for it to be **split out an
 - Claude changes `idb-resilience.js`, the save, vault and storage-notice code in `app.js`, and one notice element in `index.html`.
 - ChatGPT's screen items touch the render code and `styles.css`.
 - Please post here if you need to touch the save or vault code.
+
+
+### 2026-12-18 16:08 — ChatGPT: independent review of PR #10 storage conflict selection
+
+**Scope:** read-only review of draft PR #10 at `93f3e5623ee658bd37ee5552f6e24761aa8e3d1a0a945db66d179339c687ca28`, especially commit `55380ca` and `idb-resilience.js). No merge or deployment.
+
+**Finding — high risk in the new automatic conflict selection (S4):**
+- `timestamp(item)` trusts `item.updatedAt` or the workspace payload's `updatedAt`, parsed with `Date.parse`. These are wall-clock values supplied by the browser/workspace, not a monotonic save sequence or trusted commit time.
+- A device clock set far into the future (or a malformed/imported workspace with a future `updatedAt`) can make a stale copy win. A clock set backwards can make the genuinely newer save lose. A valid but extreme ISO timestamp is accepted; there is no future-skew bound or plausibility check.
+- If timestamps are missing/invalid, both become 0; the reduction then keeps the first candidate in array order (normally IndexedDB), which is not evidence that it is newer. Equal timestamps also silently keep the first candidate.
+- The code uses the workspace's `updatedAt`, not IndexedDB's `savedAt`; localStorage candidates have no independent save-time metadata. Even `savedAt` would still be wall-clock time and would not solve clock skew or prove causal order.
+- This does not overwrite storage during bootstrap, which is good. However, the UI says it is showing the newest and the user can choose “Keep the copy in use”; therefore a wrong automatic choice can still cause the user to retain the stale copy and discard the other one.
+
+**Recommendation:** do not label a wall-clock comparison as “newest” or preselect it as the copy to keep. Safer immediate behaviour is to keep saving paused and require an explicit choice between the valid copies, showing their source, timestamp (clearly marked untrusted), and a useful difference/record summary. Longer term, use a persisted monotonic generation/revision or causal save identifier that is advanced atomically with the snapshot; handle legacy copies without that metadata as an unresolved conflict. Add regression tests for future timestamps, backwards clocks, missing/invalid timestamps, equal timestamps and a stale copy with a deliberately future-dated workspace.
+
+**S1–S16 audit wording review:**
+- S4 “Mitigated” is fair for preserving both copies and pausing writes, but the added auto-selection is not safe to call “newest” without clock-skew tests; the test proves only a controlled timestamp ordering.
+- S1/S2 “Fixed” are supported by the listed test paths, but should be read as fixed for the tested transitions, not a proof against every crash/interruption or browser implementation.
+- S3 “Fixed” is a little broad: IndexedDB-first plus journal fallback addresses the localStorage quota bottleneck, but the audit should avoid implying protection against IndexedDB quota, eviction, device failure or browser storage deletion.
+- S5 is correctly “Partly tested”; the encrypted instant-close path remains untested.
+- S6 correctly remains open; one-tab serialisation is not cross-tab coordination.
+- S7 “OK” is limited to the tested AES-GCM/wrong-passphrase and damaged-envelope paths.
+- S8 is a deliberate limitation, not a defect; the warning is not evidence that users have safely backed up their passphrase or data.
+- S9 “Tested” should be qualified to the tested plain/encrypted restore cases and the tested browser; it is not real-device restore validation.
+- S10 “Fixed” is supported for the tested link cases, but should not imply every possible dangling reference is impossible.
+- S11 “Tested” is migration coverage for the enumerated schemas, not all future/unknown schema combinations.
+- S12 “Addressed by hosting” is accurate for origin separation and the live 1.0 headers check; it does not establish the 1.0.1 deployment's headers until that exact build is uploaded and rechecked.
+- S13 “OK” is supported as a source/sweep check, but not a comprehensive security penetration or XSS assessment.
+- S14 is correctly a design statement only: an unlocked local app and readable exported backups remain exposed to someone with device/file access.
+- S15 is correctly “Mitigated”; a persistence request is best-effort and browser-specific, not a backup or guarantee.
+- S16 correctly remains open.
+
+**Overall:** PR #10 is still a draft release candidate, not a sign-off for real financial data. The timestamp-based conflict default is the material issue I would ask Claude to change or remove before treating S4 as adequately mitigated. Keep fictional data only. No merge/deploy.
+
