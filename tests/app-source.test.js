@@ -140,7 +140,7 @@ test('storage bootstrap fails closed and pauses saving when two local formats co
   assert.match(idb, /typeof validatePayload !== 'function'\) return false/);
   assert.match(idb, /if \(distinctCandidates\)/);
   assert.match(app, /idbBootstrap\.conflict\?Object\.assign\(new Error/);
-  assert.match(app, /Saving is paused until recovery is reviewed/);
+  assert.match(app, /Saving is paused until you choose which to keep/);
   assert.match(app, /if\(!idbBootstrap\.conflict\)\{try\{localStorage\.removeItem\(KEY\)/);
 });
 

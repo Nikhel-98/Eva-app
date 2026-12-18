@@ -133,7 +133,7 @@ const idbBootstrap = window.EvaIDBResilience ? await window.EvaIDBResilience.boo
   return true;
  }
 }) : {available:false,status:'IndexedDB module unavailable'};
-let state,storageLoadError=idbBootstrap.conflict?Object.assign(new Error('Conflicting encrypted and unencrypted local copies were found. Saving is paused until recovery is reviewed.'),{conflict:true}):null,storageRawSnapshot=null,storageMode='browser';
+let state,storageLoadError=idbBootstrap.conflict?Object.assign(new Error('Two different saved copies were found on this device. Saving is paused until you choose which to keep; Eva is showing the newest.'),{conflict:true}):null,storageRawSnapshot=null,storageMode='browser';
 let vaultEnabled=false,vaultLocked=false,vaultKey=null,vaultEnvelope=null,vaultSaveVersion=0,vaultSaveChain=Promise.resolve(),vaultLastSaveOk=true;
 let storedRaw=null;
 let persistenceStatus='Checking browser storage…';

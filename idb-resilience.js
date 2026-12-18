@@ -174,6 +174,12 @@
           hasSnapshot: candidates.length > 0,
           encrypted: candidates.length === 1 ? !!candidates[0].encrypted : false,
           conflict: true,
+          // Nothing is promoted, but the app shows one copy while saving is paused and "Keep the copy in use" keeps it.
+          // For unencrypted copies that is the newest, so an interrupted save is never kept over by an older copy.
+          // Encrypted conflicts keep the vault path (snapshot null), which asks for the passphrase.
+          snapshot: candidates.every(candidate => !candidate.encrypted)
+            ? candidates.reduce((newest, candidate) => (timestamp(candidate) > timestamp(newest) ? candidate : newest))
+            : null,
           conflictSources: candidates.map(candidate => candidate.source),
           status: lastStatus
         };

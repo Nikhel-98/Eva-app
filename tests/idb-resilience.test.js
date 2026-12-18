@@ -168,6 +168,17 @@ test('fault: a stop between the IndexedDB write and the journal write is a confl
   assert.deepEqual([...reloaded.conflictSources].sort(), ['indexeddb', 'local-plain']);
   assert.equal(profile.items.get(KEYS.plainKey), plain(1));
   assert.equal(profile.latest().payload, plain(2));
+  // While saving is paused the app shows this copy, and "Keep the copy in use" keeps it: it must be the newer save.
+  assert.equal(reloaded.snapshot?.payload, plain(2), 'the newer IndexedDB copy is the one shown');
+});
+
+test('fault: when only the journal kept the last save (IndexedDB failed), the conflict shows the journal copy', async () => {
+  const { profile } = await savedPlainProfile();
+  profile.items.set(KEYS.plainKey, plain(3)); // saveSnapshot's fallback wrote the journal after the IndexedDB write failed
+  const reloaded = await bootstrap(profile.load());
+  assert.equal(reloaded.conflict, true);
+  assert.equal(reloaded.snapshot?.payload, plain(3), 'the newer journal copy is the one shown');
+  assert.equal(profile.latest().payload, plain(1), 'the older IndexedDB copy is kept for "Check recovery copy"');
 });
 
 test('a local copy that fails validation is set aside (bytes kept) before the journal is repaired', async () => {
