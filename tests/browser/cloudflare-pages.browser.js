@@ -80,21 +80,66 @@ async function open({ mobile = false, workers = 'allow' } = {}) {
   for (const mobile of [false, true]) { // Every screen, both themes, no errors, nothing wider than the screen
     const size = mobile ? '375 px' : '1280 px';
     const { context, page } = await open({ mobile, workers: 'block' }); await page.home();
-    const wideOn = [];
+    const wideOn = [], strayText = [], badTitle = [], hiddenCells = [];
+    const look = async view => {
+      if (await page.wide()) wideOn.push(view);
+      const seen = await page.evaluate(() => ({
+        title: document.title,
+        // Template leftovers: a lone brace, an unfilled ${...}, or a value that never resolved.
+        stray: document.getElementById('page-content').innerText.split('\n').filter(l => /^[{}]\s*$|\$\{|\bundefined\b|\bNaN\b|\[object /.test(l.trim())),
+        // A table cell pushed off the side of its frame (the frame scrolls but nothing says so).
+        hidden: [...document.querySelectorAll('.table-wrap')].filter(w => w.offsetParent && w.scrollWidth > w.clientWidth + 1).length
+      }));
+      if (seen.title !== 'Eva') badTitle.push(`${view}: "${seen.title}"`);
+      if (seen.stray.length) strayText.push(`${view}: ${JSON.stringify(seen.stray.slice(0, 2))}`);
+      if (seen.hidden && mobile && view.startsWith('energy')) hiddenCells.push(view);
+    };
     for (const theme of ['first', 'second']) {
       for (const name of ['overview', 'wealth', 'garage', 'energy', 'ai', 'settings']) {
         await page.go(name);
-        if (await page.wide()) wideOn.push(`${name} (${theme} theme)`);
-        if (name === 'wealth') {
-          const tabs = await page.$$eval('[role=tab]', t => t.map(x => x.textContent.trim()));
-          for (const tab of tabs) { await page.evaluate(n => [...document.querySelectorAll('[role=tab]')].find(t => t.textContent.trim() === n).click(), tab); await page.waitForTimeout(250); if (await page.wide()) wideOn.push(`wealth/${tab} (${theme} theme)`); }
-        }
-        if (theme === 'first' && ['overview', 'wealth', 'settings'].includes(name)) await page.shot(`${mobile ? 'phone' : 'desktop'}-${name}`);
+        const tabs = await page.$$eval('[role=tab]', t => t.map(x => x.textContent.trim()));
+        if (!tabs.length) await look(`${name} (${theme} theme)`);
+        for (const tab of tabs) { await page.evaluate(n => [...document.querySelectorAll('[role=tab]')].find(t => t.textContent.trim() === n).click(), tab); await page.waitForTimeout(250); await look(`${name}/${tab} (${theme} theme)`); }
+        if (theme === 'first' && ['overview', 'wealth', 'energy', 'settings'].includes(name)) await page.shot(`${mobile ? 'phone' : 'desktop'}-${name}`);
       }
       await page.click('#theme-toggle'); await page.waitForTimeout(300);
     }
-    check(`${size}: every screen and Wealth tab in both themes fits the width`, !wideOn.length, wideOn.join(', '));
+    check(`${size}: every screen and tab in both themes fits the width`, !wideOn.length, wideOn.join(', '));
+    check(`${size}: the browser tab says "Eva" on every screen`, !badTitle.length, badTitle.slice(0, 3).join(', '));
+    check(`${size}: no stray braces, unfilled placeholders, undefined or NaN on any screen`, !strayText.length, strayText.slice(0, 3).join(' | '));
+    if (mobile) check('375 px: Energy tables show every column without sideways scrolling', !hiddenCells.length, hiddenCells.join(', '));
     check(`${size}: no console errors or CSP violations on any screen`, !page.errors.length, page.errors.slice(0, 3).join(' | '));
+    await context.close();
+  }
+
+  { // Spending against budgets, and Energy rates and bill periods, as shown on screen
+    const { context, page } = await open({ workers: 'block' }); await page.home();
+    const ws = JSON.parse(await page.workspace());
+    const gbp = n => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2 }).format(n);
+    const d = new Date(), month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const spent = ws.transactions.filter(t => t.type === 'expense' && t.date.slice(0, 7) === month);
+    const budgeted = new Set(ws.budgets.map(b => b.category));
+    const inBudgets = spent.filter(t => budgeted.has(t.category)).reduce((a, t) => a + Number(t.amount), 0);
+    const total = spent.reduce((a, t) => a + Number(t.amount), 0), limits = ws.budgets.reduce((a, b) => a + Number(b.limit), 0);
+    const overview = await page.evaluate(() => document.getElementById('page-content').innerText);
+    const used = Math.round(Math.min(100, inBudgets / limits * 100));
+    check(`Overview: budget figures count budgeted categories only (${gbp(inBudgets)} of ${gbp(limits)}, ${used}% used)`,
+      overview.includes(`${gbp(inBudgets)} of ${gbp(limits)} budgeted`) && new RegExp(`Budget used\\s+${used}%`).test(overview), overview.match(/Spending this month[^\n]*\n[^\n]*\n[^\n]*/)?.[0]);
+    await page.go('wealth'); await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].find(t => t.textContent.trim() === 'Budgets').click()); await page.waitForTimeout(300);
+    const budgets = await page.evaluate(() => document.getElementById('page-content').innerText);
+    check(`Budgets: shows the spending outside any budget (${gbp(total - inBudgets)}), so it reconciles with the Overview total`, budgets.includes(gbp(total - inBudgets)) && budgets.includes(gbp(inBudgets)));
+    await page.go('energy');
+    const pence = v => `${+(v * 100).toFixed(2)}p`;
+    const energy = await page.evaluate(() => document.getElementById('page-content').innerText);
+    await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].find(t => t.textContent.trim() === 'Tariff & bills').click()); await page.waitForTimeout(300);
+    const tariff = await page.evaluate(() => document.getElementById('page-content').innerText);
+    check(`Energy: rates in pence (${pence(ws.energy.tariffRate)}/kWh, ${pence(ws.energy.standingCharge)}/day)`, energy.includes(`${pence(ws.energy.tariffRate)}/kWh`) && energy.includes(`${pence(ws.energy.standingCharge)}/day`) && tariff.includes(pence(ws.energy.exportRate)) && !/£0\.\d\d\b/.test(energy + tariff));
+    check('Energy: bill periods read as a month, not a raw key like 2026-12', !/\b\d{4}-\d{2}\b/.test(energy + tariff), (energy + tariff).match(/.{0,30}\b\d{4}-\d{2}\b.{0,10}/)?.[0]);
+    await page.go('settings');
+    const settings = await page.evaluate(() => document.getElementById('page-content').innerText);
+    const persisted = await page.evaluate(() => navigator.storage.persisted());
+    check(`Settings: says whether storage is persistent (${persisted ? 'granted' : 'not granted here'}) and what to do if not`, persisted ? /persistent storage (is )?(on|granted)/i.test(settings) : /not (yet )?(made|kept|granted)[^\n]*(install|Home Screen)[^\n]*backup/i.test(settings), settings.match(/[^\n]*ersistent[^\n]*/)?.[0]);
+    check('figures: no console errors or CSP violations', !page.errors.length, page.errors.slice(0, 3).join(' | '));
     await context.close();
   }
 

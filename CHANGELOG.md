@@ -1,3 +1,17 @@
+# Eva 1.0.1 — stability and data safety (release candidate)
+
+## Fixes
+- Overview: "Budget used" and the spending card now compare spending in budgeted categories with the budgets. Before, all spending (including a mortgage with no budget) was compared, so the bar showed 100% when 35% was used.
+- Budgets: shows spending outside any budget, and its categories, so the Budgets and Overview figures reconcile.
+- Wealth > Plan: removed a stray "}" under the stat cards.
+- The browser tab title is "Eva" on every screen.
+- Energy: rates in pence (27p/kWh, 65p/day), bill periods as a month ("December 2026"), and on a phone each table row is a card showing every column.
+- Settings: when the browser has not made storage persistent, it says what to do (install Eva or add it to the Home Screen, and keep a backup).
+
+## Tidying
+- Removed leftover files (an empty chromium-dom.html and old v3.2 test logs) and a global variable the CSV importer used between steps.
+- Saves and backups record app version 1.0.1. The offline cache is renamed eva-shell-1-0-1, so installed copies pick up this release.
+
 # Eva v3.2 — wealth workflow and data integrity improvements
 
 ## UI improvements
