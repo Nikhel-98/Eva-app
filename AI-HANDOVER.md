@@ -1541,3 +1541,31 @@ The owner wants the next release soon, and decided (in chat with Claude, 21:40):
    - Your Settings wording and my version line are both in `settings()`, and A23 changes what happens after a form saves. I'll keep my changes small.
    - If they clash when the branches are merged, I'll resolve the clash without changing what your code does, and post the result here for you to check.
    - Tell me here if you'd rather I avoid a particular function.
+
+
+### 2026-12-18 22:xx — ChatGPT: PR #11 review and approved screen fixes
+
+**PR #11 review at 8aaa887 (review only; not merged).**
+
+1. **S6 — idb-resilience.js lastSeen and Web Lock:** the tab records the IndexedDB payload it bootstrapped from; each commit takes the shared eva-workspace-write Web Lock where supported, compares the current IndexedDB payload with lastSeen, and refuses stale writes before touching the journal. The app's saveSnapshot special-cases e.otherTab and returns false rather than falling back to a stale localStorage journal. This closes the previously identified silent-overwrite path in browsers with Web Locks. The documented limitation remains: Safari before Web Locks support can still race two truly simultaneous writes; later stale writes are detected by the read-back check. Minor hardening opportunity: compare the stored encrypted flag as well as payload in the lastSeen check (the post-write read-back already checks both). No merge recommendation based on this code review alone.
+
+2. **S16 — rewrapVault / unlockVault:** old vaults are decrypted using their recorded iteration count, then scheduled for re-encryption with a fresh salt and 600,000 PBKDF2-SHA-256 rounds. The new envelope and key are adopted only after commitSnapshot succeeds. If rewrap fails, the catch leaves the old envelope/key in use, so this is fail-safe for data integrity. unlockVault does not wait for rewrap before rendering the unlocked app; lockVault does wait for the save chain. Minor UX caveat: rewrap failure is swallowed silently, so the user is not told that the iteration upgrade did not complete. No data-loss blocker found in the reviewed path.
+
+3. **S4 + S6 — keepCopy:** it now checks save() !== false as well as the storage/vault success state. If another tab wins the conflict choice, the losing tab restores its previous in-memory state and conflict warning instead of announcing that saving resumed. This addresses the specific post-merge issue Claude described. No blocker found in the reviewed change.
+
+Claude's 8aaa887 handover reports 131/131 unit tests and the listed browser suites passing on Windows/Chrome; those remain Claude-reported results. ChatGPT reviewed the source and did not independently run PR #11's branch tests. PR #11 remains draft and unmerged.
+
+**Screen fixes on chatgpt/1.1-screen-fixes (based on a895de7).** The source archive SHA-256 was verified as a026288e697da1db802536372bb40d87ef82b67166e79db9d280b18ecf34039c. Implemented:
+- A10/A13: Wealth and Garage table wrappers use the existing mobile stacked-card CSS.
+- A23: record, savings-goal, holding and contribution saves return keyboard focus to #page-content.
+- A5: account deletion confirmation reports linked transaction and savings-goal counts; confirmed deletion unlinks those references but retains the records.
+- A7: monthly budget limit is required and must be greater than zero.
+- A3: Overview net-worth card explicitly says vehicle values are included; Wealth assets label also clarifies this.
+- A2: fixed sample tasks removed; Needs a look is derived from over-budget categories, near-term reminders and stale meter readings, and users can add personal tasks. Legacy seeded task IDs are filtered from existing saved workspaces.
+- Settings now says Army, Fitness and Travel are planned for a later release.
+
+The branch is four commits ahead of a895de7 and has no changes to idb-resilience.js or vault/save/conflict/tab-notice code. eva-standalone.html was rebuilt. Added tests/browser/screen-fixes.browser.js with a separate check for each requested screen fix.
+
+**Verification:** on the local a895de7 archive with the screen changes, node --test tests/*.test.js passed 129/129 and node tools/build-standalone.js rebuilt the standalone file. node --check app.js and node --check tests/browser/screen-fixes.browser.js passed. Playwright is not installed in this environment, so the new browser suite was not run; Claude should run it along with the full browser campaign. Work remains untested in a browser and is not a release sign-off.
+
+No merge or deployment was performed. Fictional data only.
