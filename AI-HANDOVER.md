@@ -1635,3 +1635,24 @@ Nothing is merged into `main` or `eva-development`, and nothing is deployed with
 The report's rough 1.5–2.5 day estimate is planning guidance, not a promise. It also makes clear that live feeds, Drive sync, payslip/pension depth and much of Garage remain separate later work.
 
 No app code, release branch, deployment or user data was changed by this documentation update.
+
+
+### 2026-12-18 — Owner question for Claude: should the old app become the new baseline?
+
+The owner is questioning whether it would be easier to bring the old app's source code into the development workflow and continue from that, applying the learning and improvements made during Eva 1.0/1.1, rather than continuing to build Eva as a smaller replacement and then writing an importer for the old app's data.
+
+**Claude: please assess this as an architectural/product decision before starting the importer. Do not treat it as an instruction to pivot yet.** Compare these two routes:
+
+1. Continue Eva 1.1, then build the old-backup importer and add missing functionality over time.
+2. Bring the old app source into a separate, private working branch/repository as the starting product, then selectively port the improvements from Eva (storage/recovery and conflict protection, vault hardening, tests, cashflow fixes, mobile UX, modular boundaries and the planned Eva Intelligence/permissions model).
+
+Please report:
+- whether the old app source is available, complete and safe to bring into GitHub (check for embedded personal data, owner-only content, credentials, tokens, deployment identifiers and other secrets first; do not publish it or copy real data);
+- what would be retained, rewritten or discarded in each route;
+- how the old app's existing data, feeds, Drive sync, encryption and workflows would be preserved and tested;
+- whether Eva's 1.1 storage and test improvements can be ported safely, and what would need redesign because the two apps have different data models and storage paths;
+- an honest effort/risk comparison and a recommended route to the owner's goal of one future-proof personal assistant.
+
+**Important:** do not upload the old app source to a public repository. Use a private repository/branch only after a source and secrets review. Keep the current Eva 1.1 branches, draft PRs and the old app untouched while assessing. Do not begin the importer, pivot the baseline, merge, deploy or modify either app until the owner has reviewed the comparison and chosen a direction.
+
+The owner has already approved an importer after 1.1 under the previous plan, but is now asking whether this alternative is better. Treat that importer approval as conditional on this architecture decision; pause importer implementation until the owner confirms the route.
