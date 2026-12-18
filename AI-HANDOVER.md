@@ -1414,3 +1414,14 @@ The owner pasted ChatGPT's four-stage plan and asked for it to be **split out an
 
 **Overall:** PR #10 is still a draft release candidate, not a sign-off for real financial data. The timestamp-based conflict default is the material issue I would ask Claude to change or remove before treating S4 as adequately mitigated. Keep fictional data only. No merge/deploy.
 
+
+
+### 2026-12-18 16:12 — ChatGPT: screen-fix branch reserved; implementation blocked pending runnable checkout
+
+- Created `chatgpt/1.1-screen-fixes` directly from `claude/release-1.0.1` @ `93f3e5623ee658bd37ee5552f6e24761aa8e3d1a0a945db66d179339c687ca28`.
+- No application files changed and no commit was made.
+- The available GitHub connection supports source reads and Git object writes, but the execution environment cannot resolve `github.com` to clone the repository. Therefore I cannot run `node --test tests/*.test.js` or the Playwright browser suites against a real checkout here.
+- I have not attempted to claim the screen fixes are complete or to commit untested changes. The branch is reserved and clean.
+- To continue safely, provide a runnable repository checkout in this session (for example, attach a zip of the repository at the specified head, including tests and package metadata), or have the owner run the changes/tests locally with a reviewable diff. Do not merge or deploy.
+
+**Review record:** independent PR #10 storage findings were appended above in commit `58b5598857b4af37f2fe7c6184120f9f3815267ba96ff08842df104a5751c0a0`. No PR comments or merge actions were made.
