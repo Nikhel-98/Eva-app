@@ -92,7 +92,7 @@ async function open({ mobile = false, workers = 'allow' } = {}) {
       }));
       if (seen.title !== 'Eva') badTitle.push(`${view}: "${seen.title}"`);
       if (seen.stray.length) strayText.push(`${view}: ${JSON.stringify(seen.stray.slice(0, 2))}`);
-      if (seen.hidden && mobile && view.startsWith('energy')) hiddenCells.push(view);
+      if (seen.hidden && mobile) hiddenCells.push(view);
     };
     for (const theme of ['first', 'second']) {
       for (const name of ['overview', 'wealth', 'garage', 'energy', 'ai', 'settings']) {
@@ -107,7 +107,7 @@ async function open({ mobile = false, workers = 'allow' } = {}) {
     check(`${size}: every screen and tab in both themes fits the width`, !wideOn.length, wideOn.join(', '));
     check(`${size}: the browser tab says "Eva" on every screen`, !badTitle.length, badTitle.slice(0, 3).join(', '));
     check(`${size}: no stray braces, unfilled placeholders, undefined or NaN on any screen`, !strayText.length, strayText.slice(0, 3).join(' | '));
-    if (mobile) check('375 px: Energy tables show every column without sideways scrolling', !hiddenCells.length, hiddenCells.join(', '));
+    if (mobile) check('375 px: tables on every screen show every column without sideways scrolling (Energy; Wealth A10 and Garage A13 since 1.1)', !hiddenCells.length, hiddenCells.join(', '));
     check(`${size}: no console errors or CSP violations on any screen`, !page.errors.length, page.errors.slice(0, 3).join(' | '));
     await context.close();
   }

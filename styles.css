@@ -445,7 +445,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); 
 .wealth-history-note{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 14px}
 @media(max-width:740px){#edit-modal .field-grid{grid-template-columns:1fr}#edit-modal .form-actions{position:static;flex-wrap:wrap}#edit-modal .form-actions button{flex:1;min-width:120px}.settings-row{align-items:flex-start;flex-wrap:wrap}.settings-row>button{min-height:34px}}
 
-/* Eva 1.0.1 — on a phone, Energy tables stack each row as a card with its column names, so no column sits off-screen. */
+/* On a phone, every table built by table() stacks each row as a card with its column names, so no column sits off-screen (Energy since 1.0.1; Wealth and Garage since 1.1). */
 @media(max-width:740px){
 .table-wrap.stack{overflow:visible;border:0;background:none}
 .table-wrap.stack table{min-width:0}
