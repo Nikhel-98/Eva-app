@@ -9,6 +9,8 @@
   let dbPromise;
   let writeChain = Promise.resolve();
   let lastStatus = 'Not initialised';
+  // The IndexedDB copy this tab last read or wrote (S6). Undefined until bootstrap, which turns the check on.
+  let lastSeen;
 
   function open() {
     if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB is unavailable'));
@@ -50,7 +52,7 @@
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite');
       tx.objectStore(STORE).put(record);
-      tx.oncomplete = () => resolve(true);
+      tx.oncomplete = () => { lastSeen = payload; resolve(true); };
       tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
       tx.onabort = () => reject(tx.error || new Error('IndexedDB write was aborted'));
     });
@@ -136,6 +138,7 @@
         requestValue(tx.objectStore(STORE).get('latest')),
         requestValue(tx.objectStore(META).get('schema'))
       ]);
+      lastSeen = idbItem ? idbItem.payload : null;
 
       // Read every candidate independently. Never prefer the encrypted key merely
       // because it exists: an interrupted vault transition can leave stale copies.
@@ -234,6 +237,11 @@
   // 2. the localStorage journal; if it is full, its now-stale copy is removed, so the next start finds one copy;
   // 3. only then the other format's copy (the readable one when encrypting, the vault when decrypting).
   async function commitNow({ payload, encrypted, plainKey, vaultKey }) {
+    // S6: if another tab saved since this tab last read or wrote, refuse rather than overwrite that tab's change.
+    if (lastSeen !== undefined) {
+      const current = await get();
+      if ((current ? current.payload : null) !== lastSeen) throw Object.assign(new Error('Eva was changed in another tab'), { otherTab: true });
+    }
     await put(payload, encrypted);
     const back = await get();
     if (!back || back.payload !== payload || !!back.encrypted !== !!encrypted) throw new Error('IndexedDB did not keep the new copy');
@@ -246,10 +254,13 @@
     return { journal };
   }
 
-  // Queued with this tab's other writes, so the read-back sees this save. If another tab writes in between, the
-  // read-back differs and commit throws before localStorage is touched.
+  // Queued with this tab's other writes, and held under a lock shared by every Eva tab, so the check in commitNow and
+  // the write are one step. shortcut: without Web Locks (Safari before 15.4) two saves in the same instant can still
+  // race, and the read-back then throws before localStorage is touched; upgrade if such browsers must be supported.
+  const exclusive = fn => (typeof navigator !== 'undefined' && navigator.locks && navigator.locks.request)
+    ? navigator.locks.request('eva-workspace-write', fn) : fn();
   function commit(options) {
-    const result = writeChain.catch(() => {}).then(() => commitNow(options));
+    const result = writeChain.catch(() => {}).then(() => exclusive(() => commitNow(options)));
     writeChain = result;
     return result;
   }

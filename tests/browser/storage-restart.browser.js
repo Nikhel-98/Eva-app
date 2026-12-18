@@ -88,12 +88,21 @@ const has = (raw, label) => !!raw && raw.includes(label);
     ({ ctx, page } = await launch()); await page.load();
     const locked = await page.isVisible('#vault-unlock-pass'), lockedStores = await page.stores();
     check('B3: after a restart with the vault on, Eva asks for the passphrase and nothing readable is stored', locked && !lockedStores.plain && !has(lockedStores.idb, 'Restart check one') && !has(lockedStores.vault, 'Restart check one'));
+    check('V1: a new vault uses 600,000 PBKDF2 rounds', JSON.parse(lockedStores.vault || '{}').iterations === 600000 && JSON.parse(lockedStores.idb || '{}').iterations === 600000, `${JSON.parse(lockedStores.vault || '{}').iterations}`);
     await page.unlock();
     await page.addSpending('Restart check two');
     await ctx.close();
     ({ ctx, page } = await launch()); await page.load(); await page.unlock();
     const vaultText = await page.wealthText();
     check('B4: a record added while the vault was on survives a restart and unlocks with the first one', /Restart check one/.test(vaultText) && /Restart check two/.test(vaultText) && !(await page.paused()));
+    // S5: the vault on, and the browser closed straight after a change (encryption is asynchronous).
+    await page.addSpending('Vault closed with no wait', false);
+    await ctx.close();
+    ({ ctx, page } = await launch()); await page.load(); await page.unlock();
+    const vaultQuick = await page.wealthText(), vaultQuickStores = await page.stores();
+    check('B7: with the vault on, closing right after a change leaves the vault unlockable with every earlier record and nothing readable',
+      /Restart check two/.test(vaultQuick) && !vaultQuickStores.plain && !has(vaultQuickStores.idb, 'Restart check') && !(await page.paused()),
+      /Vault closed with no wait/.test(vaultQuick) ? 'the last change was kept' : 'the last change was lost (known limit S5)');
     await page.settings(); await page.click('#disable-vault'); await page.waitForTimeout(300);
     await page.fill('#vault-disable-pass', PASS); await page.click('#vault-disable-form button[type=submit]'); await page.waitForTimeout(3500);
     await ctx.close();
@@ -143,6 +152,95 @@ const has = (raw, label) => !!raw && raw.includes(label);
     const kept = await page.stores(), keptShown = /Saved just before the interruption/.test(await page.wealthText()), keptPaused = await page.paused();
     check(`${name}: after "Use this copy" and a reload, that copy is in use and saved in both stores`, keptShown && !keptPaused && has(kept.idb, 'Saved just before the interruption') && has(kept.plain, 'Saved just before the interruption'), JSON.stringify({ keptShown, keptPaused, idb: has(kept.idb, 'Saved just before the interruption'), journal: has(kept.plain, 'Saved just before the interruption'), errors: page.errors.slice(0, 2) }));
     check(`${name}: no console errors`, !page.errors.length, page.errors.slice(0, 2).join(' | '));
+    await context.close();
+  }
+
+  // V: a vault made with the old work factor (250,000 rounds) is re-encrypted at 600,000 when it unlocks (S16).
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' }); const page = wire(await context.newPage()); await report(page);
+    await page.load();
+    const ws = JSON.parse((await page.stores()).plain);
+    ws.transactions.push({ id: 'tx-old-vault', date: ws.transactions[0].date, description: 'Kept in an old vault', category: 'Other', type: 'expense', amount: 3, accountId: ws.accounts[0].id });
+    await page.goto(base + '/blank.html');
+    await page.evaluate(async ({ text, pass }) => { // the envelope Eva 1.0 would have written
+      const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text));
+      const env = JSON.stringify({ type: 'eva-encrypted-vault', version: 1, algorithm: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iterations: 250000, salt: b64(salt), iv: b64(iv), ciphertext: b64(ciphertext), updatedAt: new Date().toISOString() });
+      localStorage.setItem('eva-workspace-encrypted-v1', env); localStorage.removeItem('eva-workspace-v2');
+      const db = await new Promise(ok => { const r = indexedDB.open('eva-resilience'); r.onsuccess = () => ok(r.result); });
+      await new Promise(ok => { const tx = db.transaction('snapshots', 'readwrite'); const store = tx.objectStore('snapshots'); const g = store.get('latest'); g.onsuccess = () => { store.put({ ...g.result, payload: env, encrypted: true }); }; tx.oncomplete = ok; });
+      db.close();
+    }, { text: JSON.stringify(ws), pass: PASS });
+    await page.load(); await page.unlock(); await page.waitForTimeout(2500);
+    const after = await page.stores(), iterations = x => JSON.parse(x || '{}').iterations;
+    check('V2: an old 250,000-round vault is re-encrypted at 600,000 when it unlocks, in both stores, with nothing readable left',
+      iterations(after.idb) === 600000 && iterations(after.vault) === 600000 && !after.plain && !has(after.idb, 'Kept in an old vault') && /Kept in an old vault/.test(await page.wealthText()), `IndexedDB ${iterations(after.idb)}, journal ${iterations(after.vault)}`);
+    await page.load(); await page.unlock();
+    check('V3: after a reload the re-encrypted vault opens with the same passphrase, records intact, saving on',
+      /Kept in an old vault/.test(await page.wealthText()) && !(await page.paused()) && !(await page.isVisible('#tab-notice')));
+    check('V1-V3: no console errors', !page.errors.length, page.errors.slice(0, 2).join(' | '));
+    await context.close();
+  }
+
+  // C: a conflict open in two tabs (S4 with S6). The first tab to choose a copy wins; the other must not claim it saved.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const setup = wire(await context.newPage()); await setup.load();
+    const ws = JSON.parse((await setup.stores()).plain);
+    ws.transactions.push({ id: 'tx-conflict-tabs', date: ws.transactions[0].date, description: 'Only in the main copy', category: 'Other', type: 'expense', amount: 4, accountId: ws.accounts[0].id });
+    await setup.goto(base + '/blank.html');
+    await setup.evaluate(async newer => {
+      const db = await new Promise(ok => { const r = indexedDB.open('eva-resilience'); r.onsuccess = () => ok(r.result); });
+      await new Promise(ok => { const tx = db.transaction('snapshots', 'readwrite'); const store = tx.objectStore('snapshots'); const g = store.get('latest'); g.onsuccess = () => { store.put({ ...g.result, payload: newer }); }; tx.oncomplete = ok; });
+      db.close();
+    }, JSON.stringify(ws));
+    await setup.close();
+    const tabA = wire(await context.newPage()); await report(tabA); await tabA.load(); await tabA.settings();
+    const tabB = wire(await context.newPage()); await report(tabB); await tabB.load(); await tabB.settings();
+    await tabA.click('[data-use-copy="indexeddb"]'); await tabA.waitForTimeout(1500);
+    await tabB.click('[data-use-copy="local-plain"]'); await tabB.waitForTimeout(1500);
+    const s = await tabB.stores();
+    check('C1: with a conflict open in two tabs, the first choice is saved, and the second tab does not claim it saved its own',
+      has(s.idb, 'Only in the main copy') && has(s.plain, 'Only in the main copy') && !tabB.toasts.some(t => /Saving has resumed/.test(t)) && (await tabB.isVisible('#tab-notice')), tabB.toasts.slice(-2).join(' | '));
+    check('C1: no console errors', !tabA.errors.length && !tabB.errors.length, [...tabA.errors, ...tabB.errors].slice(0, 2).join(' | '));
+    await context.close();
+  }
+
+  // T: two tabs of one browser (S6). A tab that is out of date must not overwrite the other tab's save.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const tabA = wire(await context.newPage()); await report(tabA); await tabA.load();
+    const tabB = wire(await context.newPage()); await report(tabB); await tabB.load();
+    await tabA.addSpending('Saved in tab A');
+    check('T1: after tab A saves, tab B says Eva was changed in another tab', await tabB.isVisible('#tab-notice'));
+    await tabB.addSpending('Tried in tab B');
+    const s = await tabB.stores();
+    check('T2: tab B\'s later change does not overwrite tab A\'s save, and tab B does not say "Saved"',
+      has(s.idb, 'Saved in tab A') && has(s.plain, 'Saved in tab A') && !has(s.idb, 'Tried in tab B') && !has(s.plain, 'Tried in tab B') && !tabB.toasts.some(t => /^Saved in this browser/.test(t)), tabB.toasts.slice(-1)[0] || '');
+    await tabB.click('#reload-tab'); await tabB.waitForTimeout(1500);
+    const reloadedText = await tabB.wealthText();
+    await tabB.addSpending('Saved in tab B after reload');
+    const s2 = await tabB.stores();
+    check('T3: after Reload, tab B shows tab A\'s record, the notice is gone, and tab B saves again',
+      /Saved in tab A/.test(reloadedText) && !(await tabB.isVisible('#tab-notice')) && has(s2.idb, 'Saved in tab B after reload') && has(s2.idb, 'Saved in tab A'));
+    // A tab that never heard about the other save (the journal cannot announce every one) is stopped by the save itself.
+    const tabC = wire(await context.newPage()); await report(tabC);
+    await tabC.addInitScript(() => addEventListener('storage', e => e.stopImmediatePropagation(), true));
+    await tabC.load();
+    // Tab B saved last, so tab A is now the out-of-date one, and tab B is the one that saves here.
+    const aStopped = await tabA.isVisible('#tab-notice');
+    await tabB.addSpending('Saved in tab B again');
+    const heard = await tabC.isVisible('#tab-notice');
+    await tabC.addSpending('Tried in tab C');
+    const s3 = await tabC.stores();
+    check('T4: tab A, now out of date, has stopped saving too', aStopped);
+    check('T5: with no notice from the other tab, the stale save is still refused and the notice then shows',
+      !heard && has(s3.idb, 'Saved in tab B again') && !has(s3.idb, 'Tried in tab C') && !has(s3.plain, 'Tried in tab C') && await tabC.isVisible('#tab-notice'),
+      `heard=${heard} idbB=${has(s3.idb, 'Saved in tab B again')} idbC=${has(s3.idb, 'Tried in tab C')} journalC=${has(s3.plain, 'Tried in tab C')} notice=${await tabC.isVisible('#tab-notice')} toast=${tabC.toasts.slice(-1)[0] || ''}`);
+    check('T1-T5: no console errors', ![tabA, tabB, tabC].some(p => p.errors.length), [tabA, tabB, tabC].flatMap(p => p.errors).slice(0, 2).join(' | '));
     await context.close();
   }
 
