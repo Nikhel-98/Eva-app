@@ -139,6 +139,22 @@ async function open({ mobile = false, workers = 'allow' } = {}) {
     const settings = await page.evaluate(() => document.getElementById('page-content').innerText);
     const persisted = await page.evaluate(() => navigator.storage.persisted());
     check(`Settings: says whether storage is persistent (${persisted ? 'granted' : 'not granted here'}) and what to do if not`, persisted ? /persistent storage (is )?(on|granted)/i.test(settings) : /not (yet )?(made|kept|granted)[^\n]*(install|Home Screen)[^\n]*backup/i.test(settings), settings.match(/[^\n]*ersistent[^\n]*/)?.[0]);
+    // Holdings sit beside accounts and are not counted in net worth; the screen must say so, or a pension entered only
+    // as a holding silently drops out of net worth.
+    await page.go('wealth'); await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].find(t => t.textContent.trim() === 'Goals & holdings').click()); await page.waitForTimeout(300);
+    check('Goals & holdings: says holdings are not added to net worth', /not added to net worth/i.test(await page.evaluate(() => document.getElementById('page-content').innerText)));
+    // Every dialog is announced with its title (a <dialog> has no name of its own).
+    const named = await page.evaluate(() => [...document.querySelectorAll('dialog')].map(d => [d.id, (document.getElementById(d.getAttribute('aria-labelledby') || '')?.id || '')]));
+    check('dialogs: each is named by its title for screen readers', named.length >= 4 && named.every(([, t]) => t), JSON.stringify(named));
+    // Deleting a vehicle also deletes its running costs and reminders, so the confirmation must say so before it happens.
+    await page.go('garage');
+    const asked = [];
+    const vehicle = ws.vehicles[0], costs = ws.garageCosts.filter(c => c.vehicleId === vehicle.id).length, reminders = ws.reminders.filter(r => r.vehicleId === vehicle.id).length;
+    page.removeAllListeners('dialog'); page.on('dialog', d => { asked.push(d.message()); d.dismiss(); });
+    await page.click(`[data-delete="vehicle"][data-id="${vehicle.id}"], [data-delete][data-id="${vehicle.id}"]`); await page.waitForTimeout(300);
+    page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
+    check(`Garage: deleting a vehicle says its ${costs} running costs and ${reminders} reminders go too (dismissed, nothing deleted)`,
+      new RegExp(`${costs} running cost`).test(asked[0] || '') && new RegExp(`${reminders} reminder`).test(asked[0] || '') && JSON.parse(await page.workspace()).vehicles.length === ws.vehicles.length, asked[0]);
     check('figures: no console errors or CSP violations', !page.errors.length, page.errors.slice(0, 3).join(' | '));
     await context.close();
   }

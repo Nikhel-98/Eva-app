@@ -28,11 +28,11 @@
 </main>
 <nav class="mobile-bottom" id="mobile-nav" aria-label="Main navigation"><button data-page="overview" class="active"><span>◫</span>Home</button><button data-page="wealth"><span>◇</span>Wealth</button><button data-page="garage"><span>▱</span>Garage</button><button data-page="energy"><span>⌁</span>Energy</button><button data-page="ai"><span>✳</span>AI Hub</button></nav>
 </div>
-<dialog class="modal" id="edit-modal"><div class="modal-head"><h2 id="modal-title">Add item</h2><button class="modal-close" data-close="edit-modal" aria-label="Close">×</button></div><div class="modal-body" id="modal-body"></div></dialog>
+<dialog class="modal" id="edit-modal" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">Add item</h2><button class="modal-close" data-close="edit-modal" aria-label="Close">×</button></div><div class="modal-body" id="modal-body"></div></dialog>
 <div id="vault-lock-screen" class="hidden"></div>
-<dialog class="modal" id="vault-modal"><div class="modal-head"><h2 id="vault-modal-title">Encrypted vault</h2><button class="modal-close" data-close="vault-modal" aria-label="Close">×</button></div><div class="modal-body" id="vault-modal-body"></div></dialog>
-<dialog class="modal" id="import-modal"><div class="modal-head"><h2>Review bank statement import</h2><button class="modal-close" data-close="import-modal" aria-label="Close">×</button></div><div class="modal-body" id="import-modal-body"></div></dialog>
-<dialog class="modal" id="ai-modal"><div class="modal-head"><h2>Review your AI briefing</h2><button class="modal-close" data-close="ai-modal" aria-label="Close">×</button></div><div class="modal-body" id="ai-modal-body"></div></dialog>
+<dialog class="modal" id="vault-modal" aria-labelledby="vault-modal-title"><div class="modal-head"><h2 id="vault-modal-title">Encrypted vault</h2><button class="modal-close" data-close="vault-modal" aria-label="Close">×</button></div><div class="modal-body" id="vault-modal-body"></div></dialog>
+<dialog class="modal" id="import-modal" aria-labelledby="import-modal-title"><div class="modal-head"><h2 id="import-modal-title">Review bank statement import</h2><button class="modal-close" data-close="import-modal" aria-label="Close">×</button></div><div class="modal-body" id="import-modal-body"></div></dialog>
+<dialog class="modal" id="ai-modal" aria-labelledby="ai-modal-title"><div class="modal-head"><h2 id="ai-modal-title">Review your AI briefing</h2><button class="modal-close" data-close="ai-modal" aria-label="Close">×</button></div><div class="modal-body" id="ai-modal-body"></div></dialog>
 <input type="file" id="restore-file" accept="application/json,.json" hidden>
 <input type="file" id="statement-file" accept=".csv,text/csv" hidden>
 <div id="toast" class="toast hidden" role="status"></div>
