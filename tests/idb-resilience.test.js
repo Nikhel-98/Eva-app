@@ -38,12 +38,13 @@ function makeProfile({ withIndexedDB = true } = {}) {
         return {
           get: key => op(() => {
             const value = map.get(key);
-            if (value && name === 'snapshots' && faults.staleReadBack) return { ...value, payload: value.payload + ' ' };
+            // Only a record written while the fault is on reads back wrong, so a read before the write is untouched.
+            if (value && name === 'snapshots' && value.writtenDuringFault) return { ...value, payload: value.payload + ' ' };
             return value === undefined ? undefined : structuredClone(value);
           }),
           put: record => op(() => {
             if (name === 'snapshots' && faults.failPut) throw new Error('injected IndexedDB write failure');
-            map.set(record[map.keyPath], structuredClone(record));
+            map.set(record[map.keyPath], { ...structuredClone(record), ...(name === 'snapshots' && faults.staleReadBack ? { writtenDuringFault: true } : {}) });
           }),
           delete: key => op(() => { map.delete(key); })
         };
@@ -234,6 +235,29 @@ test('commits are serialised: two quick saves end with the later one in both sto
   ]);
   assert.equal(profile.latest().payload, plain(3));
   assert.equal(profile.items.get(KEYS.plainKey), plain(3));
+});
+
+// S6: two tabs share one profile. Each tab is its own copy of the module, as in the browser.
+test('S6: a tab whose copy is out of date does not overwrite another tab\'s save', async () => {
+  const { profile, api: tabA } = await savedPlainProfile();
+  const tabB = profile.load();
+  await bootstrap(tabB);
+  await tabA.commit({ payload: plain(2), encrypted: false, ...KEYS });
+  await assert.rejects(tabB.commit({ payload: plain(3), encrypted: false, ...KEYS }), e => e.otherTab === true);
+  assert.equal(profile.latest().payload, plain(2));
+  assert.equal(profile.items.get(KEYS.plainKey), plain(2));
+});
+
+test('S6: a tab keeps saving after its own saves, and a reloaded tab saves again', async () => {
+  const { profile, api: tabA } = await savedPlainProfile();
+  await tabA.commit({ payload: plain(2), encrypted: false, ...KEYS });
+  await tabA.commit({ payload: plain(3), encrypted: false, ...KEYS });
+  const reloadedB = profile.load();
+  await bootstrap(reloadedB);
+  await reloadedB.commit({ payload: plain(4), encrypted: false, ...KEYS });
+  assert.equal(profile.latest().payload, plain(4));
+  await assert.rejects(tabA.commit({ payload: plain(5), encrypted: false, ...KEYS }), e => e.otherTab === true);
+  assert.equal(profile.latest().payload, plain(4));
 });
 
 test('without IndexedDB, bootstrap reports it and changes nothing', async () => {

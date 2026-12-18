@@ -136,6 +136,41 @@ const has = (raw, label) => !!raw && raw.includes(label);
     await context.close();
   }
 
+  // T: two tabs of one browser (S6). A tab that is out of date must not overwrite the other tab's save.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const tabA = wire(await context.newPage()); await report(tabA); await tabA.load();
+    const tabB = wire(await context.newPage()); await report(tabB); await tabB.load();
+    await tabA.addSpending('Saved in tab A');
+    check('T1: after tab A saves, tab B says Eva was changed in another tab', await tabB.isVisible('#tab-notice'));
+    await tabB.addSpending('Tried in tab B');
+    const s = await tabB.stores();
+    check('T2: tab B\'s later change does not overwrite tab A\'s save, and tab B does not say "Saved"',
+      has(s.idb, 'Saved in tab A') && has(s.plain, 'Saved in tab A') && !has(s.idb, 'Tried in tab B') && !has(s.plain, 'Tried in tab B') && !tabB.toasts.some(t => /^Saved in this browser/.test(t)), tabB.toasts.slice(-1)[0] || '');
+    await tabB.click('#reload-tab'); await tabB.waitForTimeout(1500);
+    const reloadedText = await tabB.wealthText();
+    await tabB.addSpending('Saved in tab B after reload');
+    const s2 = await tabB.stores();
+    check('T3: after Reload, tab B shows tab A\'s record, the notice is gone, and tab B saves again',
+      /Saved in tab A/.test(reloadedText) && !(await tabB.isVisible('#tab-notice')) && has(s2.idb, 'Saved in tab B after reload') && has(s2.idb, 'Saved in tab A'));
+    // A tab that never heard about the other save (the journal cannot announce every one) is stopped by the save itself.
+    const tabC = wire(await context.newPage()); await report(tabC);
+    await tabC.addInitScript(() => addEventListener('storage', e => e.stopImmediatePropagation(), true));
+    await tabC.load();
+    // Tab B saved last, so tab A is now the out-of-date one, and tab B is the one that saves here.
+    const aStopped = await tabA.isVisible('#tab-notice');
+    await tabB.addSpending('Saved in tab B again');
+    const heard = await tabC.isVisible('#tab-notice');
+    await tabC.addSpending('Tried in tab C');
+    const s3 = await tabC.stores();
+    check('T4: tab A, now out of date, has stopped saving too', aStopped);
+    check('T5: with no notice from the other tab, the stale save is still refused and the notice then shows',
+      !heard && has(s3.idb, 'Saved in tab B again') && !has(s3.idb, 'Tried in tab C') && !has(s3.plain, 'Tried in tab C') && await tabC.isVisible('#tab-notice'),
+      `heard=${heard} idbB=${has(s3.idb, 'Saved in tab B again')} idbC=${has(s3.idb, 'Tried in tab C')} journalC=${has(s3.plain, 'Tried in tab C')} notice=${await tabC.isVisible('#tab-notice')} toast=${tabC.toasts.slice(-1)[0] || ''}`);
+    check('T1-T5: no console errors', ![tabA, tabB, tabC].some(p => p.errors.length), [tabA, tabB, tabC].flatMap(p => p.errors).slice(0, 2).join(' | '));
+    await context.close();
+  }
+
   await browser.close(); server.close();
   const failed = results.filter(r => !r.ok);
   console.log(JSON.stringify({ page: PAGE, checks: results.length, passed: results.length - failed.length, failed: failed.map(f => f.name) }));
