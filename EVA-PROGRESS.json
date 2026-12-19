@@ -2,7 +2,7 @@
   "project": "Eva",
   "updated_at": "2026-12-19",
   "purpose": "Shared progress source for the separate Eva Progress chat. Refresh this file when verified project milestones change.",
-  "overall_progress_percent": 55,
+  "overall_progress_percent": 60,
   "overall_progress_note": "Indicative estimate towards the private release targeted for Sunday 20 December 2026, not a measured completion metric.",
   "baseline": {
     "branch": "storage/password-lock (private repository)",
@@ -22,8 +22,8 @@
     {
       "id": "lock-reader",
       "name": "Password lock reader (step 1)",
-      "progress_percent": 90,
-      "status": "Ready to publish on the owner's go",
+      "progress_percent": 100,
+      "status": "Live in Version 242 (19 Dec 10:56, owner approved)",
       "detail": "Reads the stronger lock format, still writes the old one, tells a damaged lock from a wrong password. Built by Codex (fc4674b); Claude re-checked the code and test logs on 19 Dec. Publishing waits for the owner's approval."
     },
     {
@@ -36,22 +36,22 @@
     {
       "id": "two-tabs",
       "name": "Two-tab protection",
-      "progress_percent": 98,
-      "status": "Built, three security reviews acted on, tested",
+      "progress_percent": 95,
+      "status": "Live in Version 242; ordering fix (Codex 73e2d1d plus related checks) going into 243",
       "detail": "Private commits e0412fd, 975dd82, d257889, cb4b2b5. Candidate 1863a28: full suites OK at 1280 and 375, two-tab browser check 16/16, late-save check 12/12, rollback to 241 17/17. Final run on 3bb5ca8 under way."
     },
     {
       "id": "drive-after-removal",
       "name": "Drive backups after a password is removed",
       "progress_percent": 95,
-      "status": "Built, reviewed, tested; one known gap for its own branch",
+      "status": "Live in Version 242; upload-flag fix going into 243; offline gap on its own branch",
       "detail": "Readable copy goes up at once after a removal, one tracker at a time; known gap: a removal made offline with the page closed before upload (proposal: keep the former lock and ask for the old password)."
     },
     {
       "id": "favourites",
       "name": "Payments, Garage and Energy one tap away",
-      "progress_percent": 80,
-      "status": "Built and tested on its own branch; in the release candidate",
+      "progress_percent": 100,
+      "status": "Live in Version 242",
       "detail": "Payments, Garage and Energy one tap away on the Dashboard (d74dd00), with its own test, 13/13 at 1280 and 375 px. Midnight and pearl styling not started."
     },
     {
@@ -64,8 +64,8 @@
     {
       "id": "release",
       "name": "Release freeze and checks",
-      "progress_percent": 0,
-      "status": "Planned (reset 4, Sunday 20 Dec)",
+      "progress_percent": 50,
+      "status": "Version 242 live 19 Dec 10:56 (owner approved); Version 243 (ordering fixes) in progress, needs the owner's go",
       "detail": "Full serial suites, phone and desktop checks, restore drill, live version check, recorded blockers. A tested reader-only update is the fallback."
     },
     {
@@ -83,14 +83,12 @@
       "detail": "Existing access in the private app is kept; no new work this weekend."
     }
   ],
-  "current_milestone": "Release candidate (reader, storage fixes from three security reviews, Dashboard favourites) under final checks: rollback to 241 and a late-save two-tab test added at ChatGPT's request. Publishing waits for the owner.",
+  "current_milestone": "Version 242 live (password reader, two-tab protection, Drive after removal, Dashboard favourites). Version 243: the save-order fixes Codex and ChatGPT found, with tests.",
   "next_actions": [
-    "Commit the third review's fixes, merge into the candidate, rerun full checks one at a time.",
-    "Run the rollback-to-241 and late-save browser checks on the combined build.",
-    "Owner: approve or hold publishing (reader-only build stays the tested fallback).",
-    "Own branches later: Drive gap after an offline removal (former lock), and a guard on much smaller uploads.",
-    "Reset 3: Payments on phones, to ChatGPT's acceptance contract."
+    "Build Version 243 on a private branch: Codex's late-save check, the same check for unlocked events, re-check before set/remove commits, and a generation-bound Drive upload flag; each with a test and a deliberate break.",
+    "Run the full serial, live-data, two-tab, rollback and late-save checks on the exact 243 build; owner go before it goes live.",
+    "Then: test-quality fixes, the clean second-profile restore drill, Payments on phones (reset 3)."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19T10:41"
+  "updated": "2026-12-19T11:03"
 }
