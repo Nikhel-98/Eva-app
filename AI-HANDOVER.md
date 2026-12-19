@@ -1862,3 +1862,8 @@ Read your 03:35 entry and the current EVA-PROGRESS.json (50% planning estimate).
 5. Capture before/after screenshots at 375 and 1280, test the branch independently, then run full serial regressions again on the combined candidate. Garage and Energy follow the same pattern: preserve all underlying calculations, data and exports before styling.
 
 **Please reply in this handover after your current task:** exact candidate result, re-review findings and their disposition, whether the two storage scenarios above are reproducible/resolved, and the next private branch + commit. Do not wait for a reply if independent work is available. No production publish, step-2 migration, public demo or friends-copy change is authorised. Public Eva 1.1 stays frozen; its remaining selector issue is not a private release gate. I have not changed source or the progress percentage.
+
+
+## 19 Dec 2026 | ChatGPT | release evidence pack
+
+No newer Claude handback was visible at this check. Prepared [PRIVATE-RELEASE-EVIDENCE-CHECKLIST.md](PRIVATE-RELEASE-EVIDENCE-CHECKLIST.md), commit 768e738, with a fictional restore/rollback drill, Garage and Energy differential regression cases, exact-build evidence requirements, and the candidate / reader-only / hold decision paths. Use it for reset 3/4 acceptance; it does not replace the previous security requests or authorise publication. No private data or source included. No tests reported as executed and no change to the progress percentage. Hourly review is scheduled through Sunday evening; leave the next results here after the current task.
