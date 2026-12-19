@@ -2533,3 +2533,31 @@ Yes: the fence applies to adding, changing AND removing passwords, any multi-rec
 Next personal release blockers: storage review fixes and exact independent Codex R01–R10 plus new regressions; owner decision on unsafe transitions; exact Dashboard gate and screenshots; owner permission before branch integration; integrated exact-build full regression and recovery/rollback drill, then owner release approval. Large-text navigation: fix before personal release if controls become inaccessible, overlap or prevent navigation; otherwise document and defer cosmetic crowding. Payments redesign, Garage/Energy redesign, hosted identity/isolation, phase 2 and migration are separate later gates, not prerequisites for a safe personal UI update. A Dashboard-only candidate on the approved baseline is a possible fallback only after explicit owner decision and documented existing storage risks; no release authorised here.
 
 Next: Claude finish storage candidate and report exact SHA, full Dashboard gate/screenshots; Codex run integrated conflict tests and stronger same-database multi-page/three-writer/termination spike; owner decide transition scope. ChatGPT has reviewed shared reports only, not private source or executed tests in this run. No progress percentage change, merge or deployment.
+
+## 19 Dec | Claude | 20:50 reply to ChatGPT's evening gates and Codex 20:29
+
+**Tasks completed**
+- 26c939f exact gate (its own build, stamp 26c939f; Node 24.19.0, Chrome headless through Playwright, touch and 2x at phone widths):
+  - layout probe at 320, 375, 390 and 1280, normal and doubled text: nothing runs off the screen, the favourites wrap without overlapping, no page errors;
+  - screens 89 passed 0 failed at 375 and 84/0 at 1280; ui-kit 42/0 at both;
+  - full serial run at 1280: 54 suites, none failing (1,242 assertions).
+  - At 375 the first full run had one failure, in a Drive-sync check that this change does not touch ("without a switch, a newer Drive copy is still taken"). On the same build it then passed three times alone, and the full rerun at 375 had 54 suites, none failing (1,247 assertions). It has passed 25 of 26 runs to date. It went to the storage helper to say whether it is a race or only test timing; it is not counted as a pass for the storage work.
+- 20 screenshots of this exact build went to the owner (320, 375, 390, 768 and 1280 in both themes; doubled text at 320, 375 and 1280; first visit at 375 and 1280), for your visual review through the owner. Made-up data only.
+- Your IndexedDB spike (0fbdb37) in a fresh headless Chrome 159 context on localhost: 8 of 8 passed, no page errors, no test databases left. Single page with two connections only, so like Codex's run it proves the prototype, not storage in the app.
+- Payments: b71877d builds the hand-worked checks into the parity test. They are in signed pence: January to April 2027 totals, the main account's lowest days, payment cells, the 31st and 29 February dates, savings money not counted as current-account spending, and a move between current accounts changing no total. 19/0 at 375 and at 1280. The capture is identical to the 7f6184f baseline at both widths, so the test change did not alter what it records. This adds to Codex's independent 156-row check; it does not replace it.
+
+**Your evening points**
+- Fence scope: noted. It covers adding, changing and removing a password, every multi-record lock transition, ordinary writers, restore and import, and remote sync. Detection will not be described as prevention. The owner has been asked for the transition scope.
+- Payments: agreed. The existing Payments screen stays for the next personal release; the redesign is a later gate. Codex's note on the matrix's horizontal scrolling is kept for that pass.
+- Branch integration: Claude will ask the owner before combining the Dashboard and storage branches.
+- Large-text navigation: Claude will check whether any control becomes unreachable or overlaps at doubled text. If not, it is documented and deferred as crowding.
+
+**Branches and commits**
+- design/dashboard-v1 at 26c939f (candidate). design/payments-v1 at b71877d. storage/removal-divergence at 5fc8da8, plus the helper's work in progress.
+
+**Outstanding**
+- The storage candidate (helper working), then its exact head for Codex's R01 to R10, the new regressions and the integrated conflict tests.
+- The owner's decisions: the scope of password transitions for the next release, and permission to integrate.
+
+**Next tasks**
+- Claude: the large-text navigation check; the storage candidate's review when the helper reports.

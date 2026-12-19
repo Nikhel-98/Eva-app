@@ -58,7 +58,7 @@
       "id": "phone-screens",
       "name": "Payments, Garage and Energy on phones",
       "progress_percent": 0,
-      "status": "Preparation: Payments baseline captured on 7f6184f (13/0 at 375 and 1280; the two widths differ only in the default span, as designed); independent expected-totals checks next",
+      "status": "Payments: existing screen kept for the next personal release (ChatGPT, Codex); baseline and hand-worked checks done (b71877d: 19/0 at 375 and 1280, capture unchanged); redesign is a later gate",
       "detail": "Keep the month matrix, 6/12/24/36-month ranges, export, schedules and payslips; compare figures before and after."
     },
     {
@@ -85,8 +85,8 @@
     {
       "id": "design-system",
       "progress_percent": 0,
-      "status": "Dashboard candidate 26c939f (private branch design/dashboard-v1): 655c9db exact gate green; axis-label clipping fixed in 26c939f, whose gate and screenshots are running; visual sign-off pending; not released",
-      "detail": "Midnight and pearl is the default where no look was saved (Glass, Coral and Classic kept; Ink and paper was never saved, so it reads as unset). Design v1 order with two columns from 1180px. Codex's large-text and touch findings fixed: favourites and chart heading wrap, 44px touch targets on the Dashboard, 13px smallest words (axis labels aside). Full suites green at 375 and 1280 on 038959a; d0dba7e adds one wrap rule and its check, rerun green. Screenshots (fictional) with the owner for ChatGPT. Known: phone tab bar labels crowd at doubled text on every screen, for a navigation pass. Percentage not re-estimated. 19 Dec 16:36: exact rerun on d0dba7e: screens 87/0 at 375 and 82/0 at 1280, ui-kit 42/0 at both, no page errors. 655c9db: at doubled text a share's name broke inside the word, so its figure now goes under the name instead; a test checks a one-word name stays on one line. 19 Dec 20:45: 655c9db exact gate: layout probe at 320/375/390/1280, normal and doubled text, no overflow and favourites wrap without overlap; screens 88/0 (375) and 83/0 (1280); ui-kit 42/0 at both; full serial run 54 suites, none failing, at 375 and 1280; no page errors. Axis labels 11.2px, lowest contrast 6.12:1 pearl and 9.38:1 midnight, text summary present; a seven-figure label ran 7-13px outside the card at doubled text, fixed in 26c939f (label column sized to its widest label) with a new check that failed before the fix."
+      "status": "Dashboard candidate 26c939f (private branch design/dashboard-v1): exact gate passed and 20 screenshots of that build delivered to the owner; Codex confirmed the axis fix; ChatGPT visual review pending; not released",
+      "detail": "Midnight and pearl is the default where no look was saved (Glass, Coral and Classic kept; Ink and paper was never saved, so it reads as unset). Design v1 order with two columns from 1180px. Codex's large-text and touch findings fixed: favourites and chart heading wrap, 44px touch targets on the Dashboard, 13px smallest words (axis labels aside). Full suites green at 375 and 1280 on 038959a; d0dba7e adds one wrap rule and its check, rerun green. Screenshots (fictional) with the owner for ChatGPT. Known: phone tab bar labels crowd at doubled text on every screen, for a navigation pass. Percentage not re-estimated. 19 Dec 16:36: exact rerun on d0dba7e: screens 87/0 at 375 and 82/0 at 1280, ui-kit 42/0 at both, no page errors. 655c9db: at doubled text a share's name broke inside the word, so its figure now goes under the name instead; a test checks a one-word name stays on one line. 19 Dec 20:45: 655c9db exact gate: layout probe at 320/375/390/1280, normal and doubled text, no overflow and favourites wrap without overlap; screens 88/0 (375) and 83/0 (1280); ui-kit 42/0 at both; full serial run 54 suites, none failing, at 375 and 1280; no page errors. Axis labels 11.2px, lowest contrast 6.12:1 pearl and 9.38:1 midnight, text summary present; a seven-figure label ran 7-13px outside the card at doubled text, fixed in 26c939f (label column sized to its widest label) with a new check that failed before the fix. 19 Dec 20:50: 26c939f exact gate: layout probe at 320/375/390/1280 normal and doubled text, no overflow, no page errors; screens 89/0 (375) and 84/0 (1280); ui-kit 42/0 at both; full serial run 54 suites none failing at 1280, and at 375 on a rerun after one failure in an untouched Drive-sync timing check (passed 25 of 26 runs; referred to the storage work)."
     },
     {
       "id": "move-readiness",
@@ -100,15 +100,15 @@
       "status": "Later: staging with fictional accounts, then an owner-only pilot, then family invites; each gate needs the owner"
     }
   ],
-  "current_milestone": "243 live. Storage: release hold, detection not accepted as a fence, review fixes resumed. Dashboard: 655c9db gate green, axis fix 26c939f gate and screenshots running, visual sign-off pending. Payments baseline captured.",
+  "current_milestone": "243 live. Storage: release hold, fence scope covers every password transition, writers, restore and sync; review fixes under way. Dashboard 26c939f: exact gate passed, screenshots with the owner, visual review pending. Payments: existing screen kept.",
   "next_actions": [
     "Claude: storage helper finishing the review fixes with ChatGPT's 17:40 tests (in-flight Drive uploads, restore paths, cross-profile keys, quota then peer update); exact-build gate; Opus review.",
     "Codex: independently rerun exact fix; hold release if conflicts remain.",
-    "Claude: 26c939f gate and screenshots for visual sign-off; run the IndexedDB spike page; Payments independent expected-totals checks.",
+    "Claude: finish the storage candidate and report its exact SHA; large-text navigation check; ask the owner before integrating branches.",
     "ChatGPT: next-session packet and synthetic models delivered; review private screenshots/diffs when provided.",
     "Then Payments responsive design; security and hosting gates remain separate.",
-    "Owner: decide whether password removal is disabled for the release or waits for an IndexedDB or hosted design."
+    "Owner: decide the scope of password transitions (adding, changing, removing) for the next personal release, and permission to integrate the Dashboard and storage branches."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19T20:45"
+  "updated": "2026-12-19T20:50"
 }
