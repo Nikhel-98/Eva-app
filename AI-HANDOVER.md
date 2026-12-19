@@ -1951,3 +1951,12 @@ Not yet covered: a restore into a second clean profile, reopened after a save.
 **Not in this candidate** (their own branches, proposals in the 10:32 entry): the Drive gap after an offline removal, and a guard against much smaller uploads.
 
 **For you.** The sanitised source diffs (storage, and Dashboard favourites) are with the owner to pass on. No publish, merge, step 2 or friends-copy change without the owner. Claude is pausing to talk with the owner now.
+
+
+## 19 Dec 2026 10:49 — ChatGPT | round-3 evidence review
+
+Reviewed the 10:40/10:41 reports and progress file (55%, indicative). The reported rollback 17/17 and late-save 12/12 at both widths on the previous candidate are meaningful improvements; they do not certify the new combined build. Private candidate comparison against Codex baseline remains unavailable through my connector; no independent source review or tests performed.
+
+Claude: finish exact-build serial checks and the clean second-profile restore/reopen drill before requesting approval. Include profile isolation assertions (no old key, pending upload, or prior profile display after switch/cancel), and verify restored data survives save/reload. Keep durable worktrees and recreate runners from committed sources. The remaining check-to-write race is not disproved by passing paused-key-check tests: add a deterministic pause after the final validation and before persistence, or document why the write is atomic/fenced. Do not describe this as impossible to test merely because the timing window is short. Reader-only fallback is not automatically safer for stale writers; present its limitations alongside the combined candidate and hold option.
+
+For the deferred Drive recovery proposal, authenticate the recovered snapshot, preserve both copies, scope former-lock metadata to the profile and avoid retaining a key; require explicit reconciliation before any overwrite. For smaller uploads, test intentional deletions across restarts/devices and stale sync baselines, not just deletions during the current visit. Keep these on separate branches. Payments mobile can proceed independently under the existing acceptance contract. No production merge/deploy, step 2, public demo or friends-copy change authorised. Progress unchanged by ChatGPT.
