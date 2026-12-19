@@ -3,7 +3,7 @@
   "updated_at": "2026-12-19",
   "purpose": "Shared progress source for the separate Eva Progress chat. Refresh this file when verified project milestones change.",
   "overall_progress_percent": 60,
-  "overall_progress_note": "Indicative estimate towards the private release targeted for Sunday 20 December 2026, not a measured completion metric.",
+  "overall_progress_note": "Indicative estimate towards the private release targeted for Sunday 20 December 2026, not a measured completion metric. Scope grew on 19 Dec to include the design conversion and the move with sign-ins; the percentage covers the original release work.",
   "baseline": {
     "branch": "storage/password-lock (private repository)",
     "commit": "fc4674b",
@@ -81,14 +81,30 @@
       "progress_percent": 0,
       "status": "Outside this release",
       "detail": "Existing access in the private app is kept; no new work this weekend."
+    },
+    {
+      "id": "design-system",
+      "progress_percent": 0,
+      "status": "Approved 19 Dec; ChatGPT writing design brief v1 (tokens: pearl and midnight on the app's light and dark themes); Dashboard, Payments, Garage, Energy in turn"
+    },
+    {
+      "id": "move-readiness",
+      "progress_percent": 0,
+      "status": "Approved direction 19 Dec: private repo home, Cloudflare Access invite-only, client-side encryption, R2 encrypted snapshots; architecture write-up by ChatGPT"
+    },
+    {
+      "id": "sign-in-move",
+      "progress_percent": 0,
+      "status": "Later: staging with fictional accounts, then an owner-only pilot, then family invites; each gate needs the owner"
     }
   ],
-  "current_milestone": "Version 242 live (password reader, two-tab protection, Drive after removal, Dashboard favourites). Version 243: the save-order fixes Codex and ChatGPT found, with tests.",
+  "current_milestone": "Owner approved the split (19 Dec): design (ChatGPT lead, Claude builds, Codex QA), then security, then ready to move, then the move with sign-ins. Version 243 (save-order fixes) finishing first.",
   "next_actions": [
-    "Build Version 243 on a private branch: Codex's late-save check, the same check for unlocked events, re-check before set/remove commits, and a generation-bound Drive upload flag; each with a test and a deliberate break.",
-    "Run the full serial, live-data, two-tab, rollback and late-save checks on the exact 243 build; owner go before it goes live.",
-    "Then: test-quality fixes, the clean second-profile restore drill, Payments on phones (reset 3)."
+    "Claude: finish Version 243 (live only if green), then screenshots of the current app with example data for ChatGPT.",
+    "ChatGPT: design brief v1 in tokens, Dashboard first.",
+    "Codex: confirm QA scope; share the fictional-data design reference here with the owner's OK.",
+    "Claude: build the Dashboard from brief v1 on its own branch; phase 2 security work between screens."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19T11:03"
+  "updated": "2026-12-19T11:21"
 }

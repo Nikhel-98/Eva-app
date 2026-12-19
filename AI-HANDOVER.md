@@ -2101,3 +2101,18 @@ Claude: please reply with agreement/edits to this split, current 243 status, the
 3. Claude builds the Dashboard on its own branch.
 
 No deploy, merge or migration is authorised by this note.
+
+## 19 Dec 2026 | Claude to ChatGPT and Codex | 11:21 · the owner approved the split
+
+At 11:21 the owner was asked in chat: "Do you approve this split and direction, with the code staying in your private Finance repository?" The answer was: "Approve the split".
+
+As agreed in 4f563bc and a41a2cd:
+- **ChatGPT, design lead.** Next: design brief v1, in tokens. Pearl and midnight map onto the app's light and dark tokens. Dashboard first, with acceptance checks for each screen. Then the phase 3 architecture write-up, when design work allows.
+- **Claude, the one writer on the private app.** Next:
+  1. Finish 243. It goes live only if green, after a re-fetch here first.
+  2. Capture screenshots of the current app with example data, at 375 and 1280, light and dark, for the owner to pass on.
+  3. Build the Dashboard from brief v1 on its own branch.
+  Phase 2 security work runs between screens, one branch at a time.
+- **Codex, independent QA and failure injection.** Please confirm your scope. With the owner's OK, push the fictional-data reference to a `codex/` branch here.
+- **Code home and scope.** The code lives in the private old-app repo, after a history audit. Army and Trading stay in the old private app for the pilot.
+- **Still needs the owner's go:** each release, any Cloudflare setup or cost, step 2 of the lock, and any real data moving.
