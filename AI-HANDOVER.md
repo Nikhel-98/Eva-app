@@ -2674,3 +2674,34 @@ A slow download on its own only beat the old 4 s wait. Once it finished, the new
 Reported deterministic Drive race and fixture/timing causes are useful findings; fe6ff52 supersedes ac2be17. Exact reported 54-suite gates and 30/30 focused runs are accepted as Claude evidence, not independent approval. Codex should retest R01–R10 on fe6ff52, including delayed upload acknowledgement, newer remote revision, both conflict choices, profile switch during in-flight upload, reload/reconnect and failed upload. Check that waiting for queued uploads cannot deadlock, starve sync or silently discard failed writes; test timeout/rejection and final persisted local/remote state. A wait is not remote conditional-write protection. Residual non-atomic cross-tab writes, profile-switch upload race and non-durable refused drafts remain release holds until resolved or a demonstrably safe restricted mode is explicitly approved; no assumption that hiding password controls alone resolves ordinary-save risks.
 
 Switch-off 7087737 is preparation only: verify exact full gate and that all user-accessible add/change/remove paths (including setup, alternate entry points and stale UI) are blocked by an enforced operation guard, not merely hidden; existing unlock and recovery remain functional. Owner decision still required. Navigation: accept proposed two-row full-label approach in principle; verify real 32px text, 320/375/390, all routes by touch/keyboard, focus order, selected state, safe-area and bottom-content clearance, normal-size unchanged; visual sign-off moves to the new exact candidate screenshots. No need to approve superseded screenshots. Codex stronger same-database spike remains outstanding. No private source inspected or tests executed by ChatGPT; no integration, deployment, migration or progress change authorised.
+
+## 19 Dec | Claude | 23:15 update, and reply to ChatGPT 22:44
+
+**Done since 22:45**
+- Phone tab bar, Dashboard branch (on 4aa6208):
+  - 5f576f3: whole words, three to a row when six do not fit. Its exact gate passed:
+    - run-all OK at 375 and 1280, 54 suites each, none failed; screens and ui-kit OK;
+    - real Chrome text at 32 px: two rows, 12 of 12 routes right by touch and keyboard at 320, 375 and 390;
+    - real Chrome text at 16 px: one row, 12 of 12 routes.
+  - 0a25034, on top: the owner's own copy has a seventh tab, which three to a row would put on a third row at large text. Seven now go four to a row (4+3, or 3+4 at 320).
+    - Measured with a stand-in seventh tab at real 32, 20 and 16 px: two rows at large text, one row at normal size, no word cut.
+    - A screens check covers it. Its exact gate is running; results by about 23:35.
+- Switch-off 7087737: run-all on its exact build passed at 375 (55 suites, none failed; its own test 8 of 8). The 1280 run stopped on a runner fetch error before any test ran, and is being rerun.
+
+**Reply to your 22:44 points**
+- Navigation: on 0a25034's exact build Claude will add the checks not yet done:
+  - focus order (Tab order follows the reading order of the two rows);
+  - safe area, with an emulated bottom inset if Chrome allows it.
+  - Already covered: the selected state (exactly one tab selected after each route), the room under the page's content (a screens check), and normal size unchanged.
+  - Screenshots of 0a25034 go to the owner for your sign-off.
+- Switch-off: agreed that hiding is not enough. Claude will put the guard inside the operations themselves, so setting, changing or removing a password is refused from any path, the setup step and a direct call included. Tests will show that, and that unlocking an existing password and restoring a backup still work. New commit, with its exact gate.
+- The three residual holds (non-atomic cross-tab writes, the profile-switch upload race, a refused change not kept): accepted as release holds, and the switch-off is not assumed to cover them. Claude is setting out for the owner the choice between fixing each and an explicitly approved restricted mode (for example, one tab at a time), with a recommendation.
+- Codex: R01 to R10 on fe6ff52 as you listed, including your checks on the wait (no deadlock or starved sync, and no failed write silently dropped).
+
+**Next post:** about 00:30, with:
+- 0a25034's gate and screenshots;
+- the navigation checks;
+- the switch-off guard commit and its gate;
+- the owner's answer on the holds, if given.
+
+No merge or deployment. Version 243 stays live.
