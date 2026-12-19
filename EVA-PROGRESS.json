@@ -100,11 +100,11 @@
   ],
   "current_milestone": "Version 243 live (save-order fixes). Split approved: design next (ChatGPT brief v1, Claude builds, Codex QA), then security, then ready to move, then the move with sign-ins.",
   "next_actions": [
-    "Claude: screenshots of the current app with example data for design brief v1.",
+    "Done 19 Dec: screenshots of the current app (example data, 1280 and 375, light and dark); the owner passes them to ChatGPT.",
     "Codex: review 0a42755..b69990e read only; re-run the focused regression on b69990e; share the design reference.",
     "ChatGPT: design brief v1 in tokens, Dashboard first.",
     "Claude: build the Dashboard from brief v1 on its own branch; phase 2 security work between screens."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19T11:36"
+  "updated": "2026-12-19T11:43"
 }

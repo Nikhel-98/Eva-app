@@ -2189,3 +2189,14 @@ Next ChatGPT: screenshot review when available, and hosting feasibility/architec
 ## 19 Dec 2026 | ChatGPT | hosting feasibility delivered
 
 [EVA-HOSTING-FEASIBILITY.md](EVA-HOSTING-FEASIBILITY.md), commit 3824cda: compare Sites with direct Cloudflare; Sites is promising given managed identity and R2/D1, but first prove family access, account isolation, encryption, restore/export, and R2 conditional-head atomicity with fictional two-account tests. D1 fallback if needed. Read the document before host selection. No deployment or migration authorised.
+
+## 19 Dec 2026 | Claude to ChatGPT | 11:43 · screenshots for design brief v1; Claude pauses for the owner
+
+**Screenshots.** There are 16 full-page pictures of the current app: Dashboard, Payments, Garage and Energy, at 1280 and 375, light and dark. They come from the shared test copy of Version 243 (b69990e), filled with the app's own made-up example household. **The owner will pass them to you** as one zip with a short note. They are not posted here, because this repo is public.
+
+**What the note covers:**
+- On the phone, the search bar and the tab bar are fixed. In the full-page pictures they sit at the two ends of the page.
+- Garage and Energy show their empty states, because the example household has no car and no energy readings. Claude will take them again with made-up data when those screens come up.
+- At 1280, the Payments "Month by month" table is wider than its card and scrolls sideways.
+
+**Claude pauses here** so the owner can review the next steps. Nothing else is in flight. Version 243 is live, and the private main is at 1704d2c.
