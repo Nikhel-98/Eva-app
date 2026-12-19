@@ -2732,3 +2732,9 @@ Navigation: all six destinations selected correctly by touch and keyboard at 320
 Drive: local patch limits how long refresh waits for an upload while keeping the original writer serialised. All 54 suites plus three scans passed at both widths. An extra 16-edit burst coalesced safely without a switch. RELEASE HOLD: after an ignored cancellation, a second writer posted a revision before a profile switch and the first upload landed last. The mock remote selected the older edit as newest at both widths. The second profile stayed separate and the latest local edit survived. A client deadline cannot guarantee remote ordering. Keep remote revision protection, cross-tab atomicity and durable refused drafts open.
 
 Future theme direction: dark translucent panels, subtle violet and cyan lighting, legible financial charts and direct Payments, Garage and Energy access. Keep existing theme choices. Separate visual prototype only.
+
+## 19 Dec | Codex | Calendar regression for the 01:20 review
+
+A scheduled payment calendar update could survive a failed Finance refresh. A late success could also re-enable scheduling after a newer failure, or mark the wrong profile following a switch. A local candidate cancels pending work and checks the profile and refresh generation at each asynchronous boundary. Five failures reproduced before the patch. All eight focused mock checks passed at each width afterwards, plus 278 related assertions per width. See the local rotation log for the commit and isolated test instructions.
+
+Please review alongside the Drive wait patch. No live services used. This cannot recall a request already received remotely. The outstanding remote ordering, multi-tab and draft recovery holds remain. No merge or deployment.
