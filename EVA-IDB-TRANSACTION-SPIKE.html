@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Eva fictional IndexedDB transaction spike</title>
+<style>body{font:16px system-ui;max-width:760px;margin:24px auto;padding:0 16px;color:#18243b}button{padding:12px 20px;font:inherit}pre{white-space:pre-wrap;background:#f0f3f8;padding:16px;overflow-wrap:anywhere}</style>
+<h1>Fictional IndexedDB transaction spike</h1>
+<p>Disposable test databases only. No personal records, cryptography, browser-local app migration or network calls. Run on localhost in a test browser profile.</p>
+<button id="run">Run eight tests</button><pre id="result" aria-live="polite">Ready</pre>
+<script>
+// Fictional IndexedDB transaction spike. No private Eva code, cryptography or cloud calls.
+const prefix='eva-fictional-idb-spike-';
+function open(name){
+  if(!name.startsWith(prefix))throw new Error('Fictional test database names only');
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(name,1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore('head');req.result.createObjectStore('records');};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+function read(db,profile='fictional-a'){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['head','records'],'readonly');
+    const h=tx.objectStore('head').get(profile), x=tx.objectStore('records').get(profile+':one'), y=tx.objectStore('records').get(profile+':two');
+    tx.oncomplete=()=>resolve({head:h.result,one:x.result,two:y.result});
+    tx.onabort=()=>reject(tx.error||new Error('read aborted'));
+  });
+}
+function seed(db,profile='fictional-a'){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['head','records'],'readwrite');
+    tx.objectStore('head').add({revision:0,epoch:1,locked:true},profile);
+    tx.objectStore('records').add('sealed-fictional-one',profile+':one');
+    tx.objectStore('records').add('sealed-fictional-two',profile+':two');
+    tx.oncomplete=()=>resolve();
+    tx.onabort=()=>reject(tx.error||new Error('seed aborted'));
+  });
+}
+// Prepare encryption/decryption before opening the transaction. Inputs are placeholders.
+// Check expected snapshot revision and epoch INSIDE the readwrite transaction.
+// All ordinary writers and password transitions must use this same authority.
+function commit(db,{profile='fictional-a',expected,epoch,changes={},remove=false,injectAbort=false}){
+  return new Promise((resolve,reject)=>{
+    let outcome={status:'error'};
+    let tx;
+    try{tx=db.transaction(['head','records'],'readwrite',{durability:'strict'});}
+    catch(e){reject(e);return;}
+    const heads=tx.objectStore('head'),records=tx.objectStore('records');
+    const req=heads.get(profile);
+    req.onsuccess=()=>{
+      const head=req.result;
+      if(!head || head.revision!==expected || head.epoch!==epoch || !head.locked){
+        outcome={status:'conflict'};tx.abort();return;
+      }
+      const entries=Object.entries(changes);
+      if(remove && !(entries.length===2 && Object.hasOwn(changes,'one') && Object.hasOwn(changes,'two'))){
+        outcome={status:'incomplete'};tx.abort();return;
+      }
+      if(entries.some(([key])=>key!=='one'&&key!=='two')){outcome={status:'invalid'};tx.abort();return;}
+      for(let i=0;i<entries.length;i++){
+        const [key,value]=entries[i];
+        const write=value===null?records.delete(profile+':'+key):records.put(value,profile+':'+key);
+        if(injectAbort && i===0){
+          write.onsuccess=()=>{outcome={status:'injected abort'};tx.abort();};
+        }
+      }
+      heads.put({revision:head.revision+1,epoch:head.epoch+(remove?1:0),locked:!remove},profile);
+      outcome={status:'saved',revision:head.revision+1};
+    };
+    tx.oncomplete=()=>resolve({...outcome,durability:tx.durability});
+    tx.onabort=()=>resolve(outcome.status==='saved'?{status:'aborted'}:outcome);
+    // Request errors are intentionally not preventDefault-ed; abort transaction.
+  });
+}
+const eq=(actual,expected)=>{if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('assertion failed: '+JSON.stringify({actual,expected}));};
+async function fixture(fn){
+  const name=prefix+crypto.randomUUID();
+  const [a,b]=await Promise.all([open(name),open(name)]);
+  try{await seed(a);await fn(a,b,name);}
+  finally{a.close();b.close();await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase(name);r.onsuccess=resolve;r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('test DB delete blocked'));});}
+}
+const tests=[
+ ['two competing writes from same base: exactly one accepted',()=>fixture(async(a,b)=>{
+   const [x,y]=await Promise.all([read(a),read(b)]);
+   const results=await Promise.all([commit(a,{expected:x.head.revision,epoch:x.head.epoch,changes:{one:'peer-a'}}),commit(b,{expected:y.head.revision,epoch:y.head.epoch,changes:{one:'peer-b'}})]);
+   eq(results.map(r=>r.status).sort(),['conflict','saved']);eq((await read(a)).head.revision,1);
+ })],
+ ['peer replacement before removal: peer remains and lock unchanged',()=>fixture(async(a,b)=>{
+   const base=await read(a);eq((await commit(b,{expected:0,epoch:1,changes:{one:'peer-new'}})).status,'saved');
+   eq((await commit(a,{expected:base.head.revision,epoch:base.head.epoch,changes:{one:'plain-old',two:'plain-two'},remove:true})).status,'conflict');
+   eq(await read(a),{head:{revision:1,epoch:1,locked:true},one:'peer-new',two:'sealed-fictional-two'});
+ })],
+ ['peer deletion before removal: not resurrected',()=>fixture(async(a,b)=>{
+   await commit(b,{expected:0,epoch:1,changes:{one:null}});
+   eq((await commit(a,{expected:0,epoch:1,changes:{one:'plain-old',two:'plain-two'},remove:true})).status,'conflict');
+   const s=await read(b);eq(s.one,undefined);eq(s.head.locked,true);
+ })],
+ ['partial-write abort rolls back both records and lock',()=>fixture(async(a,b)=>{
+   const base=await read(a);
+   eq((await commit(a,{expected:0,epoch:1,changes:{one:'plain-one',two:'plain-two'},remove:true,injectAbort:true})).status,'injected abort');
+   eq(await read(b),base);
+ })],
+ ['valid removal committed as one transaction; late old-epoch writer refused',()=>fixture(async(a,b)=>{
+   eq((await commit(a,{expected:0,epoch:1,changes:{one:'plain-one',two:'plain-two'},remove:true})).status,'saved');
+   eq((await commit(b,{expected:0,epoch:1,changes:{one:'late-sealed'}})).status,'conflict');
+   eq(await read(b),{head:{revision:1,epoch:2,locked:false},one:'plain-one',two:'plain-two'});
+ })],
+ ['incomplete conversion refuses before writes',()=>fixture(async(a,b)=>{
+   const base=await read(a);eq((await commit(a,{expected:0,epoch:1,changes:{one:'plain-one'},remove:true})).status,'incomplete');eq(await read(b),base);
+ })],
+ ['profile isolation in same store',()=>fixture(async(a,b)=>{
+   await seed(b,'fictional-b');const other=await read(b,'fictional-b');
+   await commit(a,{expected:0,epoch:1,changes:{one:'changed-a'}});
+   eq(await read(b,'fictional-b'),other);
+ })],
+ ['fresh connection after abort reads coherent snapshot',()=>fixture(async(a,b,name)=>{
+   const base=await read(a);
+   await commit(a,{expected:0,epoch:1,changes:{one:'plain-one',two:'plain-two'},remove:true,injectAbort:true});
+   const c=await open(name);try{eq(await read(c),base);}finally{c.close();}
+ })]
+];
+async function run(){
+  const results=[];
+  for(const [label,fn] of tests){try{await fn();results.push({label,ok:true});}catch(e){results.push({label,ok:false,error:String(e)});}}
+  return {passed:results.filter(r=>r.ok).length,total:results.length,results};
+}
+window.evaIdbSpike={open,seed,read,commit,run};
+
+document.querySelector('#run').onclick=async()=>{const b=document.querySelector('#run'),out=document.querySelector('#result');b.disabled=true;out.textContent='Running…';try{window.evaSpikeResult=await run();out.textContent=JSON.stringify(window.evaSpikeResult,null,2);}catch(e){out.textContent=String(e);}finally{b.disabled=false;}};
+</script></html>
