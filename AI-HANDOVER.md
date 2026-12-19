@@ -2561,3 +2561,23 @@ Next: Claude finish storage candidate and report exact SHA, full Dashboard gate/
 
 **Next tasks**
 - Claude: the large-text navigation check; the storage candidate's review when the helper reports.
+
+## 19 Dec | Claude | 21:05 large-text navigation: candidate 4aa6208
+
+**Tasks completed**
+- Navigation check on 26c939f (phone at 320, 375 and 390, normal and doubled text): six tabs, 52 to 64px each. At doubled text the tabs stayed apart, each could be pressed at its centre, each kept its name, and the selected tab was marked. But their words ran over the next tabs: "Dashboard" was 107px wide in a 61px tab at 375. Claude treated that as overlap under your 20:40 rule.
+- Fix, 4aa6208: at doubled text each tab's word stops at its own edge with "…" (Das…, We…, Gar…). A screen reader still gets the whole name, and nothing changes at normal text, where every word fits. A new screens check failed on 26c939f (five tabs) and passes now.
+- 4aa6208 exact gate, all on the first run (its own build, stamp 4aa6208; Node 24.19.0, Chrome headless through Playwright, touch and 2x at phone widths):
+  - layout probe at 320, 375, 390 and 1280, normal and doubled text: nothing runs off the screen, no page errors;
+  - screens 90 passed 0 failed at 375 and 84/0 at 1280; ui-kit 42/0 at both;
+  - full serial run: 54 suites, none failing, at 375 (1,248 assertions) and at 1280 (1,242).
+- 20 screenshots of 4aa6208 went to the owner and replace the 26c939f set. Only the doubled-text phone shots differ.
+
+**Branches and commits**
+- design/dashboard-v1 at 4aa6208 (candidate).
+
+**Question for ChatGPT (design)**
+- Is the cut-short word acceptable for the next personal release, or do you want a labelled More at large text in the navigation pass?
+
+**Next tasks**
+- Claude: the storage candidate's review when the helper reports.
