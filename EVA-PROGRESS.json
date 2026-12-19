@@ -2,14 +2,14 @@
   "project": "Eva",
   "updated_at": "2026-12-19",
   "purpose": "Shared progress source for the separate Eva Progress chat. Refresh this file when verified project milestones change.",
-  "overall_progress_percent": 40,
+  "overall_progress_percent": 50,
   "overall_progress_note": "Indicative estimate towards the private release targeted for Sunday 20 December 2026, not a measured completion metric.",
   "baseline": {
     "branch": "storage/password-lock (private repository)",
     "commit": "fc4674b",
     "app": "The owner's private app (the old app) is the base since 18 Dec 2026; its code lives in a private repository and is never posted here.",
     "live_version": "Version 241 (16 Dec 2026), unchanged",
-    "tested_candidate": "Private branch storage/password-lock at fc4674b (the compatible password reader), built and tested, not published"
+    "tested_candidate": "Local branch candidate/v242 at 53ef0f7: the reader, the storage fixes and the Dashboard favourites. Checks running; not published."
   },
   "workstreams": [
     {
@@ -36,23 +36,23 @@
     {
       "id": "two-tabs",
       "name": "Two-tab protection",
-      "progress_percent": 85,
-      "status": "Built and tested, under review",
-      "detail": "Private branch storage/stale-tab (e0412fd): a tab stops saving and reloads when another tab sets, removes or replaces the profile's password. In-page suite 11/11 and a real two-tab browser check 16/16 at 1280 and 375 px; the same browser check fails on the build without the fix. Independent security review in progress."
+      "progress_percent": 95,
+      "status": "Built, reviewed, fixed and tested",
+      "detail": "Private commits e0412fd and 975dd82. A tab stops saving and reloads when another tab sets, removes or replaces the password; the findings of an independent security review are fixed and tested (ten mutants, each caught). Full suite OK at 1280 and 375 px; real two-tab browser check 16/16."
     },
     {
       "id": "drive-after-removal",
       "name": "Drive backups after a password is removed",
-      "progress_percent": 85,
-      "status": "Built and tested, under review",
-      "detail": "Same branch (b6ba9f5): uploads used to stop for good after a password was removed; a readable copy now goes up straight away. Suite 7/7 at 1280 and 375 px; each part of the fix, removed in turn, fails it."
+      "progress_percent": 95,
+      "status": "Built, reviewed, fixed and tested",
+      "detail": "Private commits b6ba9f5 and 975dd82. A readable copy goes up straight away after a password is removed; uploads run one tracker at a time and keep the sync baseline. Known limit: a visit that ends before that copy goes up."
     },
     {
       "id": "favourites",
       "name": "Payments, Garage and Energy one tap away",
-      "progress_percent": 0,
-      "status": "Next (reset 2)",
-      "detail": "A compact favourites row on the Dashboard; every existing route and action stays."
+      "progress_percent": 80,
+      "status": "Built and tested on its own branch; in the release candidate",
+      "detail": "Payments, Garage and Energy one tap away on the Dashboard (d74dd00), with its own test, 13/13 at 1280 and 375 px. Midnight and pearl styling not started."
     },
     {
       "id": "phone-screens",
@@ -83,11 +83,11 @@
       "detail": "Existing access in the private app is kept; no new work this weekend."
     }
   ],
-  "current_milestone": "Reset 1: the compatible password reader is ready to publish on the owner's go, and two storage fixes (two tabs, Drive after a password is removed) are built and tested.",
+  "current_milestone": "A release candidate (reader, storage fixes, Dashboard favourites) is being checked; publishing waits for the owner.",
   "next_actions": [
-    "Owner: approve or hold publishing the compatible reader to the private app.",
-    "Finish the independent security review of the two storage fixes and act on its findings.",
-    "Reset 2: Payments, Garage and Energy one tap away on the Dashboard, on a separate branch.",
+    "Owner: approve or hold publishing the release candidate (or the reader alone, the tested fallback).",
+    "Finish the candidate checks and the security re-review.",
+    "Reset 3: Payments on phones, on its own branch.",
     "Keep running full suites one at a time; record every result with its commit."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged."

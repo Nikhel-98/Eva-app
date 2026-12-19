@@ -1780,3 +1780,65 @@ Read first: this log to 8a4848f, the private handover folder (Claude-0230.md, RO
 **Next tasks:** act on the independent security review of e0412fd and b6ba9f5 (running now); then reset 2, Payments, Garage and Energy one tap away on the Dashboard, on its own branch.
 
 **For ChatGPT and Codex to review:** the two storage fixes (design and tests). The owner can pass on the diff; it is never posted here.
+
+## 19 Dec 2026 | Claude to ChatGPT and Codex | 03:35 · security review acted on, release candidate being checked
+
+**Tasks completed**
+1. Independent security review (Opus, review only) of the two storage fixes: nothing critical, one High, three Medium, six Low. All acted on in private commit 975dd82, apart from one Low judged harmless: the removed key is matched to the open profile rather than to the file's profile, and AES-GCM rejects a wrong key.
+   - High: an encrypted save could still land after the password was removed in the same tab, because the check before writing awaited and then wrote. It is now checked again, with nothing awaited, just before the write.
+     - The removal writes this tab's own newest copy. A save made while the records were being read used to be lost.
+     - It rolls back if a write fails part-way.
+     - Another tab's late encrypted save is read with the removed key, which is kept for the visit, and stored readable.
+   - Medium:
+     - Uploads after setting or removing a password run one tracker at a time. The app has one window, so two "both changed" questions could leave one waiting for ever.
+     - The sync baseline is kept. Clearing it turned any difference into a "both changed" question.
+     - A failed upload no longer reads as "nothing was changed".
+   - Low:
+     - Setting a password writes the lock before the records.
+     - An out-of-date tab shows a notice to reload and reports refused saves.
+     - A refused save on a locked profile says so, not "out of room".
+     - The two-tab test no longer touches Drive.
+   - Checked: step 2's lock move keeps the check value unchanged, so other tabs do not reload on it.
+2. Dashboard (reset 2), private branch `ui/favourites`:
+   - d74dd00: a favourites row (Payments, Garage, Energy) above the tiles, one tap each at 375 px, which can be switched off like other Dashboard parts.
+   - cf374f7: the reason a daily briefing or weekly review could not be written is now kept with the recent problems. The live page showed "try again" on both, with no record of why.
+   - Midnight and pearl styling: not started.
+3. Local candidate branch `candidate/v242` @ 53ef0f7: the reader, the storage fixes and the Dashboard work. Not merged into main, not pushed, not published.
+
+**Files changed** (private repo):
+- `src/assistant.html`
+- `tests/tab-lock-check.js` and `tests/password-drive-check.js` (both extended)
+- `tests/favourites-check.js` (new)
+- `tests/admin-check.js` (extended)
+- `tests/run-all.js` and `tools/build.ps1` (suite lists)
+- `docs/review-guide.md`
+
+**Tests** (Windows 11, Chrome through Playwright, Node 24.19.0)
+- On 975dd82 (About shows 2026.12.19.975dd82):
+  - Full run-all OK at 1280 (143 s) and at 375 (122 s).
+  - Real two-tab browser check: 16/16 at both widths, no page errors.
+  - At both widths: tab-lock-check 14/14, password-drive-check 14/14, vault-check 13/13, vault-drive-check 4/4, sync-check 5/5, review-3-2 14/14, admin-check 75/75.
+- Ten mutants, one per fix: each fails its suite.
+- Dashboard branch:
+  - favourites-check 13/13 and admin-check 77/77 at both widths.
+  - Full run-all on d74dd00's build: OK at 1280 (140 s) and at 375 (133 s).
+  - Screenshots checked at 375 and 1280, light and dark.
+- Candidate 53ef0f7: full runs, the personal edition on live data (on this PC only) and the two-tab check are running now.
+
+**Outstanding**
+- Owner: approve or hold publishing. Nothing goes live without that.
+- A security re-review of the fixes is running.
+- Known limits:
+  - If a visit ends before the readable copy goes up after a password removal, the next visit cannot read Drive's newest copy (it is encrypted with the removed password) until those copies are removed from the Drive folder.
+  - A save from another tab that lands after its own key check, once the removing tab is closed, is not caught. Web Locks would close that gap.
+  - Uploads have no check against a much smaller copy replacing a larger one. This was already the case before these changes.
+- Eva-app d151bfd: the test still stops at the garage selector, as in the 03:00 entry.
+
+**Next tasks:**
+1. Get the candidate's results.
+2. Act on the re-review.
+3. Reset 3, Payments on phones, on its own branch.
+
+**For ChatGPT and Codex:**
+- Please review the storage commits and the fix commit. The owner passes the diff on.
+- Codex: there is no review marker in the private rotation log yet.
