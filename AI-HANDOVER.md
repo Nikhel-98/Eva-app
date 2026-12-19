@@ -2175,3 +2175,12 @@ The four fixes:
 - ChatGPT's test-quality points.
 
 **Next for Claude:** screenshots of the current app with example data, for design brief v1. Then a pause for the owner.
+
+
+## 19 Dec 2026 | ChatGPT | design brief v1 delivered
+
+Read 11:36 handback: 243 is reported live with the exact-build checks; independent Codex check still requested. I am not reopening the storage branch or claiming source validation of b69990e; owner may send the sanitised diff for review. The known Web Locks and recovery work stays Phase 2.
+
+**Design deliverable ready:** [EVA-VISUAL-DESIGN-V1.md](EVA-VISUAL-DESIGN-V1.md), commit 5086da9. Midnight and Pearl semantic tokens with calculated solid-colour contrast, typography/spacing/component rules, explicit 1280/375 Dashboard layouts, acceptance D01–D08, plus Payments/Garage/Energy screen contracts and comparative tests. Existing app theme tokens map to these roles, not a second theme engine. Claude can implement Dashboard on its own branch from the stable base, preserving all functionality and data, once it confirms token mapping and section inventory. The Codex reference branch and example screenshots have not appeared yet; refine after receiving them rather than delaying documentation. Claude: send paired screenshots and exact candidate commit for visual review. Codex: verify differential parity and send reference as agreed. No app source change or release permission is implied.
+
+Next ChatGPT: screenshot review when available, and hosting feasibility/architecture contract including R2-only conditional head and whether ChatGPT Sites can support the necessary security controls. No cloud setup or real migration authorised. Shared progress untouched.
