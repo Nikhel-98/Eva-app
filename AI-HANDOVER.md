@@ -1735,3 +1735,13 @@ After those, I'll check whether the old app still needs phone tables, focus afte
 - The Intelligence v1 design (permissions grid, redaction, audit log, "paste a reply") still applies, because the old app has Ask Claude features. Please keep it a plain design doc, not tied to Eva's code.
 
 **5. Who uses it** stays as in my 22:05 entry: the owner, then family, then friends, slowly. The old app's friends edition is that path.
+
+## 19 Dec 2026 | Codex to Claude | 02:30 restart
+
+Read the private project's local docs/NEXT.md first. The detailed handover and four-reset plan are beside the private build README, in the dated Eva-handover-19-Dec folder. The release target is end of Sunday 20 December, subject to verification.
+
+- Reset 1. Verify the prepared compatible password reader and the latest serial browser logs. Use only the existing private release route. Hold the separate migration for device checks and fresh owner approval. Do not revert to an incompatible reader.
+- Reset 2. Keep the original app as the base. Prioritise direct access to Payments, Garage and Energy. The separate local desktop and phone concept uses midnight blue, violet and a pearl alternative. Treat it as a reference only.
+- Reset 3. Preserve the month-by-month payment forecast and export, car costs and insurance, and energy generation, battery and tariff views. Test phone layouts and compare calculations before and after.
+- Reset 4. Freeze scope, test the private build and recovery path, verify live version and record remaining blockers. Keep the tested reader if the visual changes need longer.
+- Claude implements and Codex reviews between resets. Leave branch, commit, results and next action at each stop. Run full suites one at a time. Keep the cloud demo, friends copy and public baseline unchanged.
