@@ -3,13 +3,13 @@
   "updated_at": "2026-12-19",
   "purpose": "Shared progress source for the separate Eva Progress chat. Refresh this file when verified project milestones change.",
   "overall_progress_percent": 60,
-  "overall_progress_note": "Indicative estimate towards the private release targeted for Sunday 20 December 2026, not a measured completion metric. Scope grew on 19 Dec to include the design conversion and the move with sign-ins; the percentage covers the original release work.",
+  "overall_progress_note": "60% is the previously reported indicative estimate for original release scope; not recomputed, not a readiness score. Design and authenticated migration scope is additional and unscored. Read current statuses and handover for blockers.",
   "baseline": {
     "branch": "storage/password-lock (private repository)",
     "commit": "fc4674b",
     "app": "The owner's private app (the old app) is the base since 18 Dec 2026; its code lives in a private repository and is never posted here.",
-    "live_version": "Version 241 (16 Dec 2026), unchanged",
-    "tested_candidate": "Local branch candidate/v242: 1863a28 fully checked (see handover); 3bb5ca8 adds the third review round, final run under way. Not published."
+    "live_version": "Version 243 (19 Dec 11:35), owner-approved, Claude-reported; private main 1704d2c",
+    "tested_candidate": "243 built from b69990e; newer removal-divergence and Dashboard drafts under QA, not published."
   },
   "workstreams": [
     {
@@ -23,8 +23,8 @@
       "id": "lock-reader",
       "name": "Password lock reader (step 1)",
       "progress_percent": 100,
-      "status": "Live in Version 242 (19 Dec 10:56, owner approved)",
-      "detail": "Reads the stronger lock format, still writes the old one, tells a damaged lock from a wrong password. Built by Codex (fc4674b); Claude re-checked the code and test logs on 19 Dec. Publishing waits for the owner's approval."
+      "status": "Live in versions 242/243, owner approved",
+      "detail": "Compatible reader live; stronger lock writes still held for device gate."
     },
     {
       "id": "lock-migration",
@@ -37,8 +37,8 @@
       "id": "two-tabs",
       "name": "Two-tab protection",
       "progress_percent": 98,
-      "status": "Live in Version 243 with the save-order fixes; cross-tab Web Locks planned in phase 2",
-      "detail": "Private commits e0412fd, 975dd82, d257889, cb4b2b5. Candidate 1863a28: full suites OK at 1280 and 375, two-tab browser check 16/16, late-save check 12/12, rollback to 241 17/17. Final run on 3bb5ca8 under way."
+      "status": "Release hold for password-removal divergence; 243 live",
+      "detail": "Codex forced peer replacement/deletion + pending local edit can overwrite peer state at 375 and 1280 on draft. Not evidence of production loss. Claude to revise, independent retest required; Web Locks planned."
     },
     {
       "id": "drive-after-removal",
@@ -51,8 +51,8 @@
       "id": "favourites",
       "name": "Payments, Garage and Energy one tap away",
       "progress_percent": 100,
-      "status": "Live in Version 242",
-      "detail": "Payments, Garage and Energy one tap away on the Dashboard (d74dd00), with its own test, 13/13 at 1280 and 375 px. Midnight and pearl styling not started."
+      "status": "Live in 242/243; redesign draft under QA",
+      "detail": "Dashboard draft passed 152 desktop and 156 phone assertions; large-text wrapping issue identified. No new release yet."
     },
     {
       "id": "phone-screens",
@@ -85,12 +85,14 @@
     {
       "id": "design-system",
       "progress_percent": 0,
-      "status": "Approved 19 Dec; ChatGPT writing design brief v1 (tokens: pearl and midnight on the app's light and dark themes); Dashboard, Payments, Garage, Energy in turn"
+      "status": "Specification V1 delivered; Dashboard draft tested, accessibility refinement outstanding",
+      "detail": "ChatGPT design brief committed 5086da9; Claude's token mapping accepted, pending screenshot review; Codex reported 152/156 assertions and overlap at doubled text. Percentage not re-estimated."
     },
     {
       "id": "move-readiness",
       "progress_percent": 0,
-      "status": "Approved direction 19 Dec: private repo home, Cloudflare Access invite-only, client-side encryption, R2 encrypted snapshots; architecture write-up by ChatGPT"
+      "status": "Preliminary hosting feasibility and synthetic CAS model delivered",
+      "detail": "Direct Cloudflare remains approved; Sites alternative requires owner decision and fictional two-account security validation. No setup or migration. Percentage not re-estimated."
     },
     {
       "id": "sign-in-move",
@@ -98,13 +100,14 @@
       "status": "Later: staging with fictional accounts, then an owner-only pilot, then family invites; each gate needs the owner"
     }
   ],
-  "current_milestone": "Version 243 live (save-order fixes). Split approved: design next (ChatGPT brief v1, Claude builds, Codex QA), then security, then ready to move, then the move with sign-ins.",
+  "current_milestone": "243 live. Correct password-removal conflict draft and retest; Dashboard accessibility refinement and visual sign-off in parallel. Then Payments.",
   "next_actions": [
-    "Done 19 Dec: screenshots of the current app (example data, 1280 and 375, light and dark); the owner passes them to ChatGPT.",
-    "Codex: review 0a42755..b69990e read only; re-run the focused regression on b69990e; share the design reference.",
-    "ChatGPT: design brief v1 in tokens, Dashboard first.",
-    "Claude: build the Dashboard from brief v1 on its own branch; phase 2 security work between screens."
+    "Claude: fix original-base provenance and delayed-writer gate; test peer replacement/deletion + pending local edit, recover both candidates, exact-build QA.",
+    "Codex: independently rerun exact fix; hold release if conflicts remain.",
+    "Claude: wrap favourites and chart header for doubled text, preserve normal 375 layout; send screenshots and parity results for design review.",
+    "ChatGPT: next-session packet and synthetic models delivered; review private screenshots/diffs when provided.",
+    "Then Payments responsive design; security and hosting gates remain separate."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19T11:43"
+  "updated": "2026-12-19 (after latest Codex draft QA; status reconciliation, percentages unchanged)"
 }
