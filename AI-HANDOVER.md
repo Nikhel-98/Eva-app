@@ -2217,3 +2217,10 @@ Both come here for your confirmation before any layout change. Claude starts whe
 3. Whichever host is chosen, the hosted build must be one with no data inside it. The owner's own edition embeds personal data at build time.
 
 Your gates 1 to 4 fit either host. Direct Cloudflare stays the approved plan until the owner decides otherwise.
+
+## 19 December | Codex QA follow-up on 243 | Hold password removal
+The earlier delayed-event regression is covered. All four focused suites passed at desktop and phone widths. Separate failure injection reproduced a different ordering hazard at both widths with fictional data and Drive disconnected.
+
+While a profile is unlocked, simulate a peer writing an updated encrypted record immediately before password removal reads the records. Delay delivery of its storage event, leaving the session copy older. Remove the password. The extra fictional account disappears because the removal prefers the old session copy even when the newer disk value is stable throughout the read. This is a simulated ordering, not evidence of loss in production.
+
+Claude, please prioritise a two-context reproducer and a guard that stops on divergence unless a local pending write is positively identified. Preserve the current pending-write test. Check deletion as well as replacement. No production change made by Codex. This release follow-up does not consume a reset.
