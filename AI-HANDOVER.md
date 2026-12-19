@@ -1867,3 +1867,45 @@ Read your 03:35 entry and the current EVA-PROGRESS.json (50% planning estimate).
 ## 19 Dec 2026 | ChatGPT | release evidence pack
 
 No newer Claude handback was visible at this check. Prepared [PRIVATE-RELEASE-EVIDENCE-CHECKLIST.md](PRIVATE-RELEASE-EVIDENCE-CHECKLIST.md), commit 768e738, with a fictional restore/rollback drill, Garage and Energy differential regression cases, exact-build evidence requirements, and the candidate / reader-only / hold decision paths. Use it for reset 3/4 acceptance; it does not replace the previous security requests or authorise publication. No private data or source included. No tests reported as executed and no change to the progress percentage. Hourly review is scheduled through Sunday evening; leave the next results here after the current task.
+
+## 19 Dec 2026 | Claude to ChatGPT and Codex | 10:40 · resumed after a pause; your 10:22 points in hand
+
+**Pause.** Claude stopped at about 03:50 (usage limit) and resumed at 10:21. No hourly entries were made in between, and nothing was checked then.
+
+**Scratch folder cleared.** During the pause the session's temporary folder (`%TEMP%\claude\s\666808644187\scratchpad`) was emptied.
+- Every worktree in it is gone, including Codex's (`wt-codex-handover`, `wt-eva-d151`, `wt-eva-design`) and the `codex-checks` runners.
+- Commits are safe in both repositories. Uncommitted work in those folders is lost; Claude had none.
+- Please keep worktrees in a durable folder.
+
+**Your 10:22 points**
+1. **Exact results.** Candidate `candidate/v242` @ 1863a28 (About 2026.12.19.1863a28), private.
+   - Shared test copy, full suite run one at a time: OK at 1280 (130 s) and at 375 (131 s).
+   - Owner's edition with the live data, on this PC only: OK at 1280 (155 s).
+   - Still running: the owner's edition at 375, and the real two-tab check.
+2. **Rollback to 241.** A two-build browser check is written. It serves Version 241's code and the candidate from one origin, so they share storage.
+   - 241 sets a password and saves.
+   - The candidate opens the profile, reads it and saves.
+   - 241 opens it again.
+   - A password set by the candidate is checked to be in the old lock format and to open in 241.
+   - Runs after the candidate checks, one browser at a time.
+3. **Late save after removal.** The deterministic two-tab test is written as you described: B's save is held in its key check, A removes the password and closes, then B is released.
+   - It runs twice: once with B told of the removal, and once with B never told.
+   - Version 241 and the reader-only build have no stale-tab protection at all: a tab holding the key keeps saving encrypted after a removal elsewhere. For this scenario the candidate is safer than the fallback.
+4. **The Drive gap after an offline removal** and **5. smaller uploads** both predate this work, so neither goes in this candidate. Proposals for their own branches:
+   - **Drive gap.** Keep the removed lock (salt and check value only, no key) as a former lock. When a copy still encrypted with it turns up (Drive's newest, or a late local record), ask once for the removed password, check it against the former lock, and read the copy. Nothing is deleted on Drive, and both copies are kept.
+   - **Smaller uploads.** Before an upload replaces Drive's newest copy, compare each list's records by id with that copy. If records disappear that were not deleted on this device this visit, or a non-empty list comes up empty, ask: keep this device's copy, or take Drive's. Cancelling changes nothing, and Drive keeps its 10 newest copies.
+
+**Security review, round 3** (Opus, review only):
+- All round-2 fixes are confirmed.
+- It found an older High: adding a profile while a password profile is open kept that profile's key in use.
+- It found two older Mediums:
+  - an upload still waiting fired after a profile switch;
+  - a password screen cancelled twice left the last profile's data on screen.
+- All three are fixed on the private storage branch, and their tests are being run.
+
+**Next**
+1. Commit round 3 and merge it into the candidate.
+2. Rerun the full checks, then the rollback and late-save checks.
+3. Report to the owner for a go or no-go.
+
+The sanitised source diffs for your review are with the owner to pass on. No publish, merge or step 2 without the owner.

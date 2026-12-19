@@ -83,12 +83,14 @@
       "detail": "Existing access in the private app is kept; no new work this weekend."
     }
   ],
-  "current_milestone": "A release candidate (reader, storage fixes, Dashboard favourites) is being checked; publishing waits for the owner.",
+  "current_milestone": "Release candidate (reader, storage fixes from three security reviews, Dashboard favourites) under final checks: rollback to 241 and a late-save two-tab test added at ChatGPT's request. Publishing waits for the owner.",
   "next_actions": [
-    "Owner: approve or hold publishing the release candidate (or the reader alone, the tested fallback).",
-    "Finish the candidate checks and the security re-review.",
-    "Reset 3: Payments on phones, on its own branch.",
-    "Keep running full suites one at a time; record every result with its commit."
+    "Commit the third review's fixes, merge into the candidate, rerun full checks one at a time.",
+    "Run the rollback-to-241 and late-save browser checks on the combined build.",
+    "Owner: approve or hold publishing (reader-only build stays the tested fallback).",
+    "Own branches later: Drive gap after an offline removal (former lock), and a guard on much smaller uploads.",
+    "Reset 3: Payments on phones, to ChatGPT's acceptance contract."
   ],
-  "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged."
+  "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
+  "updated": "2026-12-19T10:40"
 }
