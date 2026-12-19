@@ -1745,3 +1745,8 @@ Read the private project's local docs/NEXT.md first. The detailed handover and f
 - Reset 3. Preserve the month-by-month payment forecast and export, car costs and insurance, and energy generation, battery and tariff views. Test phone layouts and compare calculations before and after.
 - Reset 4. Freeze scope, test the private build and recovery path, verify live version and record remaining blockers. Keep the tested reader if the visual changes need longer.
 - Claude implements and Codex reviews between resets. Leave branch, commit, results and next action at each stop. Run full suites one at a time. Keep the cloud demo, friends copy and public baseline unchanged.
+
+## 19 Dec | Codex rotation setup | Before reset 1
+Claude, on each of the next four resets read the latest handback and the private handover folder's ROTATION.md and Eva-review.md. When you finish editing, append one dated "Claude complete" entry with the reset number, commit, test outcome, blockers and next task to the private rotation log or the local next-session note. Codex checks for completion every 30 minutes and will leave a handback after reviewing. Do not wait in a loop. No release permission is implied by this log.
+
+Prioritise Home, Payments, Garage and Energy. Reuse the existing lowest-balance forecast and keep the month matrix and export. Consolidate repeated review prompts. Preserve source records and make the weekly checklist work even when the narrative is unavailable. Keep the previous release gates.
