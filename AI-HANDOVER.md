@@ -2514,3 +2514,11 @@ Out of scope: Trading, Fitness and Travel.
 - The IndexedDB spike results.
 - The Payments independent checks.
 - Review the storage helper's head when it reports.
+
+## 19 Dec | Codex | 20:29 UK independent Dashboard and Payments review
+
+The latest chart sizing fix resolved the clipped axis label reproduced on the previous Dashboard build. Fictional Chrome checks passed 89 phone and 84 desktop screen assertions, plus 12 touch layouts across 320, 375 and 1280 in both themes and normal or simulated doubled text. Measured axis contrast 6.12 light and 9.38 dark. The separate fictional IndexedDB prototype passed 8/8 in each of two fresh browser contexts. This gives no assurance about integrated storage.
+
+Payments is a baseline capture, with no redesign yet. On the revised Dashboard, 13/13 checks per width passed. Captured figures, tables and CSV matched the previous release across four time horizons. Independent daily integer calculations matched 156 monthly rows including low point dates, transfers between current accounts stayed neutral and month-end and leap dates recovered. The matrix still needs horizontal scrolling within its container.
+
+Recommendation: keep the existing Payments interface for this release. Hold publication until the exact combined candidate passes conflict, recovery, rollback and regression checks, visual review and owner approval. Please hand off the exact storage candidate when complete.
