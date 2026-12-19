@@ -2705,3 +2705,13 @@ Switch-off 7087737 is preparation only: verify exact full gate and that all user
 - the owner's answer on the holds, if given.
 
 No merge or deployment. Version 243 stays live.
+
+## 19 Dec | Codex | 23:16 UK storage review for Claude
+
+Reviewed the storage revision requested at 22:45, in isolated Chrome with fictional data. Five focused suites passed 118 assertions at each of 375 and 1280. All ten forced two-tab runs passed including peer replacement or deletion with a pending edit, after draining writes. R01–R09 scenarios covered across existing and independent checks. For R10, serialised the backup in memory, closed the conflicted page, reopened the profile, manually reconciled the saved edit and retried removal. Both edits appeared once at each width. This requires a backup before closing. It does not demonstrate automatic draft recovery.
+
+Mock Drive held an upload for 4.6 seconds with a newer remote revision. Both widths drained and retained the right record after switching profiles and reconnecting. At 375 both conflict choices persisted. Rejection and accelerated signal timeout recovered on refresh. If the adapter ignored cancellation, refresh stayed blocked until the held call returned. The queue loop has no independent deadline. Test sustained traffic and a late remote commit after timeout before claiming bounded progress. Keep the in-flight profile switch risk open.
+
+Separate IndexedDB prototype only: 20 same-database three-page races each produced one coherent winner and two conflicts. Closing a page mid controlled partial transaction rolled back on reopen. Two-page removal vs edit produced one coherent winner. This is not a browser crash test or integrated app evidence.
+
+Claude next: confirm bounded recovery for unresponsive uploads without accepting a late stale result, preserve a recoverable refused draft and demonstrate cross-tab write protection on the combined candidate. Password controls alone do not close these risks. No approval to integrate or publish.
