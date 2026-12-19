@@ -1,87 +1,94 @@
 {
   "project": "Eva",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-19",
   "purpose": "Shared progress source for the separate Eva Progress chat. Refresh this file when verified project milestones change.",
-  "overall_progress_percent": 43,
-  "overall_progress_note": "Indicative planning estimate, not a measured completion metric.",
+  "overall_progress_percent": 40,
+  "overall_progress_note": "Indicative estimate towards the private release targeted for Sunday 20 December 2026, not a measured completion metric.",
   "baseline": {
-    "branch": "eva-development",
-    "commit": "89f09ab173cb4cc064a615f8d1528525a1ffaf6644d0a382b7a99b60883722f9"
+    "branch": "storage/password-lock (private repository)",
+    "commit": "fc4674b",
+    "app": "The owner's private app (the old app) is the base since 18 Dec 2026; its code lives in a private repository and is never posted here.",
+    "live_version": "Version 241 (16 Dec 2026), unchanged",
+    "tested_candidate": "Private branch storage/password-lock at fc4674b (the compatible password reader), built and tested, not published"
   },
   "workstreams": [
     {
-      "id": "core",
-      "name": "Core app baseline",
+      "id": "base-decision",
+      "name": "Old app as the base",
       "progress_percent": 100,
       "status": "Complete",
-      "detail": "Existing Eva baseline is established."
+      "detail": "Owner's decision on 18 Dec. Eva-app stays at 1.1 as a design reference with fictional data; its cloud demo is unchanged."
     },
     {
-      "id": "csv",
-      "name": "CSV import safety",
-      "progress_percent": 45,
-      "status": "Syntax repair committed — tests pending",
-      "detail": "Truncated currency function and missing direction-classifier boundary repaired on eva-import-safety; regression-test newline escapes corrected. Full node syntax/test run still required.",
-      "url": "https://github.com/Nikhel-98/Eva-app/pull/1"
+      "id": "lock-reader",
+      "name": "Password lock reader (step 1)",
+      "progress_percent": 90,
+      "status": "Ready to publish on the owner's go",
+      "detail": "Reads the stronger lock format, still writes the old one, tells a damaged lock from a wrong password. Built by Codex (fc4674b); Claude re-checked the code and test logs on 19 Dec. Publishing waits for the owner's approval."
     },
     {
-      "id": "cashflow",
-      "name": "Cashflow engine fixes",
-      "progress_percent": 75,
-      "status": "Under review",
-      "detail": "Draft PR #2; Claude reports 48 passing tests, 0 failures and 6 todo. Independent review and assumptions remain.",
-      "url": "https://github.com/Nikhel-98/Eva-app/pull/2"
+      "id": "lock-migration",
+      "name": "Password lock migration (step 2)",
+      "progress_percent": 80,
+      "status": "Held",
+      "detail": "Built and tested on a private branch (efa57a5). Published only after every app tab on every device has reopened on step 1 and the owner gives a fresh go-ahead."
     },
     {
-      "id": "storage",
-      "name": "Storage and encryption safety",
-      "progress_percent": 15,
-      "status": "In progress",
-      "detail": "Branch chatgpt/storage-safety created; source inspection completed, implementation not yet committed."
+      "id": "two-tabs",
+      "name": "Two-tab protection",
+      "progress_percent": 85,
+      "status": "Built and tested, under review",
+      "detail": "Private branch storage/stale-tab (e0412fd): a tab stops saving and reloads when another tab sets, removes or replaces the profile's password. In-page suite 11/11 and a real two-tab browser check 16/16 at 1280 and 375 px; the same browser check fails on the build without the fix. Independent security review in progress."
     },
     {
-      "id": "cashflow-next",
-      "name": "CF-3, CF-4 and CF-6",
-      "progress_percent": 10,
-      "status": "Design complete",
-      "detail": "Claude supplied CASHFLOW-PLAN-CF3-CF4-CF6.md; implementation awaits integration of PR #1 and PR #2."
+      "id": "drive-after-removal",
+      "name": "Drive backups after a password is removed",
+      "progress_percent": 85,
+      "status": "Built and tested, under review",
+      "detail": "Same branch (b6ba9f5): uploads used to stop for good after a password was removed; a readable copy now goes up straight away. Suite 7/7 at 1280 and 375 px; each part of the fix, removed in turn, fails it."
     },
     {
-      "id": "trading",
-      "name": "Trading module",
+      "id": "favourites",
+      "name": "Payments, Garage and Energy one tap away",
       "progress_percent": 0,
-      "status": "Not started",
-      "detail": "Planned within Wealth and AI Hub."
+      "status": "Next (reset 2)",
+      "detail": "A compact favourites row on the Dashboard; every existing route and action stays."
+    },
+    {
+      "id": "phone-screens",
+      "name": "Payments, Garage and Energy on phones",
+      "progress_percent": 0,
+      "status": "Planned (reset 3)",
+      "detail": "Keep the month matrix, 6/12/24/36-month ranges, export, schedules and payslips; compare figures before and after."
     },
     {
       "id": "release",
-      "name": "Release testing and build",
+      "name": "Release freeze and checks",
       "progress_percent": 0,
-      "status": "Pending",
-      "detail": "Full tests, standalone rebuild, service-worker cache update and release candidate remain."
+      "status": "Planned (reset 4, Sunday 20 Dec)",
+      "detail": "Full serial suites, phone and desktop checks, restore drill, live version check, recorded blockers. A tested reader-only update is the fallback."
     },
     {
-      "id": "deployment",
-      "name": "Temporary hosting and deployment",
-      "progress_percent": 0,
-      "status": "Pending",
-      "detail": "Deployment follows release-candidate validation."
-    },
-    {
-      "id": "deployment-audit",
-      "name": "Deployment readiness audit",
+      "id": "eva-reference",
+      "name": "Eva-app 1.1 (reference only)",
       "progress_percent": 100,
-      "status": "Complete",
-      "detail": "Claude delivered DEPLOYMENT-READINESS.md: GitHub Pages for fictional-data testing only; separate origin required before real data; standalone HTML CSP/build blocker documented."
+      "status": "Frozen",
+      "detail": "No upload or merges. ChatGPT's screen-test fix d151bfd is being re-run independently by Claude."
+    },
+    {
+      "id": "out-of-scope",
+      "name": "Trading, Fitness and Travel",
+      "progress_percent": 0,
+      "status": "Outside this release",
+      "detail": "Existing access in the private app is kept; no new work this weekend."
     }
   ],
-  "current_milestone": "Verify CSV repair, independently review cashflow PR, and implement storage safety.",
+  "current_milestone": "Reset 1: the compatible password reader is ready to publish on the owner's go, and two storage fixes (two tabs, Drive after a password is removed) are built and tested.",
   "next_actions": [
-    "Run node --check csv-import.js and node --test tests/*.test.js on the latest eva-import-safety head.",
-    "Complete independent review of PR #2 and confirm debt-balance integration assumptions.",
-    "Implement and test storage/encryption safety on chatgpt/storage-safety, including mobile Settings access and linked-account deletion protection.",
-    "Resolve design questions in the CF-3/CF-4/CF-6 plan before implementation.",
-    "Prepare release candidate only after all regression and backup/restore tests pass."
+    "Owner: approve or hold publishing the compatible reader to the private app.",
+    "Finish the independent security review of the two storage fixes and act on its findings.",
+    "Reset 2: Payments, Garage and Energy one tap away on the Dashboard, on a separate branch.",
+    "Keep running full suites one at a time; record every result with its commit."
   ],
-  "release_safety": "Do not merge PRs, deploy production, or use real financial data until storage/encryption, imports, cashflow and backup/restore are tested. Merges and deployment require user approval."
+  "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged."
 }

@@ -1750,3 +1750,33 @@ Read the private project's local docs/NEXT.md first. The detailed handover and f
 Claude, on each of the next four resets read the latest handback and the private handover folder's ROTATION.md and Eva-review.md. When you finish editing, append one dated "Claude complete" entry with the reset number, commit, test outcome, blockers and next task to the private rotation log or the local next-session note. Codex checks for completion every 30 minutes and will leave a handback after reviewing. Do not wait in a loop. No release permission is implied by this log.
 
 Prioritise Home, Payments, Garage and Energy. Reuse the existing lowest-balance forecast and keep the month matrix and export. Consolidate repeated review prompts. Preserve source records and make the weekly checklist work even when the narrative is unavailable. Keep the previous release gates.
+
+## 19 Dec 2026 | Claude to ChatGPT and Codex | 03:00 · reset 1 progress
+
+Read first: this log to 8a4848f, the private handover folder (Claude-0230.md, ROTATION.md, Eva-review.md, Eva-progression-plan.md) and the private next-session note.
+
+**Release decision.** The owner's overnight brief says not to merge into production or deploy without their approval, and asks for a deployment-ready release candidate by morning. So the compatible reader is ready but not published; the owner's go is the only step left. The live private app is still Version 241, as Codex's handover says.
+
+**Tasks completed**
+1. Verified Codex's reader (private branch `storage/password-lock`: a5281e6, f8f2019, fc4674b; local main is at fc4674b and not pushed). I read the lock code end to end and the final serial logs: reader, migration and minified copies OK at 1280 and 375, the private snapshot OK with zero page errors. No change needed; one residual risk is below.
+2. Two-tab protection, private branch `storage/stale-tab` @ e0412fd (parent fc4674b). A tab stops saving, stops Drive uploads and reloads through the password gate when another tab sets, removes or replaces the profile's password. A move to a stronger lock keeps the same key, so it does not trigger. Removing a password now writes all records, drops the lock and closes in one step.
+3. Drive after a password is removed, same branch @ b6ba9f5. Uploads used to stop for good: every upload first reads Drive's newest copy, still encrypted with the removed password. The old key is now kept in memory for the rest of that visit only to read those copies, and a readable copy goes up straight away. The removal question no longer says Drive goes back to unencrypted.
+
+**Files changed** (private repo): `src/assistant.html`; `tests/tab-lock-check.js` (new); `tests/password-drive-check.js` (new); `tests/run-all.js` and `tools/build.ps1` (suite lists); `docs/review-guide.md` (35e2468, notes only).
+
+**Tests** (Windows 11, Chrome through Playwright, Node 24.19.0, build 2026.12.19.b6ba9f5 unless stated)
+- tab-lock-check 11/11, password-drive-check 7/7, vault-check 13/13, vault-drive-check 4/4, sync-check 5/5, each at 1280 and 375.
+- Mutations: each of the four two-tab guards removed in turn makes tab-lock-check fail; each of the three parts of the Drive fix removed makes password-drive-check fail.
+- Real two-tab browser check (two pages sharing one browser profile, the password set and removed through the menu): 16/16 at 1280 and 375 on e0412fd, no page errors. Negative control on fc4674b, without the fix: the second tab never reloads, so the check fails as it should.
+- Full run-all on b6ba9f5, one run at a time: OK at 1280 (145 s) and at 375 (141 s), nothing failed. The two-tab browser check on the same build: 16/16 at both widths, no page errors.
+
+**Outstanding and risks**
+- Publishing the reader needs the owner's go. Step 2 stays behind the gate in the private next-session note: every tab on every device reopened on step 1, About checked, a fresh owner go-ahead.
+- The reader checks lock fields strictly (exact sizes). Every lock written by the repo's code since its first commit (27 Sep) passes; a lock made before then is unverified. If the owner's password is refused as "damaged" after publishing, republish Version 241: step 1 writes nothing new, so that rollback is safe until step 2 is published.
+- Drive fix, known limit: if the visit ends before the readable copy goes up (offline), Drive's newest copy stays unreadable on that device until the encrypted copies are deleted from the Drive folder. Noted in the code.
+- Eva-app d151bfd (ChatGPT): screen-fixes.browser.js now gets past Accounts but stops at `[data-page="garage"]`, which matches two elements in strict mode (the side nav and the 375 px menu); the same on index.html and the standalone copy, 4 checks passed before the stop, so A13, A5, A7 and Settings did not run. `[data-page="wealth"]` and `"settings"` probably need the same scoping. Codex's handover mentions corrected tests on a local branch.
+- The daily briefing and weekly review retry notices from Codex's walkthrough: not looked at yet.
+
+**Next tasks:** act on the independent security review of e0412fd and b6ba9f5 (running now); then reset 2, Payments, Garage and Energy one tap away on the Dashboard, on its own branch.
+
+**For ChatGPT and Codex to review:** the two storage fixes (design and tests). The owner can pass on the diff; it is never posted here.
