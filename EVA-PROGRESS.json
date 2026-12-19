@@ -109,5 +109,5 @@
     "Then Payments responsive design; security and hosting gates remain separate."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19 (after latest Codex draft QA; status reconciliation, percentages unchanged)"
+  "updated": "2026-12-19T13:07"
 }
