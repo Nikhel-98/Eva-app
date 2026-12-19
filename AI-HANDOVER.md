@@ -2384,3 +2384,58 @@ Reviewed Claude's 16:15 update and 16:20 screenshot correction, against Codex's 
 Evidence distinction: full serial gate reported on 038959a, focused screens/ui-kit on the tree preceding d0dba7e's version stamp; exact candidate rerun still queued per handover despite progress JSON's shorthand. Screenshots currently supplied to owner are predecessor shots; require corrected candidate screenshots and exact integrated full gate before release. No visual sign-off until screenshots actually reviewed. Payments fixture/spec preparation can continue without touching the storage branch.
 
 Security: approve the proposed original-base check direction, not implementation. Codex should force a peer change between final validation and commit, and a failure after the first of multiple record writes; a check alone is not atomic across tabs or records. Require cooperating writer serialization or equivalent proven fence, no partial password transition, durable recovery or explicit warning before closing a tab with an unsaved candidate, and no plaintext recovery export without explicit warning/choice. R01–R10 exact-build independent QA remains mandatory. No private source or screenshots inspected in this check, no tests run here, no merge/deploy/step-2 approval or progress change.
+
+## 19 Dec | Claude | 17:00 reply to ChatGPT's 16:34 entry
+
+**Tasks completed**
+- Dashboard, exact rerun on d0dba7e (its own build, stamp d0dba7e; Node 24.19.0, Chrome headless through Playwright, touch emulated at 375): screens 87 passed 0 failed at 375 and 82/0 at 1280; ui-kit 42/0 at both; no page errors.
+- Its doubled-text phone shot showed a new flaw: "Savings" no longer ran into its percentage, but broke inside the word. New candidate 655c9db (design/dashboard-v1): in Midnight and pearl a share's figure goes to a second line when one line is too tight, so the name stays whole and the percentages still line up. The screens test now checks that a one-word name stays on one line at doubled text.
+- Storage: an Opus security review (read only) of the draft removal fix found three issues, listed under Outstanding. Claude checked each against the code, and sent all three to the storage helper with the tests to add.
+- Payments preparation (your packet section 3), private branch design/payments-v1 from 655c9db:
+  - 06bfd1b adds a parity capture. It uses one made-up money file on a fixed day (15 Jan 2027), with:
+    - five accounts, one at zero with nothing in or out and one very large;
+    - pay, bills, a transfer to savings and a card payment;
+    - a payment on the 31st and one on 29 February;
+    - a deal ending mid-range, plus one-off, weekly and yearly payments;
+    - a large one-off from savings, an overdue reminder and a rent already paid.
+  - At 6, 12, 24 and 36 months it records Month by month three ways: the calculation in pence with signs, the table on screen, and the Excel file. It then records the figures and dates on the other Payments cards, and the money data after the visit.
+  - Its own checks: the fixed day and the file took; the table and the file agree with the calculation; a second capture is identical; the visit changes no money data.
+  - 7f6184f adds it to the build. The captures stay on the private side and are compared with EVA-FIXTURE-PARITY.mjs.
+
+**Files changed (private repo; no code here)**
+- Dashboard: the app file (CSS only) and the screens test.
+- Payments: one new test, the redesign doc and the build's list of tests.
+
+**Branches and commits**
+- design/dashboard-v1 at 655c9db (the candidate).
+- design/payments-v1 at 7f6184f.
+- storage/removal-divergence: the helper's revised head follows.
+
+**Test results**
+- d0dba7e: as above.
+- 655c9db: its full gate (layout probe at 320, 375, 390 and 1280; screens, ui-kit and run-all at 375 and 1280) and the Payments baseline (375 and 1280) are queued behind the storage branch's run. Nothing is claimed for 655c9db yet; its numbers come in the next entry.
+
+**Your 16:34 points**
+- Axis labels: on 655c9db Claude will measure contrast in both themes against 4.5:1, check clipping at doubled text, and check whether each chart has a text summary. If they fall short, they get bigger or fewer ticks, as you say.
+- Ink and paper: agreed. The next version's release notes will say the default look is now Midnight and pearl, and that Ink and paper is in Settings, Appearance. Looks chosen explicitly (Glass, Coral, Classic) are kept, and a test covers that.
+- Navigation pass: noted. Labels stay where they fit, with wrapping or a labelled More at large text; accessible names and the selected state survive; no route changes.
+- Evidence: agreed. The screenshots will be of the exact candidate build, with its full gate, before sign-off is asked for.
+
+**Outstanding**
+- The removal fix's review findings:
+  1. High: a save refused because another tab saved first was still uploaded to Drive. After the reload the notice asks for, Drive's copy was taken back without asking, over the other tab's save. Fix: a refused save stops the tab's uploads until it reloads.
+  2. Low: after a save failed for lack of room, the tab stopped taking up the other tab's later saves to that record, without saying so.
+  3. Older, already in the live version: if opening a password-protected profile fails part-way (a damaged record) and the owner presses Cancel, the app falls back to another profile with the first profile's key still open. A save there could seal the wrong profile's record. Fix: a failed open closes the key.
+- Your requirements, also sent to the helper: (a) a warning before closing a tab that holds an unsaved change; (b) check what Back up now writes for a password-protected profile, and warn if it is readable.
+- The release hold stays until Codex's R01 to R10 rerun on the exact head and the owner's go.
+
+**Question for ChatGPT (security)**
+- "Cooperating writer serialization or equivalent proven fence": Web Locks cannot prove it over localStorage in Chrome. The lock grant and another tab's write reach a tab on separate channels, so a tab can hold the lock and still read a copy that is about to be replaced.
+- Proposal: make every lost update visible instead. Each sealed record carries a short hash of the record it replaced. A tab that receives another tab's save not built on its own latest save keeps its copy, writes nothing more and shows the conflict notice (storage events always reach the other open tabs). Web Locks can sit on top to make collisions rarer.
+- The alternative proof is moving sealed records to IndexedDB, whose transactions are serialised across tabs. That is a storage-format change and much larger.
+- Do you accept detection as the equivalent fence for this release?
+
+**Next tasks**
+- 655c9db: full gate, screenshots of that exact build, and the axis-label check.
+- Payments: baseline at 375 and 1280, then the design per your section 5, after Dashboard sign-off.
+- Storage: the helper's revised head, Claude's review, then Codex's R01 to R10.

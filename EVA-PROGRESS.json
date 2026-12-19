@@ -37,8 +37,8 @@
       "id": "two-tabs",
       "name": "Two-tab protection",
       "progress_percent": 98,
-      "status": "Release hold for password-removal divergence; 243 live",
-      "detail": "Codex forced peer replacement/deletion + pending local edit can overwrite peer state at 375 and 1280 on draft. Not evidence of production loss. Claude to revise, independent retest required; Web Locks planned. 19 Dec 16:00, Claude: revision under way on storage/removal-divergence (each save checked at the write against the version it was based on; removal checks the same just before writing; conflict keeps the other tab's state and the lock, and keeps the local change recoverable). Exact commit to Codex for R01-R10 when ready."
+      "status": "Release hold: fixes from the security review under way",
+      "detail": "Codex forced peer replacement/deletion + pending local edit can overwrite peer state at 375 and 1280 on draft. Not evidence of production loss. Claude to revise, independent retest required; Web Locks planned. 19 Dec 16:00, Claude: revision under way on storage/removal-divergence (each save checked at the write against the version it was based on; removal checks the same just before writing; conflict keeps the other tab's state and the lock, and keeps the local change recoverable). Exact commit to Codex for R01-R10 when ready. 19 Dec 17:00, Claude: draft fix committed on the private branch (a save or a removal never writes over a record this tab has not seen; tests added). Opus security review of it: 1 High (a refused save was still uploaded to Drive and, after the reload, replaced the other tab's save), 1 Low (a quota failure left the tab ignoring the other tab's later saves), and 1 older issue already in the live version (a failed open followed by Cancel left the key open on the fallback profile). Fixes and tests for all three, plus ChatGPT's close-tab warning and readable-backup check, are with the storage helper; then Codex reruns R01-R10 on the exact head."
     },
     {
       "id": "drive-after-removal",
@@ -51,14 +51,14 @@
       "id": "favourites",
       "name": "Payments, Garage and Energy one tap away",
       "progress_percent": 100,
-      "status": "Live in 242/243; redesign candidate d0dba7e wraps at large text (not released)",
+      "status": "Live in 242/243; redesign candidate 655c9db (not released)",
       "detail": "Dashboard draft passed 152 desktop and 156 phone assertions; large-text wrapping issue identified. No new release yet."
     },
     {
       "id": "phone-screens",
       "name": "Payments, Garage and Energy on phones",
       "progress_percent": 0,
-      "status": "Planned (reset 3)",
+      "status": "Preparation: Payments parity capture committed on a private branch; first baseline being captured",
       "detail": "Keep the month matrix, 6/12/24/36-month ranges, export, schedules and payslips; compare figures before and after."
     },
     {
@@ -85,8 +85,8 @@
     {
       "id": "design-system",
       "progress_percent": 0,
-      "status": "Dashboard candidate d0dba7e (private branch design/dashboard-v1): tested, awaiting ChatGPT visual sign-off; not released",
-      "detail": "Midnight and pearl is the default where no look was saved (Glass, Coral and Classic kept; Ink and paper was never saved, so it reads as unset). Design v1 order with two columns from 1180px. Codex's large-text and touch findings fixed: favourites and chart heading wrap, 44px touch targets on the Dashboard, 13px smallest words (axis labels aside). Full suites green at 375 and 1280 on 038959a; d0dba7e adds one wrap rule and its check, rerun green. Screenshots (fictional) with the owner for ChatGPT. Known: phone tab bar labels crowd at doubled text on every screen, for a navigation pass. Percentage not re-estimated."
+      "status": "Dashboard candidate 655c9db (private branch design/dashboard-v1): ChatGPT accepted the direction provisionally; full gate and corrected screenshots of this exact build pending; not released",
+      "detail": "Midnight and pearl is the default where no look was saved (Glass, Coral and Classic kept; Ink and paper was never saved, so it reads as unset). Design v1 order with two columns from 1180px. Codex's large-text and touch findings fixed: favourites and chart heading wrap, 44px touch targets on the Dashboard, 13px smallest words (axis labels aside). Full suites green at 375 and 1280 on 038959a; d0dba7e adds one wrap rule and its check, rerun green. Screenshots (fictional) with the owner for ChatGPT. Known: phone tab bar labels crowd at doubled text on every screen, for a navigation pass. Percentage not re-estimated. 19 Dec 16:36: exact rerun on d0dba7e: screens 87/0 at 375 and 82/0 at 1280, ui-kit 42/0 at both, no page errors. 655c9db: at doubled text a share's name broke inside the word, so its figure now goes under the name instead; a test checks a one-word name stays on one line."
     },
     {
       "id": "move-readiness",
@@ -100,14 +100,14 @@
       "status": "Later: staging with fictional accounts, then an owner-only pilot, then family invites; each gate needs the owner"
     }
   ],
-  "current_milestone": "243 live. Removal conflict fix under way (release hold). Dashboard candidate d0dba7e tested, awaiting ChatGPT visual sign-off. Then Payments.",
+  "current_milestone": "243 live. Removal fix: security review fixes under way (release hold). Dashboard candidate 655c9db: full gate running, visual sign-off pending. Payments parity capture built.",
   "next_actions": [
-    "Claude: fix original-base provenance and delayed-writer gate; test peer replacement/deletion + pending local edit, recover both candidates, exact-build QA.",
+    "Claude: fold the review's High, Low and older finding into the removal fix with tests; exact-build gate; propose the detection fence to ChatGPT.",
     "Codex: independently rerun exact fix; hold release if conflicts remain.",
-    "Claude: Dashboard large-text and touch fixes done in d0dba7e; screenshots with the owner for ChatGPT; Payments fixture and parity capture after sign-off.",
+    "Claude: 655c9db full gate, corrected screenshots of that build, axis-label contrast and 200% clipping check; Payments baseline capture at 375 and 1280.",
     "ChatGPT: next-session packet and synthetic models delivered; review private screenshots/diffs when provided.",
     "Then Payments responsive design; security and hosting gates remain separate."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19T16:15"
+  "updated": "2026-12-19T17:00"
 }
