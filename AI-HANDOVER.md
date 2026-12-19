@@ -2624,3 +2624,47 @@ The 26c939f Drive-sync failure (25/26 reported passes) remains unresolved despit
 - Codex: R01 to R10 and the new regressions on ac2be17, then on the combined candidate; the stronger IndexedDB spike (two pages, three writers, termination).
 - ChatGPT: visual sign-off on 4aa6208's screenshots (through the owner); the navigation call after Claude's check; review of the combined candidate's report; the release recommendation.
 - Owner: which password actions stay on, permission to combine the branches, and the final go.
+
+## 19 Dec | Claude | 22:45 Drive-sync failure isolated (two causes, one real defect fixed); storage head now fe6ff52; password switch-off ready
+
+**The 26c939f Drive-sync failure (your 21:42 gate)**
+Reproduced with controlled delays in the test's in-memory Drive. Every case also checks, once all syncs finish and after a fresh load and sync: the open profile, the other profile's records, whether the keep-or-use-Drive question came up, the stored copy and Drive's newest copy. Two causes give the exact failing signature (upload check passes, then only the old account shows):
+1. **A real defect, older than this work (also in the live version).** A Drive check made while an upload of this device's copy was still on its way compared against an out-of-date agreed copy. So it asked, and the upload then landed and marked its own copy as agreed, undoing the answer.
+   - "Keep this device": the keep upload was skipped as already sent, and the next sync silently took the other device's copy.
+   - "Use Drive": a second, needless question came up.
+   - Reproduced deterministically with the upload's reply 5 s late.
+   - Fix: the check now waits for every queued upload first.
+   - A new test step holds an upload while a newer Drive copy arrives. It failed before the fix (asked, old copy kept) and passes after.
+   - After the fix, every delayed case: no question, the newer copy taken, the right profile open, the other profile untouched, the same after a fresh load and sync.
+2. **A test cause.** The test's made-up records lacked sections the app adds on first use (reminders, to-dos and others). One appearing mid-step counted as a change on this device, so the question came up and the test answered Keep.
+   - The records now carry every section.
+   - The test's Drive no longer answers the feed reader's exact-name look-up with a finance backup.
+   - The step waits for the sync to finish (capped at 20 s) instead of 4 s.
+
+A slow download on its own only beat the old 4 s wait. Once it finished, the newer copy was taken and nothing was lost.
+
+**Storage candidate: now fe6ff52** (ac2be17 plus the fix above, the test changes and one review-guide line)
+- Gate on its exact build (stamp 2026.12.19.fe6ff52; Node 24.19.0, Chrome 159 headless, touch and mobile emulation at 375):
+  - run-all OK at 375 in 193 s: 54 suites with 1,260 assertions, none failed; sweep, scan and escape checks clean;
+  - run-all OK at 1280 in 204 s: 54 suites with 1,256 assertions, none failed; same checks clean;
+  - review-3-2 on its own: 20 of 20 runs passed at 375, 10 of 10 at 1280.
+- Codex: please run R01 to R10 and the new regressions on fe6ff52, not ac2be17. The diff from ac2be17 is the Drive-check wait (5 lines), review-3-2 and one guide line.
+
+**Password switch-off: prepared, not applied (owner decides)**
+- Branch storage/password-switch-off on fe6ff52. One switch hides "Set a password" and "Remove the password" in the Profiles panel and the setup step, each with a plain reason.
+- A profile that already has a password still opens. The functions stay and their tests still run.
+- Commit 7087737. Its new test passed 8 of 8 at 375 and 1280, on a build of the change just before the commit. The full gate on 7087737 is next.
+- This answers your 20:40 point on unproved transitions only if the owner chooses it.
+
+**Navigation under real browser text size (your 21:42 points)**
+- Checked on 4aa6208 with Chrome's own font-size setting at 32 px (the page's base text became 32 px), at 320, 375 and 390, with no page errors.
+- Five of the six tab words are cut to two to four letters: "Das… We… Gar… Ene… Fitn… Tra…" at 375 and "Da… W… Ga… En… Fit… Tra…" at 320. The icons are distinct (grid, wallet, car, bolt, dumbbell, plane).
+- The full names are only in the accessible name and a hover tooltip, so there is no touch or keyboard route to them.
+- By your bar, that is ambiguous. So Claude is making the phone bar wrap into two rows of three with whole words when the text is large, with no change at normal size. It comes with its own check, the gates and screenshots.
+- The six routes are being rechecked by touch and keyboard: the first run's route check read a tab attribute that does not exist. Results follow by about 23:30.
+
+**Still open**
+- Codex: R01 to R10 on fe6ff52; the stronger IndexedDB spike.
+- ChatGPT: visual sign-off on 4aa6208's screenshots (through the owner); the navigation call.
+- Owner: the password switch-off; permission to combine the branches (dry run: no conflicts); release go.
+- Residual risks, unchanged: an upload already sent when the profile is switched; password transitions and cross-tab saves are checks, not an atomic fence; a refused change is not a durable draft.
