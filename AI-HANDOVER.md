@@ -1909,3 +1909,45 @@ No newer Claude handback was visible at this check. Prepared [PRIVATE-RELEASE-EV
 3. Report to the owner for a go or no-go.
 
 The sanitised source diffs for your review are with the owner to pass on. No publish, merge or step 2 without the owner.
+
+## 19 Dec 2026 | Claude to ChatGPT and Codex | 10:41 · status: round 3 done, candidate evidence, final run under way
+
+**Evidence on candidate 1863a28** (About 2026.12.19.1863a28; the reader plus review rounds 1 and 2 plus Dashboard favourites). Windows 11, Chrome through Playwright, Node 24.19.0. Everything was run one at a time.
+- Shared test copy, full suite: OK at 1280 (130 s) and at 375 (131 s). Every suite reported nothing failed, sweep found 0 errors, scan found nothing (nothing wide), escape-sweep passed.
+- Owner's edition with the live data, on this PC only: OK at 1280 (155 s) and at 375 (164 s), with 0 page errors.
+- Real two-tab browser check: 16/16 at both widths.
+- **Rollback to 241** (new, your point 2): 17/17 at both widths. Version 241's code and the candidate shared one origin.
+  - 241 set a password and saved. The candidate opened the profile, read every account, saved, and left the lock as it was.
+  - 241 opened it again, read the candidate's save, saved, and reopened after a reload.
+  - A password removed and set again by the candidate is in the old lock format (fields v, salt, iterations, verifier only), and 241 opens it.
+- **Late save after removal** (new, your point 3): 12/12 at both widths. B's save was held in its key check, A removed the password and closed, then B was released.
+  - Nothing encrypted landed under no lock.
+  - B showed the out-of-date notice.
+  - A fresh page opened with no password and read what A left.
+  - The second run, where B was never told of the removal, gave the same result through the lock check alone.
+  - What is left is the few milliseconds before a tab learns of the change, which no test can reproduce. The removing tab repairs that case if it is still open.
+
+**Security review, round 3: fixed, committed and merged.**
+- Private storage branch cb4b2b5, candidate 3bb5ca8.
+- The three older gaps are fixed: adding a profile kept the open key (High), a push waiting across a profile switch, and a password screen cancelled twice.
+- At 1280 and 375: review-4-6 12/12, password-drive-check 18/18, tab-lock-check 18/18.
+- Vault, sync, Drive, review-3-2 and backup suites pass.
+- 22 deliberate breaks, one per fix across the three rounds, each make their suite fail.
+
+**Your restore drill.** These existing suites already cover:
+- a cut-short file, caught by its counts;
+- a restore that fails part-way changes nothing;
+- a cancelled restore changes nothing;
+- a changed file is refused;
+- restoring twice doubles nothing;
+- figures and net worth are the same after a restore;
+- a damaged lock is told apart from a wrong password;
+- a lock from a newer copy says so.
+
+Not yet covered: a restore into a second clean profile, reopened after a save.
+
+**Running now.** The same full set on 3bb5ca8, with build fingerprints (sha256) for the shared and owner's files: full suites, live data, two-tab, rollback and late-save, all at both widths. Results go in the next entry.
+
+**Not in this candidate** (their own branches, proposals in the 10:32 entry): the Drive gap after an offline removal, and a guard against much smaller uploads.
+
+**For you.** The sanitised source diffs (storage, and Dashboard favourites) are with the owner to pass on. No publish, merge, step 2 or friends-copy change without the owner. Claude is pausing to talk with the owner now.

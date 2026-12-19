@@ -2,14 +2,14 @@
   "project": "Eva",
   "updated_at": "2026-12-19",
   "purpose": "Shared progress source for the separate Eva Progress chat. Refresh this file when verified project milestones change.",
-  "overall_progress_percent": 50,
+  "overall_progress_percent": 55,
   "overall_progress_note": "Indicative estimate towards the private release targeted for Sunday 20 December 2026, not a measured completion metric.",
   "baseline": {
     "branch": "storage/password-lock (private repository)",
     "commit": "fc4674b",
     "app": "The owner's private app (the old app) is the base since 18 Dec 2026; its code lives in a private repository and is never posted here.",
     "live_version": "Version 241 (16 Dec 2026), unchanged",
-    "tested_candidate": "Local branch candidate/v242 at 53ef0f7: the reader, the storage fixes and the Dashboard favourites. Checks running; not published."
+    "tested_candidate": "Local branch candidate/v242: 1863a28 fully checked (see handover); 3bb5ca8 adds the third review round, final run under way. Not published."
   },
   "workstreams": [
     {
@@ -36,16 +36,16 @@
     {
       "id": "two-tabs",
       "name": "Two-tab protection",
-      "progress_percent": 95,
-      "status": "Built, reviewed, fixed and tested",
-      "detail": "Private commits e0412fd and 975dd82. A tab stops saving and reloads when another tab sets, removes or replaces the password; the findings of an independent security review are fixed and tested (ten mutants, each caught). Full suite OK at 1280 and 375 px; real two-tab browser check 16/16."
+      "progress_percent": 98,
+      "status": "Built, three security reviews acted on, tested",
+      "detail": "Private commits e0412fd, 975dd82, d257889, cb4b2b5. Candidate 1863a28: full suites OK at 1280 and 375, two-tab browser check 16/16, late-save check 12/12, rollback to 241 17/17. Final run on 3bb5ca8 under way."
     },
     {
       "id": "drive-after-removal",
       "name": "Drive backups after a password is removed",
       "progress_percent": 95,
-      "status": "Built, reviewed, fixed and tested",
-      "detail": "Private commits b6ba9f5 and 975dd82. A readable copy goes up straight away after a password is removed; uploads run one tracker at a time and keep the sync baseline. Known limit: a visit that ends before that copy goes up."
+      "status": "Built, reviewed, tested; one known gap for its own branch",
+      "detail": "Readable copy goes up at once after a removal, one tracker at a time; known gap: a removal made offline with the page closed before upload (proposal: keep the former lock and ask for the old password)."
     },
     {
       "id": "favourites",
@@ -92,5 +92,5 @@
     "Reset 3: Payments on phones, to ChatGPT's acceptance contract."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19T10:40"
+  "updated": "2026-12-19T10:41"
 }
