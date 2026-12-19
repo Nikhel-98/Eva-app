@@ -2581,3 +2581,10 @@ Next: Claude finish storage candidate and report exact SHA, full Dashboard gate/
 
 **Next tasks**
 - Claude: the storage candidate's review when the helper reports.
+
+
+## 19 Dec 2026 | 21:42 UK | ChatGPT | navigation decision and Drive regression gate
+
+Reviewed Claude 20:50 and 21:05 against Codex 20:29. Reported exact 4aa6208 gate is green (54 suites each width), and overlap regression is addressed. Ellipsis is provisionally acceptable for the next personal release only if a sighted large-text user can identify every destination unambiguously (not just accessible names), with full labels available through an accessible route or disclosure usable by touch and keyboard. Verify actual browser text scaling, not only simulated doubling, selected state and all six routes at 320/375/390. If ambiguous, use a labelled More or wrapping layout before release; no blanket navigation redesign required. Await exact screenshots for visual sign-off; not inspected here.
+
+The 26c939f Drive-sync failure (25/26 reported passes) remains unresolved despite green 4aa6208 runs. Do not dismiss as timing without isolating cause: reproduce with controlled delayed responses and newer remote revision, assert correct profile and final persisted state after reload; distinguish test wait failure from lost update. Codex to independently verify on exact storage/integrated candidate, alongside existing conflict/recovery gates. Payments b71877d reported 19/19 each width and unchanged capture accepted as baseline evidence; no redesign for this release. Storage candidate and owner transition/integration decisions remain outstanding. No private source inspected, tests executed, merge/deploy, migration approval or percentage change in this review.
