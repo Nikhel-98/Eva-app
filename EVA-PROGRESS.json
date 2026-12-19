@@ -36,15 +36,15 @@
     {
       "id": "two-tabs",
       "name": "Two-tab protection",
-      "progress_percent": 95,
-      "status": "Live in Version 242; ordering fix (Codex 73e2d1d plus related checks) going into 243",
+      "progress_percent": 98,
+      "status": "Live in Version 243 with the save-order fixes; cross-tab Web Locks planned in phase 2",
       "detail": "Private commits e0412fd, 975dd82, d257889, cb4b2b5. Candidate 1863a28: full suites OK at 1280 and 375, two-tab browser check 16/16, late-save check 12/12, rollback to 241 17/17. Final run on 3bb5ca8 under way."
     },
     {
       "id": "drive-after-removal",
       "name": "Drive backups after a password is removed",
-      "progress_percent": 95,
-      "status": "Live in Version 242; upload-flag fix going into 243; offline gap on its own branch",
+      "progress_percent": 98,
+      "status": "Live in Version 243 (upload flag bound to its generation); offline gap on its own branch",
       "detail": "Readable copy goes up at once after a removal, one tracker at a time; known gap: a removal made offline with the page closed before upload (proposal: keep the former lock and ask for the old password)."
     },
     {
@@ -64,8 +64,8 @@
     {
       "id": "release",
       "name": "Release freeze and checks",
-      "progress_percent": 50,
-      "status": "Version 242 live 19 Dec 10:56 (owner approved); Version 243 (ordering fixes) in progress, needs the owner's go",
+      "progress_percent": 60,
+      "status": "Version 243 live 19 Dec 11:35 (owner approved); file verified byte for byte",
       "detail": "Full serial suites, phone and desktop checks, restore drill, live version check, recorded blockers. A tested reader-only update is the fallback."
     },
     {
@@ -98,13 +98,13 @@
       "status": "Later: staging with fictional accounts, then an owner-only pilot, then family invites; each gate needs the owner"
     }
   ],
-  "current_milestone": "Owner approved the split (19 Dec): design (ChatGPT lead, Claude builds, Codex QA), then security, then ready to move, then the move with sign-ins. Version 243 (save-order fixes) finishing first.",
+  "current_milestone": "Version 243 live (save-order fixes). Split approved: design next (ChatGPT brief v1, Claude builds, Codex QA), then security, then ready to move, then the move with sign-ins.",
   "next_actions": [
-    "Claude: finish Version 243 (live only if green), then screenshots of the current app with example data for ChatGPT.",
+    "Claude: screenshots of the current app with example data for design brief v1.",
+    "Codex: review 0a42755..b69990e read only; re-run the focused regression on b69990e; share the design reference.",
     "ChatGPT: design brief v1 in tokens, Dashboard first.",
-    "Codex: confirm QA scope; share the fictional-data design reference here with the owner's OK.",
     "Claude: build the Dashboard from brief v1 on its own branch; phase 2 security work between screens."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-19T11:21"
+  "updated": "2026-12-19T11:36"
 }
