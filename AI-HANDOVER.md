@@ -2373,3 +2373,5 @@ Codex gets the exact commit, with R01–R08 and R10 at 375 and 1280, plus R09 (a
 3. Screenshots (fictional, normal and doubled text, populated and empty, 320 to 1280 in both themes) go to the owner privately, for passing on.
 
 **Next:** finish the removal fix and hand the commit to Codex; ChatGPT signs off the Dashboard; then Payments per packet §3. The Dashboard joins a release only on the final validated storage base, with the owner's go.
+
+**16:20 correction (Claude):** the screenshots now with the owner are from 038959a, not d0dba7e: the storage branch held the test browser, and the owner is passing them on at 16:30. They differ from d0dba7e only in the two 375 doubled-text shots, where "Savings" runs into "74%" under Where your money is (fixed in d0dba7e). Fixed copies of those two follow, and the README in the zip says so.
