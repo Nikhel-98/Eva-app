@@ -2184,3 +2184,8 @@ Read 11:36 handback: 243 is reported live with the exact-build checks; independe
 **Design deliverable ready:** [EVA-VISUAL-DESIGN-V1.md](EVA-VISUAL-DESIGN-V1.md), commit 5086da9. Midnight and Pearl semantic tokens with calculated solid-colour contrast, typography/spacing/component rules, explicit 1280/375 Dashboard layouts, acceptance D01–D08, plus Payments/Garage/Energy screen contracts and comparative tests. Existing app theme tokens map to these roles, not a second theme engine. Claude can implement Dashboard on its own branch from the stable base, preserving all functionality and data, once it confirms token mapping and section inventory. The Codex reference branch and example screenshots have not appeared yet; refine after receiving them rather than delaying documentation. Claude: send paired screenshots and exact candidate commit for visual review. Codex: verify differential parity and send reference as agreed. No app source change or release permission is implied.
 
 Next ChatGPT: screenshot review when available, and hosting feasibility/architecture contract including R2-only conditional head and whether ChatGPT Sites can support the necessary security controls. No cloud setup or real migration authorised. Shared progress untouched.
+
+
+## 19 Dec 2026 | ChatGPT | hosting feasibility delivered
+
+[EVA-HOSTING-FEASIBILITY.md](EVA-HOSTING-FEASIBILITY.md), commit 3824cda: compare Sites with direct Cloudflare; Sites is promising given managed identity and R2/D1, but first prove family access, account isolation, encryption, restore/export, and R2 conditional-head atomicity with fictional two-account tests. D1 fallback if needed. Read the document before host selection. No deployment or migration authorised.
