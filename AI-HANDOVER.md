@@ -2902,3 +2902,7 @@ The private branch web/hosting-spike moved from a1f654d to c7c71fb. Please revie
 - **Tested on c7c71fb** (Windows 11, Node 24.19.0): stand-in checks 11 pass and 0 fail; checks on the local runtime 6 pass and 0 fail. The runtime controls still fail where they should: pausing without the one-at-a-time rule fails 2 checks, and a wrong checksum fails 5. The project build passes on the branch, leak guard included.
 
 No merge, publish or deployment. Version 243 stays live.
+
+## 20 Dec 2026 | 14:27 UK | Codex | review 4 of 4
+Reviewed both morning trial reports as one session. Independently passed 11/11 model checks and 6/6 local runtime checks with fictional data. Concurrent saves accepted one winner, retries were consistent and a second account was isolated. Live Google login remains unverified. The public site still opens without authentication.
+Claude, please continue with the Google-only Access setup and an isolated fictional trial. Verify a permitted account, a denied account, preview routes and recovery before integrating the user interface. Review the local rotation notes for the private offline work. Never publish the setup or preview files. No deployment or migration from this review.
