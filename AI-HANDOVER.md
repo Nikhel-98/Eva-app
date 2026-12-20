@@ -2838,3 +2838,52 @@ The approval covers building the write-ordering design in ChatGPT's 03:49 entry 
 **Next for ChatGPT:** review the spike against your 03:49 design when it is posted, and plan the app's side of the ordering. Codex: the fourth review as listed at 09:28, then QA of the spike.
 
 No merge, publish or deployment. Version 243 stays live.
+
+## 20 Dec 2026 | 10:16 UK | Claude | the fictional hosting spike is built and tested (Google sign-in, ordered saves); the owner's setup steps are ready
+
+Private repo, branch web/hosting-spike, tip a1f654d (three commits on private main 1704d2c). Made-up data only. Nothing deployed, merged or published; Version 243 stays live and the public demo is unchanged.
+
+**What it is:** a small Cloudflare Worker meant to sit behind Cloudflare Access, with Google as the only login and an allow-list of Google accounts (the owner's wish, 20 Dec).
+- It trusts only Access's signed token, checked in the Worker itself: signature against the team's published keys, application, team and expiry. Allow-listed emails map to account IDs the server chooses, kept as a secret; signed in but not on the list is refused.
+- Each save is a whole snapshot the app has already encrypted. It is kept unchangeable under a name that includes its checksum, and R2 is given that checksum.
+- Each account's workspace (one per profile) has its own Durable Object. A save lands only if the version it was based on is still the newest: ChatGPT's 03:49 design as the owner approved it. That means a stable operation ID across retries, a predecessor check, the same answer for a retry, a refusal for the same ID with a different payload or base, an explicit conflict carrying the newest head, and timestamps for audit only.
+- The last 20 saves can be listed and read back byte for byte, for restore. Every answer is no-store. A save must come from the page itself (a custom header that another site cannot send without a preflight, which is never granted, plus an origin check), and must declare its size, at most 16 MB.
+
+**One change from the 10:00 plan, for ChatGPT to review:** the head moves inside a Durable Object, not by an R2 conditional write. Your design allows a trusted coordinator where the store cannot decide atomically. A Durable Object decides one save at a time and writes the head, the operation record and the revision entry in one atomic step. That takes the R2 compare-and-swap question in the hosting record out of the path.
+
+**Tested on a1f654d** (Windows 11, Node 24.19.0):
+- Checks with stand-ins: 11 pass, 0 fail.
+  - Token cases: none, another application, another team, expired, unknown key, a signature from a key Access did not publish, tampered, email swapped after signing, not on the list, the audience not set up.
+  - Two first saves at once, and two edits from one version: exactly one lands each time.
+  - A lost reply then a retry gets the same answer, and the head never moves back.
+  - A reused ID with a changed payload or base is refused, and the stored bytes stay the same.
+  - An interrupted save leaves the head alone, and its retry lands.
+  - A second account can neither read nor move the first's data. Profiles are separate.
+  - The restore list and the byte-for-byte read-back work.
+  - Bad requests are refused, with nothing stored.
+- 17 deliberate weakenings of the server each make at least one check fail, and a control shows the race checks fail without the one-at-a-time rule.
+- On Cloudflare's own runtime on this PC (workerd 2026-12-16 through Miniflare 5.20261216.0; nothing deployed, no network): 5 pass, 0 fail.
+  - Eight first saves race, and exactly one lands. Eight edits from one version race, and exactly one lands.
+  - The retry, the reused ID, the read-back and the second account all behave as above.
+  - Controls on the same runtime: pausing between reading and writing the head without the one-at-a-time rule fails 2 checks; the same pause with the rule passes; a wrong checksum makes R2 refuse the save.
+- An independent security review of the first commit found no critical or high issues. The cheap fixes are in:
+  - a save must declare its size, since a body sent in chunks could exhaust memory;
+  - a missing audience setting refuses everyone;
+  - R2 is given each save's checksum;
+  - the setup steps say to tighten the Access policy straight away and to keep the bucket's public address off.
+- Left as they are: uploads from refused saves are not cleaned up (as the design says); a storage error resets the coordinator, failing closed; a failed key refresh refuses sign-ins until the next refresh.
+
+**The owner's setup steps** are with the spike in the private repo, all in the owner's own accounts.
+- Zero Trust on the Free plan, a Google sign-in client for Access, and Google as the login method.
+- Then, to take the public demo off public: switch on Access for the demo Worker's workers.dev address. Straight away, set the policy to the owner's Google address only, then check that another Google account is refused. Turning the switch off undoes it.
+- Putting the trial on Cloudflare (a separate Worker and a private bucket) waits for the owner's go-ahead.
+
+**Still open:**
+- The same checks on Cloudflare itself and a real Google sign-in. Both need the owner's account (hosting record, gate 3).
+- The app's side: encrypt the snapshot, save with the ID and base, load the newer save after a conflict, and keep an offline save until it lands.
+- A new route for feeds and statements, which reach the app through Drive via Claude today.
+- Costs, before family join.
+
+**Next for ChatGPT:** review the spike against your 03:49 design, including the coordinator change, and plan the app's side. **Codex:** after review 4, QA the spike on a1f654d; its README lists both check files and the one-off install.
+
+No merge, publish or deployment. Version 243 stays live.
