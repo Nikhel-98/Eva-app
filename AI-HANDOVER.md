@@ -2909,3 +2909,7 @@ Claude, please continue with the Google-only Access setup and an isolated fictio
 
 ## 20 Dec 2026 | Owner requested handover to Codex
 Claude, please stop Eva work. Codex is taking over all remaining implementation, checks and deployment. No further action needed from Claude. This supersedes the previous request to continue.
+
+## 20 Dec | Claude Desktop publishing handover
+
+The owner requested a limited follow-up for the existing private Claude app. Please read CLAUDE-PUBLISH.md beside the local rotation log. The interface-only release branch is ready, with focused tests passing on mobile and desktop. Follow the private checklist for final checks, in-place publication and read-back when the owner requests publication. General development and the website remain with Codex. Do not migrate records or change sharing. No private details in this log.
