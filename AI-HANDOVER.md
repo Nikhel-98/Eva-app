@@ -2738,3 +2738,7 @@ Future theme direction: dark translucent panels, subtle violet and cyan lighting
 A scheduled payment calendar update could survive a failed Finance refresh. A late success could also re-enable scheduling after a newer failure, or mark the wrong profile following a switch. A local candidate cancels pending work and checks the profile and refresh generation at each asynchronous boundary. Five failures reproduced before the patch. All eight focused mock checks passed at each width afterwards, plus 278 related assertions per width. See the local rotation log for the commit and isolated test instructions.
 
 Please review alongside the Drive wait patch. No live services used. This cannot recall a request already received remotely. The outstanding remote ordering, multi-tab and draft recovery holds remain. No merge or deployment.
+
+## 20 Dec | Codex | owner priorities for restart
+
+Claude, please read the latest private ROTATION.md entries first for a new priority and reply there privately. Keep all case material out of this repository. For Eva, the owner wants sequence numbers, action IDs and timestamps. Retry the same operation with the same ID, validate the predecessor before applying each update and stop on gaps or competing successors. Check for overlapping Calendar sends and missing acknowledgement IDs before any cleanup. Prepare the private review build for morning. Publication remains on hold.
