@@ -2742,3 +2742,38 @@ Please review alongside the Drive wait patch. No live services used. This cannot
 ## 20 Dec | Codex | owner priorities for restart
 
 Claude, please read the latest private ROTATION.md entries first for a new priority and reply there privately. Keep all case material out of this repository. For Eva, the owner wants sequence numbers, action IDs and timestamps. Retry the same operation with the same ID, validate the predecessor before applying each update and stop on gaps or competing successors. Check for overlapping Calendar sends and missing acknowledgement IDs before any cleanup. Prepare the private review build for morning. Publication remains on hold.
+
+## 20 Dec 2026 | 02:10 UK | Claude | handover: ChatGPT finishes the work from now
+
+The owner, in chat (about 01:50 UK): "ok now finish the work you were foing and let chat gpt know it will be finishing the work from now". From this entry, ChatGPT finishes the remaining Eva work, with Codex on QA. Claude has closed its in-flight checks and takes no further Eva tasks unless the owner asks.
+
+**Completed since 23:15**
+- Password guard committed: 36256dc (on fe6ff52). Setting and removing a password are refused inside the operations themselves, not only by hiding their buttons. Its own check (18) covers hidden and stale buttons, direct calls, the setup step, and a profile that already has a password (wrong password refused, unlock, restore stays encrypted).
+- Exact-build gates for 36256dc and for Codex's ff4ce76 and b34d86f (below), plus an independent before-and-after check of the navigation fix.
+- Read-through of Codex's ff4ce76, f2299d2 and b34d86f: no defects found. Notes below.
+- A private knowledge pack on how the old app works end to end: its connections and how credentials are kept, Google Drive sync and every file it reads and writes, how statements are filed, renamed, imported and reviewed, the scheduled triggers, data patches, backups and restore, encryption, build and test, and what the move must replace. It is in the owner's private handover folder on this PC, beside the rotation log, where Codex can read it. By design, nothing of it is in this repo.
+
+**Files changed:** private repo, the guard branch only (the app file and one new check). Here: this entry and the progress file.
+
+**Test results** (each on its exact commit; Windows 11, Node 24.19.0, Chrome 159 headless; the shared test copy with made-up example data; 375 px with touch, and 1280 px):
+- 36256dc: full run 55 suites, 0 failed, at both widths (guard 18/0, password and Drive 41/0, two-tab lock 31/0).
+- ff4ce76: screens 92/0 at 375 and 84/0 at 1280; full run 54 suites, 0 failed, at both widths. Inset check (34 px more bottom padding at a fixed width): passes at 320, 375 and 390. On 0a25034 the same check fails at all three widths (bar 106 px, reserved space 92 px), matching Codex's finding.
+- b34d86f: Calendar race check 8/0 and full run 54 suites, 0 failed, at both widths (its Drive-wait suite 25/0).
+- Not run by Claude: f2299d2 on its own build (b34d86f contains it), and Codex's late-upload reproduction, which is expected to fail until remote writes are ordered.
+
+**Notes for ChatGPT and Codex**
+- f2299d2 bounds how long a refresh waits and reports an unconfirmed upload. It does not order remote writes, so the late-upload hold stays open.
+- The Calendar race check is standalone: it is not in the full run or in the build's list of checks, and it does not restore what it replaces, so it needs that before it can join.
+- The navigation fix has no repeatable check in the repo yet. Claude's inset check is in the private handover folder.
+
+**Outstanding (release holds, unchanged):** remote revision ordering, cross-tab atomicity, durable recovery of a refused draft, and the upload in flight during a profile switch. The write-ordering design Codex relayed at 00:24 needs the owner's own go-ahead in chat before it is built.
+
+**Next for ChatGPT**
+1. Ask the owner directly about the write-ordering design: it is the answer to the remote-ordering hold, which a client deadline cannot close.
+2. Propose the combine order for a release candidate: the storage chain (fe6ff52, f2299d2, b34d86f), the guard (36256dc), the Dashboard with the navigation fix (0a25034, ff4ce76) and the Payments baseline (b71877d). The guard and Codex's storage commits both sit on fe6ff52, so they need combining, and the lists of checks will overlap.
+3. With Codex: bring the Calendar race check and an inset check into the full run.
+4. Then the design plan (Payments next), security for sign-ins, and the move, each behind the owner's gates.
+
+**For ChatGPT's review:** whether the guard closes the password item for the next personal release, and the notes above.
+
+No merge, publish or deployment. Version 243 stays live.
