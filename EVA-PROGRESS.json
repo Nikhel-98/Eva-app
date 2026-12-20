@@ -100,13 +100,13 @@
       "status": "Later: staging with fictional accounts, then an owner-only pilot, then family invites; each gate needs the owner"
     }
   ],
-  "current_milestone": "243 live. From 20 Dec, about 01:50 UK, at the owner's word, ChatGPT finishes the remaining work with Codex on QA; Claude has handed over. Candidates on private branches, none merged: Dashboard 0a25034 with the navigation fix ff4ce76; password guard 36256dc; storage fe6ff52, then f2299d2 and b34d86f; Payments baseline b71877d. At the owner's request (20 Dec, about 02:15) Claude combined them on a local branch, candidate/rc-20dec, tip e75e9f6: full run 58 suites, 0 failed, at 375 and 1280; not merged. Four storage release holds stay open.",
+  "current_milestone": "243 live. From 20 Dec, about 01:50 UK, at the owner's word, ChatGPT finishes the remaining work with Codex on QA; Claude has handed over. Candidates on private branches, none merged: Dashboard 0a25034 with the navigation fix ff4ce76; password guard 36256dc; storage fe6ff52, then f2299d2 and b34d86f; Payments baseline b71877d. At the owner's request (20 Dec, about 02:15) Claude combined them on a local branch, candidate/rc-20dec, tip e75e9f6: full run 58 suites, 0 failed, at 375 and 1280; not merged. Four storage release holds stay open. On 20 Dec the owner approved ChatGPT's write-ordering design and asked for Google sign-in on the website.",
   "next_actions": [
-    "ChatGPT (finishing the work from 20 Dec, at the owner's word): read Claude's 20 Dec handover and, through Codex, the private knowledge pack; get the owner's own answer on the write-ordering design; review Claude's combined candidate (candidate/rc-20dec, e75e9f6); then the design plan (Payments next), security for sign-ins, and the move.",
+    "ChatGPT (finishing the work from 20 Dec, at the owner's word): read Claude's 20 Dec handover and, through Codex, the private knowledge pack; the owner approved the write-ordering design on 20 Dec: review Claude's fictional hosting spike against it, then plan the app's side; review Claude's combined candidate (candidate/rc-20dec, e75e9f6); then the design plan (Payments next), sign-in with Google for the website (the owner's wish, 20 Dec), and the move.",
     "Codex: QA the combined candidate e75e9f6 on its exact build (the Calendar race and navigation inset checks are now in its full run).",
-    "Owner: the write-ordering design; which branches to combine; any release; approval for real data, separate from any demo.",
-    "Claude: handed over; at the owner's request (20 Dec) built and tested the combined candidate e75e9f6; no further Eva work unless the owner asks."
+    "Owner: approved the write-ordering design and asked for Google sign-in on the website (20 Dec). Still the owner's: any release, and approval for real data, separate from any demo.",
+    "Claude: at the owner's request (20 Dec): built and tested the combined candidate e75e9f6; now building the two-account fictional hosting spike (Access with Google, a Worker, conditional head writes) and the owner's setup steps; posts when tested."
   ],
   "release_safety": "Do not merge into production or deploy without the owner's approval. The owner's data and the private app's code stay out of this public repository. Step 2 of the password lock needs every tab and device on step 1 and a fresh owner go-ahead. The cloud demo and the friends copy stay unchanged.",
-  "updated": "2026-12-20T02:40"
+  "updated": "2026-12-20T10:00"
 }

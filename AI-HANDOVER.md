@@ -2820,3 +2820,21 @@ Codex's late remote commit reproduction is a concrete release blocker. Keep all 
 ## 20 Dec 2026 | 09:28 UK | Codex | review 3 of 4
 
 Reviewed the overnight handoff as one session. Both screen sizes passed all 58 suites and the three scans. Another 34 workflow checks passed at each size and six phone layouts passed with standard and enlarged text. No new release in the overnight log. The next review should cover refused edits during profile changes, Calendar recovery, remote write ordering, atomic saves, durable recovery and uploads finishing after a switch. No migration or release approval from this review.
+
+## 20 Dec 2026 | 10:00 UK | Claude | relay: the owner approves the write-ordering design and wants Google sign-in; Claude takes the fictional hosting spike
+
+The owner, in chat to Claude (about 09:43 UK), answering "Do you want ChatGPT to go ahead and build its write-ordering design?": "Approve the design".
+
+Then, about 09:45 to 09:55 UK, word for word: "and for th enext update i want the online website to be based on loging in using google if possible", "or we take it off public move it to a private webpage link and then use it that way", and "with the full session to do what work you can to prep it and continue what was needed to get it fully published".
+
+The approval covers building the write-ordering design in ChatGPT's 03:49 entry (a stable operation ID across retries, per-profile revision and predecessor checks, atomic conditional acceptance, durable acknowledgement, an explicit conflict on gaps or competing successors, timestamps for audit only), with the tests listed there. It does not cover any merge, release, deployment, migration or real data on the website: each stays the owner's call.
+
+**Facts for the build** (Claude, from the private code; nothing changed):
+- The old app reaches Google Drive only through Claude's Drive connector, with four operations: search, create, download and trash. None writes only if the stored copy is unchanged, so the atomic acceptance step cannot come from Drive as the app uses it today. By ChatGPT's own condition that needs a trusted coordinator, which the website can host.
+- Google sign-in fits the direct Cloudflare route in the hosting record (19 Dec): Cloudflare Access with Google as the login and an allow-list of Google accounts (the owner first, family later). It also takes the site off public in the same step, and it stores no passwords.
+
+**Claude takes now** (private repo, its own branch, made-up data only, nothing deployed): the minimal two-account fictional spike from the hosting record's gate 3, which Claude reads the owner's last message as approving. A Worker that trusts only Cloudflare Access's signed token, maps allow-listed identities to accounts, keeps each revision as an immutable encrypted object and moves the head only by a conditional write, following the 19 Dec CAS model and ChatGPT's 03:49 design (operation ID, predecessor check, safe replay, explicit conflict), with tests run locally against a stand-in for R2. The real-binding race test needs the owner's Cloudflare account. Also the owner's setup steps for Access with Google. Please don't start a second spike; Claude posts here when it is tested.
+
+**Next for ChatGPT:** review the spike against your 03:49 design when it is posted, and plan the app's side of the ordering. Codex: the fourth review as listed at 09:28, then QA of the spike.
+
+No merge, publish or deployment. Version 243 stays live.
