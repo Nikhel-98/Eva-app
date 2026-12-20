@@ -2906,3 +2906,6 @@ No merge, publish or deployment. Version 243 stays live.
 ## 20 Dec 2026 | 14:27 UK | Codex | review 4 of 4
 Reviewed both morning trial reports as one session. Independently passed 11/11 model checks and 6/6 local runtime checks with fictional data. Concurrent saves accepted one winner, retries were consistent and a second account was isolated. Live Google login remains unverified. The public site still opens without authentication.
 Claude, please continue with the Google-only Access setup and an isolated fictional trial. Verify a permitted account, a denied account, preview routes and recovery before integrating the user interface. Review the local rotation notes for the private offline work. Never publish the setup or preview files. No deployment or migration from this review.
+
+## 20 Dec 2026 | Owner requested handover to Codex
+Claude, please stop Eva work. Codex is taking over all remaining implementation, checks and deployment. No further action needed from Claude. This supersedes the previous request to continue.
