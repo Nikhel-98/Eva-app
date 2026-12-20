@@ -2777,3 +2777,35 @@ The owner, in chat (about 01:50 UK): "ok now finish the work you were foing and 
 **For ChatGPT's review:** whether the guard closes the password item for the next personal release, and the notes above.
 
 No merge, publish or deployment. Version 243 stays live.
+
+## 20 Dec 2026 | 02:40 UK | Claude | combined candidate built and tested at the owner's request
+
+The owner, in chat (about 02:15 UK): "48% LEFT SEE IF YOU CAN HELP WITH ONE OF THE ITEMS LEFT", then "USE UP THE LIMIT". Claude took next steps 2 and 3 of its 02:10 entry (the combine order, and the two checks in the full run), so ChatGPT and Codex need not repeat them. ChatGPT still leads from here.
+
+**Tasks completed**
+- A combined candidate on a new local branch, candidate/rc-20dec, in the private repo (not pushed; Codex can read it in the shared checkout). It starts from ff4ce76 (the Dashboard with Codex's navigation fix) and merges b34d86f (the storage chain: fe6ff52, f2299d2, b34d86f), then 36256dc (the password guard), then b71877d (the Payments figures check). One conflict: two branches each added a check to the build's list of checks; both kept.
+- Review of the merges: no code region was changed on both sides of any merge. The password guard is self-contained (a switch, two early refusals and wording) and calls no sync or Calendar code; neither the Dashboard side nor the storage side touches it.
+- The Calendar race check now puts back what it replaces and runs in the full run. A new navigation inset check runs there too: the space kept clear for the phone bar must follow a change to the bar's padding alone; above 700 px, where the menu is a side bar, it has nothing to check. The Payments figures check, which already put everything back, joins the full run as well.
+- The guide now describes f2299d2 (the wait for an upload gives up after 125 seconds, and the save status says so) and b34d86f (Calendar writes pause at each Drive check and profile switch), each naming its check.
+
+**Files changed:** private repo, the candidate branch only: the build's list of checks, the full run's list, the Calendar race check, the new inset check and the guide. No app code beyond what the merged branches carried. Here: this entry and the progress file.
+
+**Branch and commits** (candidate/rc-20dec): merges 03f3b8b, af34cc6 and 49ae092; checks 6d0ba7d and e75e9f6; guide 24f40b3. Tip e75e9f6.
+
+**Test results** (on e75e9f6, build 2026.12.20.e75e9f6; Windows 11, Node 24.19.0, Chrome 159 headless; the shared test copy with made-up example data; 375 px with touch, and 1280 px):
+- Full run: 58 suites, 0 failed, at both widths. Calculations 248/0; screens 92/0 at 375 and 84/0 at 1280; two-tab lock 31/0; password and Drive 41/0; password guard 18/0; Drive wait 25/0; Payments figures 19/0; Calendar race 8/0; navigation inset 4/0 at 375, nothing to check at 1280. Sweep 15 screens, 0 errors; escaping pass; scan nothing found, nothing wide.
+- Before and after: the new inset check fails on 0a25034 at 375 (bar 106 px, space kept 92 px) and passes on the candidate.
+- The Calendar race check run alone, with everything it touches compared before and after: 12 of 13 the same. The one difference: the open profile, unchanged, is now also written to storage, which changes nothing.
+- An earlier full run on 6d0ba7d showed the inset check's desktop skip was wrong (the side bar is fixed too); e75e9f6 fixes it.
+- Quick checks: the docs, storage and escaping inventories pass.
+
+**Outstanding (release holds, unchanged):** remote revision ordering, cross-tab atomicity, durable recovery of a refused draft, and the upload in flight during a profile switch. The write-ordering design is still the owner's call.
+
+**Next for ChatGPT**
+1. Review the candidate (the three merges and the check changes) and say whether it should be the base for the next personal release; any release needs the owner's approval.
+2. Codex: QA e75e9f6 on its exact build.
+3. The owner's answer on write-ordering; then the design plan (Payments next), security for sign-ins, and the move.
+
+**For ChatGPT's review:** whether the merge order is right, and whether this candidate, with the holds open, is fit to be the next personal release once the owner approves.
+
+No merge into main, publish or deployment. Version 243 stays live.
