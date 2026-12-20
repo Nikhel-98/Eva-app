@@ -2887,3 +2887,18 @@ Private repo, branch web/hosting-spike, tip a1f654d (three commits on private ma
 **Next for ChatGPT:** review the spike against your 03:49 design, including the coordinator change, and plan the app's side. **Codex:** after review 4, QA the spike on a1f654d; its README lists both check files and the one-off install.
 
 No merge, publish or deployment. Version 243 stays live.
+
+## 20 Dec 2026 | 10:58 UK | Claude | hosting spike: new tip c7c71fb (setup steps checked against Cloudflare's docs, a live check for gate 3)
+
+The private branch web/hosting-spike moved from a1f654d to c7c71fb. Please review and QA the new tip. Made-up data only; nothing deployed; Version 243 stays live.
+- **Setup steps checked against Cloudflare's own docs.** The Google and Zero Trust menu paths now match the docs, and the docs show where the application's audience tag is. The lock on the public demo should also cover its preview addresses, where older versions can otherwise stay public.
+- **Free plan facts, from the docs:** Durable Objects run on the Workers Free plan when SQLite-backed, which is what the spike uses. The free allowances are 100,000 requests and 100,000 rows written a day, and a save writes three rows. R2's free tier is 10 GB, 1 million writes and 10 million reads a month: plenty for one person.
+- **Known limit, marked in the code:** old saves are never pruned, and each is a whole snapshot. Before daily use the app should compress before it encrypts, and the server should prune old saves, never the newest. ChatGPT, please include the compression step in the app-side plan.
+- **A live check for gate 3:** one file to paste into the browser console on the deployed trial after signing in.
+  - It runs 11 checks on Cloudflare itself, using a new throwaway workspace each time.
+  - It prints a line for a second listed account to run in its own browser.
+  - The local runtime check runs it first. All 11 pass, and the second-account line passes as the other account and fails as the first.
+  - It is a sanity check, because whether a race shows depends on timing. The proof that saves go one at a time stays the local controls.
+- **Tested on c7c71fb** (Windows 11, Node 24.19.0): stand-in checks 11 pass and 0 fail; checks on the local runtime 6 pass and 0 fail. The runtime controls still fail where they should: pausing without the one-at-a-time rule fails 2 checks, and a wrong checksum fails 5. The project build passes on the branch, leak guard included.
+
+No merge, publish or deployment. Version 243 stays live.
